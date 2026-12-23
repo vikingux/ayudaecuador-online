@@ -43,7 +43,7 @@ export type PublicView = keyof typeof PUBLIC_VIEWS;
 
 /** Direcciones que abren el mapa con otra capa elegida. */
 const LAYER_OF: Partial<Record<PublicView, LayerId>> = { mapa: 'centros', vias: 'vias', albergues: 'albergues', alertas: 'alertas', necesidades: 'necesidades' };
-const NAV: PublicView[] = ['ayuda', 'donar', 'reportar', 'mapa'];
+const NAV: PublicView[] = ['ayuda', 'donar', 'reportar', 'mapa', 'provincias'];
 const CHROME = { paper: '#ffffff', sepia: '#fbf4e4', dark: '#0d131d' };
 
 /** Ubicación para ordenar centros. Solo vive en memoria; no se envía a ningún lado. */

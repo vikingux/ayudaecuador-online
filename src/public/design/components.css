@@ -281,11 +281,6 @@ textarea.pub-input { min-height: 8rem; resize: vertical; }
   .pub-wrap { padding-inline: 2.5rem; }
   .pub-main { padding-block: var(--pub-s7) var(--pub-s8); }
   .pub-brand { font-size: 1.25rem; }
-  .pub-nav { display: flex; gap: var(--pub-s5); margin-left: auto; margin-right: var(--pub-s4); }
-  .pub-nav a { display: inline-flex; align-items: center; min-height: 3rem; color: var(--pub-ink); font-size: var(--pub-t-meta); font-weight: 600; text-decoration: none; }
-  .pub-nav a:hover { text-decoration: underline; }
-  .pub-nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.45em; text-decoration-color: var(--pub-yellow); }
-  .pub-back { display: none; }
   .pub-footer__in { grid-template-columns: 1fr auto; align-items: center; }
 
   .pub-sign { padding: 1.4rem 1.75rem; gap: var(--pub-s5); min-height: 7rem; }
@@ -312,11 +307,21 @@ textarea.pub-input { min-height: 8rem; resize: vertical; }
   .pub-form__steps { grid-column: 1; grid-row: 2; }
 }
 
+/* El menú aparece cuando cabe en una línea. En rem, para que también cuente la letra grande del navegador. */
+@media (min-width: 64rem) {
+  .pub-nav { display: flex; gap: var(--pub-s4); margin-left: auto; margin-right: var(--pub-s4); }
+  .pub-nav a { display: inline-flex; align-items: center; min-height: 3rem; color: var(--pub-ink); font-size: var(--pub-t-meta); font-weight: 600; white-space: nowrap; text-decoration: none; }
+  .pub-nav a:hover { text-decoration: underline; }
+  .pub-nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.45em; text-decoration-color: var(--pub-yellow); }
+  .pub-back, .pub-entry--no-menu { display: none; }
+}
+@media (min-width: 70rem) { .pub-nav { gap: var(--pub-s5); } }
+
 @media (min-width: 1024px) {
   /* La portada llena la pantalla: la pregunta a la izquierda, las tres señales a la derecha. */
   .pub-home { grid-template: 'ask signs' 1fr 'entry signs' auto / minmax(0, 5fr) minmax(0, 7fr); column-gap: 5rem; min-height: min(44rem, calc(100dvh - var(--pub-header) - 14rem)); }
   .pub-home__ask { grid-area: ask; }
-  .pub-home__title { font-size: 5.5rem; line-height: 0.95; }
+  .pub-home__title { font-size: min(5.5rem, 7vw); line-height: 0.95; }
   .pub-home__lead { margin-top: var(--pub-s5); font-size: 1.375rem; line-height: 1.4; max-width: 22rem; }
   .pub-signs { grid-area: signs; grid-template-rows: 2fr 1fr 1fr; }
   .pub-entries { grid-area: entry; }
