@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { PreviewCenter } from '../types/sitedeck';
@@ -6,7 +6,9 @@ import { openNeeds } from './centerWords';
 import { INFRA_CATEGORY_LABELS, type InfrastructureReport } from './InfrastructureReportsPanel';
 import { directionsUrl, roadStaleNotice } from '../lib/situation';
 import { centerPinPalette, centerZoom, type CenterPinPalette } from '../lib/osmFallback';
-import { BOUNDARIES_ATTRIBUTION, CANTONS_URL, CANTON_STYLE } from '../lib/territoryLayer';
+import { BOUNDARIES_ATTRIBUTION, CANTONS_URL, CANTON_STYLE, readBoundariesOn, saveBoundariesOn } from '../lib/territoryLayer';
+
+const localStore = () => (typeof window === 'undefined' ? null : window.localStorage);
 
 export interface OsmFallbackMapProps {
   centers: PreviewCenter[];
@@ -192,6 +194,8 @@ export default function OsmFallbackMap({
     callbacksRef.current = { onSelectCenter, onOpenDrawer, onOpenInfraReport };
   }, [onSelectCenter, onOpenDrawer, onOpenInfraReport]);
 
+  const [boundariesOn, setBoundariesOn] = useState(() => readBoundariesOn(localStore()));
+  const [mapReady, setMapReady] = useState(false);
   const selectedSlug = selectedCenter?.slug ?? null;
   selectedSlugRef.current = selectedSlug;
 
@@ -246,7 +250,7 @@ export default function OsmFallbackMap({
     centersLayerRef.current = L.layerGroup().addTo(map);
     infraLayerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
-    showCantons(map);
+    setMapReady(true);
 
     let resizeObserver: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
@@ -262,11 +266,27 @@ export default function OsmFallbackMap({
       mapRef.current = null;
       cantonsLayerRef.current = null;
       cantonsLoadRef.current = null;
+      setMapReady(false);
       centersLayerRef.current = null;
       infraLayerRef.current = null;
       markersRef.current.clear();
     };
   }, []);
+
+  // Límites: se encienden y se apagan con el interruptor.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    if (boundariesOn) showCantons(map);
+    else cantonsLayerRef.current?.remove();
+  }, [boundariesOn, mapReady]);
+
+  const toggleBoundaries = () => {
+    setBoundariesOn((on) => {
+      saveBoundariesOn(localStore(), !on);
+      return !on;
+    });
+  };
 
   // Centros verificados.
   useEffect(() => {
@@ -381,6 +401,19 @@ export default function OsmFallbackMap({
           role="application"
           aria-label="Mapa de centros verificados con OpenStreetMap"
         />
+
+        <button
+          type="button"
+          onClick={toggleBoundaries}
+          aria-pressed={boundariesOn}
+          className="absolute top-3 right-3 z-[1000] inline-flex items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-panel)]/95 px-3 py-2 text-[12px] font-semibold text-[var(--ink-primary)] shadow-sm backdrop-blur"
+        >
+          <span
+            aria-hidden="true"
+            className={`h-3.5 w-3.5 rounded-sm border-2 border-stone-600 ${boundariesOn ? 'bg-stone-600' : 'bg-transparent'}`}
+          />
+          Límites de cantones
+        </button>
 
         <div className="pointer-events-none absolute bottom-7 left-3 right-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div className="pointer-events-auto bg-[var(--surface-panel)]/95 backdrop-blur border border-[var(--border-hairline)] rounded-lg px-3 py-2 shadow-sm flex flex-wrap items-center gap-3 text-[11px] text-[var(--ink-secondary)]">

@@ -19,3 +19,24 @@ export interface BoundaryStyle {
 }
 
 export const CANTON_STYLE: BoundaryStyle = { color: '#44403c', weight: 1, opacity: 0.55, fill: false, interactive: false };
+
+/** La persona puede apagar los límites; el mapa lo recuerda en este navegador. */
+export const BOUNDARIES_KEY = 'ayudaec.mapa.limites';
+
+type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem'>;
+
+export function readBoundariesOn(storage: Storage | null | undefined): boolean {
+  try {
+    return storage?.getItem(BOUNDARIES_KEY) !== 'no';
+  } catch {
+    return true;
+  }
+}
+
+export function saveBoundariesOn(storage: Storage | null | undefined, on: boolean): void {
+  try {
+    storage?.setItem(BOUNDARIES_KEY, on ? 'si' : 'no');
+  } catch {
+    // Sin almacenamiento (modo privado): vale solo mientras la página siga abierta.
+  }
+}
