@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import { setAsideDiscarded } from './discardedRecords.ts';
+import { loadPersisted, savePersisted } from './persistence.ts';
 
 export type UcanAbility =
   | 'identity/verify'
@@ -340,6 +342,143 @@ function trimMapsIfNeeded(): void {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Persistencia: la lista de revocaciones y los resúmenes de lo emitido sobreviven a un reinicio.
+// Nunca se guardan tokens enteros, semillas ni la clave del nodo: solo el nonce, los did:key públicos,
+// el permiso, la vigencia y la huella del token. Lo de Fase 2 se guarda con su etiqueta tapada, y el resto
+// de los textos libres, sin correos, cédulas ni teléfonos.
+// ---------------------------------------------------------------------------
+const SNAPSHOT = 'ucan_mesh';
+const PHASE2_LABEL = 'Registro protegido Fase 2 (sin datos personales)';
+const NNC_PATTERN = /^[a-zA-Z0-9_-]{4,48}$/;
+const DOMAIN_KINDS: ReadonlySet<string> = new Set(['identity', 'package', 'pet', 'person', 'access', 'mesh']);
+
+interface UcanSnapshot {
+  summaries: IssuedCapabilitySummary[];
+  revocations: RevocationEntry[];
+}
+
+/** El guardado falló: lo que pidió la persona no quedó en disco. */
+export class UcanNotSavedError extends Error {}
+
+const discardedRows: unknown[] = [];
+
+/** Quita de un texto libre los correos y los números de 9 cifras o más (cédulas, RUC, teléfonos). */
+export function withoutPersonalData(text: string): string {
+  return text
+    .replace(/\S+@\S+\.\S+/g, '[correo]')
+    .replace(/\+?\d[\d\s().-]{7,}\d/g, (match) => (match.replace(/\D/g, '').length >= 9 ? '[número]' : match));
+}
+
+function summaryForDisk(s: IssuedCapabilitySummary): IssuedCapabilitySummary {
+  return {
+    nnc: s.nnc,
+    iss: s.iss,
+    aud: s.aud,
+    att: s.att.map((c) => ({ with: withoutPersonalData(c.with), can: c.can })),
+    domain_kind: s.domain_kind,
+    nbf: s.nbf,
+    exp: s.exp,
+    issued_at: s.issued_at,
+    delegated_from_nnc: s.delegated_from_nnc,
+    token_sha256: s.token_sha256,
+    token_bytes: s.token_bytes,
+    phase2_isolated: s.phase2_isolated,
+    label: s.phase2_isolated ? PHASE2_LABEL : withoutPersonalData(s.label).slice(0, 100),
+  };
+}
+
+function revocationForDisk(r: RevocationEntry): RevocationEntry {
+  return {
+    nnc: r.nnc,
+    revoked_at: r.revoked_at,
+    reason: withoutPersonalData(r.reason).slice(0, 140),
+    actor_role: r.actor_role,
+    revoked_by_did: r.revoked_by_did,
+  };
+}
+
+const isDate = (value: unknown) => typeof value === 'string' && !Number.isNaN(Date.parse(value));
+const isCount = (value: unknown) => Number.isSafeInteger(value) && (value as number) >= 0;
+const isDid = (value: unknown) => typeof value === 'string' && value.startsWith('did:key:z') && value.length <= 128;
+
+function isSavedSummary(raw: unknown): raw is IssuedCapabilitySummary {
+  if (!raw || typeof raw !== 'object') return false;
+  const r = raw as Record<string, unknown>;
+  return (
+    typeof r.nnc === 'string' &&
+    NNC_PATTERN.test(r.nnc) &&
+    isDid(r.iss) &&
+    isDid(r.aud) &&
+    Array.isArray(r.att) &&
+    r.att.length > 0 &&
+    r.att.every(
+      (c) => c && typeof c === 'object' && typeof c.with === 'string' && ALLOWED_ABILITIES.has(c.can as UcanAbility)
+    ) &&
+    DOMAIN_KINDS.has(r.domain_kind as string) &&
+    isCount(r.nbf) &&
+    isCount(r.exp) &&
+    isDate(r.issued_at) &&
+    (r.delegated_from_nnc === null || (typeof r.delegated_from_nnc === 'string' && NNC_PATTERN.test(r.delegated_from_nnc))) &&
+    typeof r.token_sha256 === 'string' &&
+    /^[0-9a-f]{64}$/.test(r.token_sha256) &&
+    isCount(r.token_bytes) &&
+    typeof r.phase2_isolated === 'boolean' &&
+    typeof r.label === 'string'
+  );
+}
+
+function isSavedRevocation(raw: unknown): raw is RevocationEntry {
+  if (!raw || typeof raw !== 'object') return false;
+  const r = raw as Record<string, unknown>;
+  return (
+    typeof r.nnc === 'string' &&
+    NNC_PATTERN.test(r.nnc) &&
+    isDate(r.revoked_at) &&
+    typeof r.reason === 'string' &&
+    typeof r.actor_role === 'string' &&
+    isDid(r.revoked_by_did)
+  );
+}
+
+function hydrateMesh(): void {
+  const saved = loadPersisted<Partial<UcanSnapshot>>(SNAPSHOT);
+  if (!saved || typeof saved !== 'object') return;
+  const take = <T extends { nnc: string }>(
+    rows: unknown,
+    isValid: (row: unknown) => row is T,
+    clean: (row: T) => T,
+    into: Map<string, T>
+  ) => {
+    if (rows === undefined) return;
+    if (!Array.isArray(rows)) {
+      discardedRows.push(rows);
+      return;
+    }
+    for (const row of rows) {
+      if (isValid(row) && !into.has(row.nnc)) into.set(row.nnc, clean(row));
+      else discardedRows.push(row);
+    }
+  };
+  take(saved.summaries, isSavedSummary, summaryForDisk, issuedSummaries);
+  take(saved.revocations, isSavedRevocation, revocationForDisk, revocations);
+  trimMapsIfNeeded();
+  if (discardedRows.length > 0) {
+    console.error(`[persistencia] UCAN: ${discardedRows.length} registro(s) no válidos se ignoraron.`);
+  }
+}
+
+function saveMesh(): boolean {
+  if (!setAsideDiscarded(SNAPSHOT, discardedRows)) return false;
+  discardedRows.length = 0;
+  return savePersisted<UcanSnapshot>(SNAPSHOT, {
+    summaries: Array.from(issuedSummaries.values()).map(summaryForDisk),
+    revocations: Array.from(revocations.values()).map(revocationForDisk),
+  });
+}
+
+hydrateMesh();
+
 export function getNodeIdentity(): {
   did: string;
   algorithm: 'Ed25519';
@@ -498,6 +637,10 @@ export function issueCapabilityToken(input: {
   };
 
   issuedSummaries.set(nonce, summary);
+  if (!saveMesh()) {
+    issuedSummaries.delete(nonce);
+    throw new UcanNotSavedError('No se pudo guardar el permiso. No se entregó ningún token: vuelve a intentarlo.');
+  }
   trimMapsIfNeeded();
 
   return {
@@ -759,6 +902,10 @@ export function revokeCapability(
   };
   revocations.set(targetNnc, entry);
   trimMapsIfNeeded();
+  // Si no se guarda, la revocación sigue rigiendo en este servidor: es más seguro que deshacerla.
+  if (!saveMesh()) {
+    throw new UcanNotSavedError('La revocación ya rige en este servidor, pero no se pudo guardar: vuelve a revocarlo.');
+  }
   return entry;
 }
 
@@ -876,6 +1023,9 @@ export function importMeshBundle(raw: unknown): {
   }
 
   trimMapsIfNeeded();
+  if (!saveMesh()) {
+    throw new UcanNotSavedError('El paquete ya se aplicó en este servidor, pero no se pudo guardar: vuelve a sincronizarlo.');
+  }
 
   return {
     accepted: true,

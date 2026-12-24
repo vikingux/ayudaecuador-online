@@ -74,6 +74,7 @@ import {
   listIssuedSummaries,
   listRevocations,
   revokeCapability,
+  UcanNotSavedError,
   verifyCapabilityToken,
   type UcanAbility,
 } from './server/ucanMeshStore.ts';
@@ -6702,7 +6703,7 @@ app.post('/api/v1/ucan/issue', (req, res) => {
     });
     res.status(201).json(issued);
   } catch (err) {
-    res.status(422).json({ error: (err as Error).message });
+    res.status(err instanceof UcanNotSavedError ? 503 : 422).json({ error: (err as Error).message });
   }
 });
 
@@ -6736,7 +6737,7 @@ app.post('/api/v1/ucan/revoke', (req, res) => {
     const entry = revokeCapability(target, reason, actorRole);
     res.json({ revoked: true, entry });
   } catch (err) {
-    res.status(422).json({ error: (err as Error).message });
+    res.status(err instanceof UcanNotSavedError ? 503 : 422).json({ error: (err as Error).message });
   }
 });
 
@@ -6751,7 +6752,7 @@ app.post('/api/v1/ucan/mesh-sync', (req, res) => {
     const result = importMeshBundle(req.body);
     res.json(result);
   } catch (err) {
-    res.status(422).json({ error: (err as Error).message });
+    res.status(err instanceof UcanNotSavedError ? 503 : 422).json({ error: (err as Error).message });
   }
 });
 
