@@ -130,6 +130,36 @@ test('el archivo no guarda tokens, semillas ni la clave del nodo, y los textos v
   }
 });
 
+test('el recurso conserva su fecha al reiniciar, y una cédula, un RUC o un teléfono en él no se guardan', async () => {
+  const s = await setup();
+  try {
+    const dated = await s.issue({ resource_with: 'ayudaec:lot:2026-12-24-0001', ability_can: 'package/track', label: 'Lote del 24 de diciembre' });
+    assert.equal(dated.status, 201, JSON.stringify(dated.body));
+    const personal = [
+      'ayudaec:person:1712345678',
+      'ayudaec:org:1790012345001',
+      'ayudaec:lot:tel-099 123 4567',
+      'ayudaec:lot:+593 98 765 4321',
+    ];
+    for (const resource_with of personal) {
+      assert.equal((await s.issue({ resource_with, ability_can: 'package/track' })).status, 201, resource_with);
+    }
+
+    const text = fs.readFileSync(s.file, 'utf8');
+    for (const piece of ['1712345678', '1790012345001', '099-123-4567', '0991234567', '98-765-4321', '987654321']) {
+      assert.ok(!text.includes(piece), `el archivo no debe traer ${piece}`);
+    }
+    await s.restart();
+    const withs = ((await s.node()).recent_issued as Body[]).flatMap((x) => (x.att as Body[]).map((c) => c.with));
+    assert.ok(withs.includes('ayudaec:lot:2026-12-24-0001'), `el recurso con fecha cambió: ${withs.join(', ')}`);
+    for (const expected of ['ayudaec:person:[número]', 'ayudaec:org:[número]', 'ayudaec:lot:tel-[número]', 'ayudaec:lot:[número]']) {
+      assert.ok(withs.includes(expected), `falta ${expected}: ${withs.join(', ')}`);
+    }
+  } finally {
+    await s.close();
+  }
+});
+
 test('si no se puede guardar, no entrega el token y la revocación sigue rigiendo', async () => {
   const s = await setup();
   try {
