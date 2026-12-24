@@ -8,6 +8,7 @@ Plataforma cívica abierta para pedir, dar y coordinar ayuda en emergencias en E
 
 - App: https://app.ayudaecuador.online
 - [Guía de uso](docs/GUIA_DE_USO.md): qué puede hacer cada persona y cada rol
+- [Datos que cambian en horas](docs/DATOS_QUE_CAMBIAN.md): qué no puede esperar y por dónde actualizarlo
 - Licencia: [MITNC-1.0](LICENSE) (MIT con exclusión de Anthropic y Claude)
 
 ## Qué se puede hacer
