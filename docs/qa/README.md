@@ -11,6 +11,7 @@ Cada guion describe un recorrido de la web: quién lo hace, qué pasos sigue y q
 | [panel.md](panel.md) | Entrar, moverse y abrir cada sección del panel |
 | [roles.md](roles.md) | Lo que puede ver y hacer cada rol |
 | [operacion.md](operacion.md) | El trabajo del equipo |
+| [mapa.md](mapa.md) | Los límites de cantones y parroquias en el mapa de centros |
 | [privacidad-y-datos.md](privacidad-y-datos.md) | Que lo privado no se vea y nada se pierda |
 | [accesibilidad.md](accesibilidad.md) | Nombres, teclado y tamaño de los botones |
 
