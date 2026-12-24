@@ -55,6 +55,13 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 - **Pasos:** abrir cada dirección. Cambiar de capa y filtrar por provincia. En el celular, mostrar y ocultar el mapa. Con una provincia elegida, tocar el mapa. Volver a «Todo el país». En «Alertas», elegir una.
 - **Resultado esperado:** cada dirección abre con su capa marcada. La lista cambia con la capa. El mapa es de OpenStreetMap. Al elegir una provincia, el mapa se acerca y dibuja sus cantones, y al tocarlo dice el cantón y la parroquia. En «Todo el país» no hay límites. Solo se descarga la provincia elegida. Al elegir una alerta, su zona se pinta y el mapa dice qué cantón o provincia es.
 
+## PUB-19 · Ver la zona de una alerta del registro
+
+- **Rol:** visitante
+- **Cubre:** `#alertas`
+- **Pasos:** abrir «Alertas» y, en el celular, el mapa. Elegir la alerta de Babahoyo y luego la de Esmeraldas y Santo Domingo.
+- **Resultado esperado:** la de Babahoyo pinta el cantón Babahoyo y el mapa lo dice; solo se baja la provincia de Los Ríos. La de Esmeraldas y Santo Domingo no pinta nada, porque nombra lugares de dos provincias y el registro tiene una, y el mapa invita a leerla en la lista.
+
 ## PUB-09 · Contar que ayudé
 
 - **Rol:** visitante

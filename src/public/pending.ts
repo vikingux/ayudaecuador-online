@@ -1,94 +1,118 @@
 import { useEffect, useState } from 'react';
 import type { QuickReportKind } from '../types/quickReports';
 import { SendError, sendReport } from './submit';
+import {
+  changePending, deletePending, insertPending, pendingMetadata,
+  pendingSnapshot, readPendingRecord, REJECTED, TOO_BIG, type PendingReport,
+} from './pendingStorage';
 
-/** Pedido que no se pudo enviar. Espera en este teléfono, con sus fotos, hasta que haya señal. */
-export interface PendingReport {
-  key: string;
-  kind: QuickReportKind;
-  saved_at: string;
-  /** Se borra en cuanto el servidor lo recibe: después solo queda el código. */
-  payload: Record<string, unknown> | null;
-  sent?: { id: string; no_photos: boolean };
-  /** El servidor lo rechazó: repetirlo igual no sirve. */
-  error?: string;
-}
+export type { PendingReport } from './pendingStorage';
 
 const CHANGED = 'ayudaec-pendientes';
 const RETRY_MS = 30_000;
-
-function store<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const open = indexedDB.open('ayudaec-pendientes', 1);
-    open.onupgradeneeded = () => open.result.createObjectStore('pedidos', { keyPath: 'key' });
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => {
-      const db = open.result;
-      const tx = db.transaction('pedidos', mode);
-      const req = run(tx.objectStore('pedidos'));
-      tx.oncomplete = () => { db.close(); resolve(req.result); };
-      tx.onabort = () => { db.close(); reject(tx.error); };
-    };
-  });
-}
-
-const list = () => store<PendingReport[]>('readonly', (s) => s.getAll());
 const changed = () => window.dispatchEvent(new Event(CHANGED));
+let sending = false;
+let storageError = false;
+let active: Promise<void> | undefined;
 
-async function put(item: PendingReport): Promise<void> {
-  await store('readwrite', (s) => s.put(item));
-  changed();
-}
+function storageFailed(): void { storageError = true; changed(); }
 
 export async function removePending(key: string): Promise<void> {
-  await store('readwrite', (s) => s.delete(key));
-  changed();
+  try { await deletePending(key); storageError = false; changed(); }
+  catch (error) { storageFailed(); throw error; }
 }
 
 export async function savePending(kind: QuickReportKind, key: string, payload: Record<string, unknown>): Promise<void> {
-  const saved_at = new Date().toISOString();
-  await put({ key, kind, saved_at, payload: { ...payload, written_at: saved_at } });
+  // Pide al navegador no borrar esta copia si le falta espacio. Puede negarse, y se guarda igual.
+  void globalThis.navigator?.storage?.persist?.().catch(() => {});
+  await insertPending(kind, key, payload);
+  storageError = false;
+  changed();
 }
 
-let sending = false;
-/** Envía lo que espera. Repetir es seguro: el servidor reconoce la clave y no lo duplica. */
-export async function sendPending(): Promise<void> {
-  if (sending) return;
-  sending = true;
-  changed();
+export async function readPending(key: string): Promise<Record<string, unknown>> {
+  try { return (await readPendingRecord(key)).payload; }
+  catch (error) { changed(); throw error; }
+}
+
+async function sendOne(key: string): Promise<void> {
+  const { item, payload } = await readPendingRecord(key);
   try {
-    for (const item of await list()) {
-      if (!item.payload || item.error) continue;
-      try {
-        const res = await sendReport(item.payload, () => {});
-        const photos = Array.isArray(item.payload.photos) ? item.payload.photos.length : 0;
-        await put({ ...item, payload: null, sent: { id: res.id, no_photos: photos > 0 && res.photos_saved === 0 } });
-      } catch (err) {
-        if (!(err instanceof SendError) || err.retry) continue;
-        await put({ ...item, error: err.message });
-      }
-    }
-  } catch {
-    /* sin almacenamiento no hay nada que enviar */
-  } finally {
-    sending = false;
-    changed();
+    const result = await sendReport(payload, () => {});
+    const photos = Array.isArray(payload.photos) ? payload.photos.length : 0;
+    await changePending(item, {
+      ...pendingMetadata(item),
+      sent: { id: result.id, no_photos: photos > 0 && result.photos_saved === 0 },
+    });
+  } catch (error) {
+    if (!(error instanceof SendError)) throw error;
+    if (!error.retry) await changePending(item, { ...item, error: error.tooBig ? TOO_BIG : REJECTED });
   }
 }
 
-export function usePending(): { items: PendingReport[]; sending: boolean } {
-  const [state, setState] = useState<{ items: PendingReport[]; sending: boolean }>({ items: [], sending: false });
+const waiting = (item: PendingReport) => !item.sent && !item.error;
+
+async function sendAll(): Promise<void> {
+  const snapshot = await pendingSnapshot();
+  storageError = snapshot.storageError;
+  let failure: unknown;
+  for (const { key } of snapshot.items.filter(waiting)) {
+    // Uno que falla no detiene a los demás. El que no se pudo abrir ya queda marcado en la lista.
+    try { await sendOne(key); }
+    catch (error) { if (!(error instanceof DOMException && error.name === 'DataError')) failure ??= error; }
+  }
+  if (failure) throw failure;
+}
+
+/** Envía lo que espera. Repetir es seguro: el servidor reconoce la clave y no lo duplica. */
+export function sendPending(): Promise<void> {
+  if (active) return active;
+  sending = true;
+  changed();
+  active = sendAll().catch((error) => { storageFailed(); throw error; }).finally(() => {
+    active = undefined;
+    sending = false;
+    changed();
+  });
+  return active;
+}
+
+interface PendingState {
+  items: PendingReport[];
+  sending: boolean;
+  storageError: boolean;
+  loaded: boolean;
+}
+
+export function usePending(): PendingState {
+  const [state, setState] = useState<PendingState>({ items: [], sending: false, storageError: false, loaded: false });
   useEffect(() => {
     let alive = true;
-    const read = () => list().then((items) => alive && setState({ items, sending }), () => {});
+    let reading = 0;
+    const read = async () => {
+      const request = ++reading;
+      try {
+        const snapshot = await pendingSnapshot();
+        if (alive && request === reading) {
+          setState({ items: snapshot.items, sending, storageError: storageError || snapshot.storageError, loaded: true });
+        }
+        return snapshot.items;
+      } catch {
+        if (alive && request === reading) setState((current) => ({ ...current, sending, storageError: true, loaded: true }));
+        return [];
+      }
+    };
     const retry = () => {
-      if (!document.hidden && navigator.onLine) void list().then((items) => { if (items.some((i) => i.payload && !i.error)) void sendPending(); }, () => {});
+      void read().then((items) => {
+        if (alive && !document.hidden && navigator.onLine && items.some(waiting)) {
+          void sendPending().catch(() => {});
+        }
+      });
     };
     window.addEventListener(CHANGED, read);
     window.addEventListener('online', retry);
     document.addEventListener('visibilitychange', retry);
     const timer = window.setInterval(retry, RETRY_MS);
-    void read();
     retry();
     return () => {
       alive = false;

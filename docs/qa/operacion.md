@@ -115,3 +115,9 @@ Cómo se usan: [README](README.md).
 - **Rol:** coordinación
 - **Pasos:** con pedidos de varios lugares, elegir uno en «Cantón». Resolverlo. Elegir «Sin cantón conocido».
 - **Resultado esperado:** el filtro cuenta los pedidos de cada cantón. Cada pedido con ubicación dice su cantón y parroquia, y avisa si no coincide con la provincia escrita. La ubicación no sale del panel.
+
+## OPE-20 · Ver y quitar el punto antes de aprobar
+
+- **Rol:** coordinación
+- **Pasos:** enviar a la cola un registro con provincia escrita y un punto en el mapa. Abrirlo en «Por revisar» y pulsar «Quitar punto».
+- **Resultado esperado:** antes de aprobar se ve «Punto en el mapa» con un enlace al lugar. Al quitar el punto desaparece de la ficha y del registro en el servidor.

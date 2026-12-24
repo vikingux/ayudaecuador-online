@@ -19,7 +19,10 @@ Qué puede hacer cada persona y dónde está en la app. Para temas técnicos, le
 
 - Los pedidos de ayuda son privados: solo los ven coordinación y administración.
 - Al enviar un pedido sale un código. Sirve para identificarlo si hablas con el equipo. Todavía no se puede consultar el estado en la app.
-- Si no hay conexión, el pedido queda guardado en el teléfono. Se envía al volver la señal, **con la página abierta**. Mientras tanto verás «todavía no se envió».
+- Si pierdes la señal al enviar, una copia del pedido y sus fotos queda cifrada en tu teléfono. No tienes que hacer nada para guardarla. Verás «Falta confirmar la entrega».
+- Se envía al volver la señal, **con la página abierta**. Si la cierras, vuelve a abrirla en el mismo navegador, aunque hayan pasado días: lo que falta enviar no vence. No borres los datos del navegador, porque también borras esa copia.
+- Cualquiera que use ese navegador puede abrir la copia. Si compartes el teléfono, puedes borrarla en el mismo aviso.
+- Pulsa **Borrar** y confirma para detener los reintentos. Si aparece un código, el equipo ya recibió el envío. Anótalo. Queda a la vista hasta que pulses **Ya lo anoté**.
 
 ### Registrar un centro
 

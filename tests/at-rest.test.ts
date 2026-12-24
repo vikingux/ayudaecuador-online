@@ -175,3 +175,39 @@ it('poner LOPDP_HMAC_KEY no pierde los contactos de voluntarios', { timeout: 600
     await fs.rm(dir, { recursive: true, force: true });
   }
 });
+
+it('al cambiar la clave, lo que se borró para siempre sigue borrado', { timeout: 60000 }, async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'ayudaec-borrado-'));
+  let server: StartedServer | null = null;
+  const run = async (key: string, previous = '') => {
+    await server?.stop();
+    server = await startTestServer({ UPLOADS_DIR: dir, LOPDP_HMAC_KEY: key, LOPDP_HMAC_KEY_ANTERIOR: previous, SEAL_DELAY_MS: '0' });
+    return `${server.baseUrl}/api/v1/quick-reports`;
+  };
+  const help = async (url: string) => (await jsonFetch(url, {
+    method: 'POST', headers: json,
+    body: JSON.stringify({
+      kind: 'ayuda', topic: 'agua_comida', phone: '0990000000', province: 'Manabí', place: 'Junto a la iglesia', photos: [], idempotency_key: 'k-borrado',
+    }),
+  })).body as any;
+  try {
+    let url = await run('clave-vieja');
+    const { id } = await help(url);
+    await jsonFetch(`${url}/${id}`, { method: 'PATCH', ...admin, body: JSON.stringify({ archived: true }) });
+    assert.equal((await fetch(`${url}/${id}`, { method: 'DELETE', ...admin })).status, 204);
+    const [mark] = await filesIn(path.join(dir, 'erased'));
+
+    // El servidor vuelve a cifrar en segundo plano: se le da tiempo antes de quitar la clave anterior.
+    await run('clave-nueva', 'clave-vieja');
+    for (let i = 0; i < 50; i++) {
+      if (!(await filesIn(path.join(dir, 'erased')))[0].body.equals(mark.body)) break;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    url = await run('clave-nueva');
+    assert.deepEqual(await help(url), { id }, 'un teléfono que reenvía tarde recibe su código');
+    assert.equal(((await jsonFetch(url, admin)).body as any).count, 0);
+  } finally {
+    await (server as StartedServer | null)?.stop();
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});

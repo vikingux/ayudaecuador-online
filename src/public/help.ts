@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { place } from '../components/centerWords';
+import { useOnlineStatus } from '../components/PWAInstallButton';
 import { HELP_HOURS, type HelpPlace, type HelpType } from '../types/centerHelp';
 import { byDistance, byPlace, formatAge, isOld, locate, useApi, useReviewed, type Item, type Layer, type Point } from './data';
 
@@ -27,7 +28,8 @@ export const readPlaces = (body: any): Item[] =>
  * esconde al pasar su plazo: se avisa de cuándo es el dato.
  */
 export const asShelter = (i: Item): Item => ({
-  ...i, gives: ['techo', ...(i.gives ?? []).filter((t) => t !== 'techo')], state: isOld(i) ? { tone: 'warn', label: `Dato de ${formatAge(i.at)}` } : i.state,
+  ...i, gives: ['techo', ...(i.gives ?? []).filter((t) => t !== 'techo')], dated: true,
+  state: isOld(i) ? { tone: 'warn', label: i.at ? `Dato de ${formatAge(i.at)}` : 'Dato sin fecha' } : i.state,
 });
 
 /** Lo vencido solo se muestra si lleva su aviso: un albergue sí, lo que publicó un centro no, aunque el teléfono lo tenga guardado. */
@@ -35,7 +37,8 @@ const hidden = (i: Item) => isOld(i) && !i.state;
 
 /** Lo que sirve a quien busca `want` (vacío: todo). Lo que nadie ha confirmado queda al final. */
 export function pickHelp(items: Item[], want: HelpType[], province: string, from: Point | null): Item[] {
-  const found = items.filter((i) =>
+  // Un albergue puede quedar viejo con la página abierta: su aviso se calcula cada vez.
+  const found = items.map((i) => (i.dated ? asShelter(i) : i)).filter((i) =>
     (!want.length || i.gives!.some((t) => want.includes(t))) && (!province || i.provinces.includes(province)) && !hidden(i));
   const sorted = from ? byDistance(found, from) : found;
   return [...sorted.filter((i) => !isOld(i)), ...sorted.filter(isOld)];
@@ -45,8 +48,11 @@ export function pickHelp(items: Item[], want: HelpType[], province: string, from
 export function useHelp(): Layer {
   const places = useApi('/api/public/centers/help', readPlaces, true);
   const reviewed = useReviewed();
+  const online = useOnlineStatus();
   return useMemo(() => {
-    const items = [...(places.data ?? []), ...(reviewed.data?.albergues.map(asShelter) ?? [])].sort(byPlace);
+    // Sin señal no se ofrecen los enlaces de un albergue, que solo llevan a buscarlo en internet.
+    const shelters = reviewed.data?.albergues.map((i) => asShelter(online ? i : { ...i, action: undefined, source: null })) ?? [];
+    const items = [...(places.data ?? []), ...shelters].sort(byPlace);
     const waiting = [places, reviewed].some((l) => !l.data && !l.failed);
     return {
       items: waiting && !items.length ? null : items,
@@ -58,5 +64,5 @@ export function useHelp(): Layer {
     };
     // Cada carga cambia estos valores y solo estos.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [places.data, places.failed, reviewed.data, reviewed.failed]);
+  }, [places.data, places.failed, reviewed.data, reviewed.failed, online]);
 }

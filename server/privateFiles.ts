@@ -93,7 +93,7 @@ export function createPrivateFiles(root = path.resolve(process.env.UPLOADS_DIR?.
     },
     async sealExisting() {
       let changed = 0;
-      for (const folder of ['reports', 'photos', 'wall', 'wall-photos', 'derechos']) {
+      for (const folder of ['reports', 'photos', 'wall', 'wall-photos', 'derechos', 'erased']) {
         for (const key of await files.list(folder)) {
           await alone(key, async () => {
             const raw = await fs.readFile(resolve(key)).catch(() => null);

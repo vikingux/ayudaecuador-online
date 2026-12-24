@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import { setAsideDiscarded } from './discardedRecords.ts';
+import { loadPersisted, savePersisted } from './persistence.ts';
 
 export type CommunityIdeaStatus =
   | 'idea_propuesta'
@@ -129,6 +131,67 @@ const ideasStore: CommunityIdea[] = [
   },
 ];
 
+const SNAPSHOT = 'community_ideas';
+const SEED_IDS = new Set(ideasStore.map((i) => i.id));
+const VALID_STATUSES = new Set<CommunityIdeaStatus>(['idea_propuesta', 'en_evaluacion', 'planificada', 'en_desarrollo', 'completada', 'descartada']);
+/** Las ideas base viven en el código; de ellas solo se guardan los apoyos. */
+interface CommunitySnapshot {
+  submitted: CommunityIdea[];
+  seed_votes: Record<string, number>;
+}
+const discardedIdeas: unknown[] = [];
+const isDate = (value: unknown) => typeof value === 'string' && !Number.isNaN(Date.parse(value));
+const isVotes = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
+
+function isValidIdea(raw: unknown): raw is CommunityIdea {
+  if (!raw || typeof raw !== 'object') return false;
+  const r = raw as Record<string, unknown>;
+  return (
+    [r.id, r.code, r.title, r.summary, r.rationale, r.author_label].every((t) => typeof t === 'string' && t !== '') &&
+    VALID_CATEGORIES.has(r.category as CommunityIdeaCategory) &&
+    VALID_STATUSES.has(r.status as CommunityIdeaStatus) &&
+    isVotes(r.votes) &&
+    isDate(r.created_at) &&
+    (r.unreviewed === undefined || typeof r.unreviewed === 'boolean')
+  );
+}
+
+/** Solo los campos conocidos: lo que alguien agregue a mano en el archivo no se muestra ni se vuelve a guardar. */
+function onlyKnownFields(r: CommunityIdea): CommunityIdea {
+  const { id, code, title, summary, category, status, rationale, author_label, votes, created_at, unreviewed } = r;
+  return { id, code, title, summary, category, status, rationale, author_label, votes, created_at, ...(unreviewed === undefined ? {} : { unreviewed }) };
+}
+
+function hydrateIdeas(): void {
+  const saved = loadPersisted<Partial<CommunitySnapshot>>(SNAPSHOT);
+  if (!saved || typeof saved !== 'object') return;
+  const votes = saved.seed_votes && typeof saved.seed_votes === 'object' ? saved.seed_votes : {};
+  for (const idea of ideasStore) {
+    const kept = (votes as Record<string, unknown>)[idea.id];
+    if (isVotes(kept)) idea.votes = Math.max(idea.votes, kept);
+  }
+  const loaded: CommunityIdea[] = [];
+  for (const row of Array.isArray(saved.submitted) ? saved.submitted : []) {
+    if (isValidIdea(row) && !SEED_IDS.has(row.id) && !loaded.some((i) => i.id === row.id)) loaded.push(onlyKnownFields(row));
+    else discardedIdeas.push(row);
+  }
+  ideasStore.unshift(...loaded);
+  if (discardedIdeas.length > 0) {
+    console.error(`[persistencia] Ideas de la comunidad: ${discardedIdeas.length} registro(s) no válidos se ignoraron.`);
+  }
+}
+
+hydrateIdeas();
+
+function saveIdeas(): boolean {
+  if (!setAsideDiscarded(SNAPSHOT, discardedIdeas)) return false;
+  discardedIdeas.length = 0;
+  return savePersisted<CommunitySnapshot>(SNAPSHOT, {
+    submitted: ideasStore.filter((i) => !SEED_IDS.has(i.id)),
+    seed_votes: Object.fromEntries(ideasStore.filter((i) => SEED_IDS.has(i.id)).map((i) => [i.id, i.votes])),
+  });
+}
+
 export function listCommunityIdeas(statusFilter?: string): CommunityIdea[] {
   const list = statusFilter ? ideasStore.filter((i) => i.status === statusFilter) : [...ideasStore];
   return list.sort((a, b) => b.votes - a.votes);
@@ -139,7 +202,7 @@ export function createCommunityIdea(input: {
   summary: string;
   category: string;
   author_label?: string;
-}): CommunityIdea | { error: string } {
+}): CommunityIdea | { error: string } | 'not_saved' {
   const title = input.title.trim().slice(0, 140);
   const summary = input.summary.trim().slice(0, 600);
   const author = (input.author_label || 'Comunidad').trim().slice(0, 60) || 'Comunidad';
@@ -165,16 +228,23 @@ export function createCommunityIdea(input: {
     unreviewed: true,
   };
   ideasStore.unshift(created);
+  if (!saveIdeas()) {
+    ideasStore.shift();
+    return 'not_saved';
+  }
   return created;
 }
 
 const VOTES_PER_CONNECTION = 5;
 const voteSalt = crypto.randomBytes(16);
-/** Por idea y conexión, los navegadores que ya votaron. Solo huellas y solo en memoria, igual que los votos. */
+/**
+ * Por idea y conexión, los navegadores que ya votaron. Son solo huellas y quedan en memoria: los apoyos se guardan,
+ * pero al reiniciar el servidor un navegador puede volver a apoyar una idea.
+ */
 const voters = new Map<string, Set<string>>();
 
 /** Un voto por navegador. Varias personas pueden compartir conexión, así que se aceptan unos pocos por cada una. */
-export function voteCommunityIdea(id: string, ip: string, browser: string): { idea: CommunityIdea; counted: boolean } | null {
+export function voteCommunityIdea(id: string, ip: string, browser: string): { idea: CommunityIdea; counted: boolean } | 'not_saved' | null {
   const found = ideasStore.find((i) => i.id === id);
   if (!found || found.status === 'descartada') return null;
   const print = (value: string) => crypto.createHmac('sha256', voteSalt).update(value).digest('base64url').slice(0, 16);
@@ -182,7 +252,11 @@ export function voteCommunityIdea(id: string, ip: string, browser: string): { id
   const seen = voters.get(key) ?? new Set<string>();
   const who = print(browser);
   if (seen.has(who) || seen.size >= VOTES_PER_CONNECTION) return { idea: found, counted: false };
-  voters.set(key, seen.add(who));
   found.votes += 1;
+  if (!saveIdeas()) {
+    found.votes -= 1;
+    return 'not_saved';
+  }
+  voters.set(key, seen.add(who));
   return { idea: found, counted: true };
 }

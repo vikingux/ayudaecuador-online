@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { byDistance, useLayers, type Item, type LayerId } from '../data';
 import { LoadError, Skeleton } from '../design/ui';
 import { ItemList } from '../ItemList';
+import { ReviewedStatus } from '../ReviewedStatus';
+import { useOnlineStatus } from '../../components/PWAInstallButton';
 import { MapPanel, useMapMode } from '../MapPanel';
 import { PlaceFilter } from '../PlaceFilter';
 import type { Near } from '../PublicApp';
@@ -18,14 +20,19 @@ const LAYERS: { id: LayerId; label: string; note: string; empty: string }[] = [
 
 export default function Mapa({ near, initial }: { near: Near; initial: LayerId }) {
   const layers = useLayers();
-  const mode = useMapMode();
+  const mapMode = useMapMode();
+  const online = useOnlineStatus();
   const [active, setActive] = useState(initial);
   const [province, setProvince] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
 
   const inPlace = (items: Item[]) => (province ? items.filter((i) => i.provinces.includes(province)) : items);
   const spec = LAYERS.find((l) => l.id === active)!;
-  const { items: all, failed, retry } = layers[active];
+  const layer = layers[active];
+  const { items: all, failed, retry } = layer;
+  const reviewed = active === 'albergues' || active === 'necesidades';
+  const fallback = reviewed && (!online || !!layer.fromCache || failed);
+  const mode = reviewed && !online ? 'none' : mapMode;
   const sorted = useMemo(
     () => {
       const here = all && province ? all.filter((i) => i.provinces.includes(province)) : all;
@@ -115,11 +122,12 @@ export default function Mapa({ near, initial }: { near: Near; initial: LayerId }
           {near.at && hasPoints && <p className="pub-item__meta">Distancia en línea recta. Por carretera puede ser más.</p>}
           {near.at && !hasPoints && !!sorted?.length && <p className="pub-item__meta">No podemos ordenarlos por cercanía. Elige tu provincia.</p>}
         </div>
-        {failed && <LoadError what="estos datos" onRetry={retry} />}
-        {!sorted && !failed && <Skeleton rows={4} />}
-        {sorted?.length === 0 && <p>{spec.empty}</p>}
+        {reviewed && <ReviewedStatus {...layer} available={all !== null} what={active === 'albergues' ? 'albergues' : 'necesidades'} />}
+        {!reviewed && failed && <LoadError what="estos datos" onRetry={retry} />}
+        {!sorted && !failed && (!reviewed || online) && <Skeleton rows={4} />}
+        {sorted?.length === 0 && <p>{fallback ? `La copia disponible no tiene ${active === 'albergues' ? 'albergues' : 'pedidos'} registrados${province ? ` en ${province}` : ''}. Puede haber registros nuevos que aún no descargaste.` : spec.empty}</p>}
         {!!sorted?.length && (
-          <ItemList key={active + province} items={sorted} from={near.at} page={10} selected={selected} onSelect={setSelected} follow={mode === 'side'} />
+          <ItemList key={active + province} items={sorted} from={near.at} page={10} selected={selected} onSelect={setSelected} follow={mode === 'side'} warnOld={reviewed} actionsEnabled={!reviewed || online} />
         )}
         {mode !== 'none' && hasPoints && (
           <p className="pub-item__meta">

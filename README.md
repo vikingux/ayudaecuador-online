@@ -22,6 +22,14 @@ Plataforma cívica abierta para pedir, dar y coordinar ayuda en emergencias en E
 | Reportar a una persona o mascota perdida | Revisar esos reportes en privado |
 | Registrar un centro de acopio con su ciudad y el mapa | Aprobar centros y asignarles un gestor, que publica qué recibe y qué necesita |
 
+### Consultar albergues y necesidades sin conexión
+
+Con internet, abre **Mapa** y espera a que carguen **Albergues** o **Lo que se necesita**. El navegador guarda las dos listas públicas en ese dispositivo. Si pierdes la señal, vuelve a abrir el sitio en el mismo navegador. Puedes filtrar las listas por provincia sin descargar el mapa. Los albergues guardados también salen en **Dónde hay ayuda** y en **Necesito ayuda**, con su punto en el mapa y su distancia cuando se conocen. De las necesidades no se guarda ningún punto, porque pueden ser de una casa.
+
+Usa la recarga normal. Una recarga forzada que omite la caché necesita internet. Si el navegador bloquea el almacenamiento o se queda sin espacio, la aplicación avisa que podría perderse la copia al cerrar la página.
+
+Revisa la fecha de cada dato antes de salir. La lista avisa si pasaron más de 12 horas desde la última confirmación de una necesidad o más de 48 horas para un albergue. La copia vence a las 72 horas de la descarga. La fecha de descarga no garantiza que haya cupos. Al recuperar la conexión, la aplicación vuelve a consultar las listas y retira los registros que ya no están publicados.
+
 ## Empezar
 
 Necesitas Node.js 22 o superior.
@@ -127,13 +135,13 @@ portable/          Paquetes para llevar a otro servidor
 ## Limitaciones conocidas
 
 - Los datos viven en archivos, no en una base de datos: usa **un solo servidor** por carpeta de datos.
-- La mensajería, las donaciones, los reportes, las cargas en custodia, la ontología, las fuentes RSS agregadas, las apps de Paquidermus con sus claves y las credenciales sin conexión (UCAN) con sus revocaciones se conservan al reiniciar. Las ideas de la comunidad y los reportes de agentes (A2A) siguen en memoria.
+- La mensajería, las donaciones, los reportes, las cargas en custodia, la ontología, las fuentes RSS agregadas, las apps de Paquidermus con sus claves, las ideas de la comunidad con sus apoyos, los reportes de agentes (A2A) y las credenciales sin conexión (UCAN) con sus revocaciones se conservan al reiniciar.
 - La app no envía correos. Los pedidos nuevos se avisan dentro del panel: alguien de coordinación debe tenerlo abierto.
 - Quien pide ayuda recibe un código, pero todavía no puede consultar el estado.
-- Sin conexión se puede consultar lo ya cargado. Un pedido enviado sin señal espera en el teléfono y sale al volver la conexión, pero la persona debe tener la página abierta o volver a abrirla.
+- Un pedido o reporte sin confirmar se guarda cifrado en el navegador, con sus fotos, y se envía al volver la señal, sin plazo. La persona debe tener la página abierta o volver a abrirla en el mismo navegador. La copia se pierde si se borran los datos del navegador. Para guardarla hace falta HTTPS o un servidor local, espacio disponible y un navegador compatible con IndexedDB y Web Crypto. [Qué ve la persona y cómo borrar la copia](docs/GUIA_DE_USO.md#cualquier-persona-sin-cuenta).
 - Las solicitudes de derechos sobre datos personales aparecen en el panel de administración (Reportes, Datos personales) y se responden a mano.
-- Los pedidos de ayuda se cifran solo si el servidor tiene `LOPDP_HMAC_KEY`. Sin ella se guardan en claro y el servidor lo avisa al arrancar.
-- Las fichas de personas y mascotas se borran al vencer. Los pedidos de ayuda y los demás datos no se borran solos.
+- En el servidor, los pedidos de ayuda se cifran solo si tiene `LOPDP_HMAC_KEY`. Sin ella se guardan en claro y el servidor lo avisa al arrancar.
+- Las fichas de personas y mascotas se borran al vencer. Los pedidos de ayuda recibidos por el servidor y los demás datos no se borran solos.
 
 ## Contribuir
 

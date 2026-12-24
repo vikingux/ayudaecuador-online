@@ -68,7 +68,7 @@ test('PUB-03 · Errores del formulario de ayuda', async ({ page, app, abrir }) =
   expect(await pedidos(app)).toHaveLength(0);
 
   await page.getByLabel('Tu teléfono', { exact: true }).fill(PRIVADO.telefono);
-  await page.getByRole('checkbox', { name: /^Acepto que usen mis datos para coordinar la ayuda/ }).check();
+  await page.getByRole('checkbox', { name: /^Acepto que usen mis datos para coordinar la ayuda y contactarme,/ }).check();
   await enviar.click();
   await expect(page.getByRole('heading', { level: 1, name: 'Guardamos tu pedido' })).toBeVisible();
   expect(await pedidos(app)).toHaveLength(1);
@@ -198,6 +198,31 @@ test('PUB-08 · Mapa y sus capas', async ({ page, abrir }, info) => {
   }
 });
 
+test('PUB-19 · Ver la zona de una alerta del registro', async ({ page, abrir }, info) => {
+  const pedidas: string[] = [];
+  page.on('request', (r) => { if (r.url().includes('/geo/parroquias/')) pedidas.push(r.url().split('/').at(-1)!); });
+  await abrir('alertas');
+  if (info.project.name === 'celular') await page.getByRole('button', { name: /^Ver (el )?mapa/ }).click();
+  await expect(page.locator('.leaflet-container')).toBeVisible();
+  const zona = page.locator('.leaflet-zona-pane path');
+  const alerta = async (titulo: RegExp) => {
+    const fila = page.getByRole('button', { name: titulo });
+    while (!await fila.count()) await page.getByRole('button', { name: /^Ver más/ }).click();
+    await fila.click();
+  };
+
+  // La ciudad del registro es un cantón: se pinta ese cantón y solo se baja su provincia
+  await alerta(/Inundación del terminal y techos dañados en Babahoyo/);
+  await expect(page.getByText(/^En color: Cantón Babahoyo\. Lo que queda sin color/)).toBeVisible();
+  await expect(zona.first()).toBeAttached();
+  expect(pedidas).toEqual(['12.geojson']);
+
+  // Nombra lugares de dos provincias y el registro tiene una: no se pinta una parte como si fuera todo
+  await alerta(/Evacuación y conectividad en Esmeraldas y Santo Domingo/);
+  await expect(zona).toHaveCount(0);
+  await expect(page.getByText('Lee en la lista a qué lugares se refiere esta alerta.')).toBeVisible();
+});
+
 test('PUB-09 · Contar que ayudé', async ({ page, app, abrir }) => {
   await abrir('ya-ayude');
   const enviar = page.getByRole('button', { name: 'Enviar', exact: true });
@@ -213,6 +238,7 @@ test('PUB-09 · Contar que ayudé', async ({ page, app, abrir }) => {
   await expect(page.getByText('Marca esta casilla para poder enviar las fotos.')).toBeVisible();
   await page.getByRole('checkbox', { name: /Las personas que salen están de acuerdo/ }).check();
   await page.getByRole('checkbox', { name: /^Acepto que usen mis datos para mostrar cómo se está ayudando/ }).check();
+  await expect(page.getByText('Marca que aceptas el uso de tus datos para enviar tu publicación.')).toBeHidden();
   await enviar.click();
   await expect(page.getByRole('heading', { level: 1, name: 'Gracias por ayudar' })).toBeVisible();
 

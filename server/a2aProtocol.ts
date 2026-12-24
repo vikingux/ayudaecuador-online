@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import { setAsideDiscarded } from './discardedRecords.ts';
+import { loadPersisted, savePersisted } from './persistence.ts';
 import { redactSensitiveData } from './sourcesStore.ts';
 
 export interface A2AResearchSubmission {
@@ -26,6 +28,54 @@ export interface A2AResearchSubmission {
 }
 
 const a2aReportsStore: A2AResearchSubmission[] = [];
+
+const SNAPSHOT = 'a2a_reports';
+const CATEGORIES = new Set(['acopio', 'albergue', 'necesidad', 'organizacion', 'alerta', 'via']);
+const discardedReports: unknown[] = [];
+const isText = (value: unknown) => typeof value === 'string';
+const isTextOrNull = (value: unknown) => value === null || typeof value === 'string';
+
+/** Un reporte que no se reconoce por completo se aparta: corregirlo a ciegas podría publicar algo sin revisar. */
+function isValidReport(raw: unknown): raw is A2AResearchSubmission {
+  if (!raw || typeof raw !== 'object') return false;
+  const r = raw as Record<string, unknown>;
+  return (
+    [r.id, r.folio, r.agent_id, r.app_name, r.title, r.summary, r.province, r.city, r.source_uri, r.published_at_utc5].every(isText) &&
+    r.id !== '' &&
+    [r.address_or_ref, r.public_contact, r.verification_note].every(isTextOrNull) &&
+    CATEGORIES.has(r.category as string) &&
+    ['alta', 'media', 'baja'].includes(r.confidence as string) &&
+    ['cuarentena_a2a', 'verificado_humano', 'rechazado'].includes(r.status as string) &&
+    typeof r.needs_verification === 'boolean' &&
+    typeof r.authenticated_by_token === 'boolean' &&
+    typeof r.content_sha256 === 'string' &&
+    /^[0-9a-f]{64}$/.test(r.content_sha256) &&
+    Array.isArray(r.redacted_flags) &&
+    r.redacted_flags.every(isText) &&
+    isText(r.received_at) &&
+    !Number.isNaN(Date.parse(r.received_at as string))
+  );
+}
+
+function hydrateReports(): void {
+  const saved = loadPersisted<unknown>(SNAPSHOT);
+  if (saved === null) return;
+  for (const row of Array.isArray(saved) ? saved : [saved]) {
+    if (isValidReport(row) && !a2aReportsStore.some((r) => r.id === row.id)) a2aReportsStore.push({ ...row, redacted_flags: [...row.redacted_flags] });
+    else discardedReports.push(row);
+  }
+  if (discardedReports.length > 0) {
+    console.error(`[persistencia] Reportes A2A: ${discardedReports.length} registro(s) no válidos se ignoraron.`);
+  }
+}
+
+hydrateReports();
+
+function saveReports(): boolean {
+  if (!setAsideDiscarded(SNAPSHOT, discardedReports)) return false;
+  discardedReports.length = 0;
+  return savePersisted<A2AResearchSubmission[]>(SNAPSHOT, a2aReportsStore);
+}
 
 export function buildA2ARules() {
   return {
@@ -112,7 +162,7 @@ export function submitA2AReport(input: {
   needs_verification?: boolean;
   verification_note?: string | null;
   authenticated_by_token: boolean;
-}): A2AResearchSubmission {
+}): A2AResearchSubmission | 'not_saved' {
   const redSummary = redactSensitiveData(input.summary);
   // Keep public operational contact untouched if flagged as bank/CI; redact bank/CI patterns
   const cleanContact = input.public_contact
@@ -156,5 +206,9 @@ export function submitA2AReport(input: {
   };
 
   a2aReportsStore.unshift(record);
+  if (!saveReports()) {
+    a2aReportsStore.shift();
+    return 'not_saved';
+  }
   return record;
 }

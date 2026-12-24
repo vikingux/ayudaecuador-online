@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { ButtonLink, LoadError, Skeleton } from '../design/ui';
+import { useReviewed } from '../data';
 import { pickHelp, useHelp } from '../help';
 import { ItemList } from '../ItemList';
 import { MapPanel, useMapMode } from '../MapPanel';
 import { PlaceFilter } from '../PlaceFilter';
+import { ReviewedStatus } from '../ReviewedStatus';
 import type { Near } from '../PublicApp';
 import { HELP_HOURS, HELP_TYPES, type HelpType } from '../../types/centerHelp';
 import { ECUADOR_PROVINCES } from '../../types/sitedeck';
@@ -21,6 +23,7 @@ const OPTIONS: { id: HelpType | ''; label: string; title: string; none: string }
 /** Lugares para ir a recibir ayuda. Los que solo reciben donaciones están en «Quiero donar». */
 export default function DondeHayAyuda({ near }: { near: Near }) {
   const { items, failed, retry } = useHelp();
+  const reviewed = useReviewed();
   const mode = useMapMode();
   const [type, setType] = useState<HelpType | ''>('');
   const [province, setProvince] = useState('');
@@ -33,6 +36,7 @@ export default function DondeHayAyuda({ near }: { near: Near }) {
   const hasPoints = !!found?.some((i) => i.point);
   // Sin ningún punto en todo el país, un mapa vacío solo quita sitio
   const beside = mode === 'side' && !!items?.some((i) => i.point);
+  const shelters = (!type || type === 'techo') && !!reviewed.data;
 
   const map = (
     <MapPanel mode={mode} items={found ?? []} fit={near.at ? 5 : undefined} province={province} from={near.at} selected={selected} onSelect={setSelected} label="Mapa: dónde hay ayuda" />
@@ -94,11 +98,16 @@ export default function DondeHayAyuda({ near }: { near: Near }) {
           {near.at && hasPoints && <p className="pub-item__meta">Distancia en línea recta. Por carretera puede ser más.</p>}
           {near.at && !hasPoints && !!found?.length && <p className="pub-item__meta">No podemos ordenarlos por cercanía. Elige tu provincia.</p>}
           {failed && <LoadError what="todos los lugares" onRetry={retry} />}
+          {shelters && <ReviewedStatus {...reviewed} available what="albergues" />}
           {!found && !failed && <Skeleton rows={3} />}
           {!!found?.length && (
             <ItemList key={type + province} items={found} from={near.at} page={10} selected={selected} onSelect={setSelected} follow={beside} />
           )}
-          {found?.length === 0 && !failed && <p>Todavía no tenemos lugares confirmados{option.none}{province ? ` en ${province}` : ''}.</p>}
+          {found?.length === 0 && !failed && (
+            <p>
+              {shelters && reviewed.fromCache ? 'La copia disponible no tiene lugares confirmados' : 'Todavía no tenemos lugares confirmados'}{option.none}{province ? ` en ${province}` : ''}.
+            </p>
+          )}
           {found && (
             <div className="pub-stack">
               <p>{found.length ? '¿No encuentras lo que necesitas? ' : ''}Dinos qué te falta y dónde estás. Lo lee una persona del equipo.</p>

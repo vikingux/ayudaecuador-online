@@ -4,29 +4,30 @@ import { distanceKm, formatAge, formatKm, formatWhen, isOld, type Item, type Poi
 import { helpWords } from '../types/centerHelp';
 import { Button, ButtonLink, OutLink } from './design/ui';
 
-function Detail({ item: i }: { item: Item }) {
+function Detail({ item: i, actionsEnabled, warnOld }: { item: Item; actionsEnabled: boolean; warnOld: boolean }) {
+  const dated = warnOld || i.dated;
   return (
     <div className="pub-item__detail">
       {i.text && <p>{i.text}</p>}
       {i.facts.map(([label, value]) => <p key={label}><strong>{label}:</strong> {value}</p>)}
       {i.at && (
         <p className="pub-item__meta">
-          Dato de {formatAge(i.at)} ({formatWhen(i.at).toLowerCase()}).{isOld(i) && ' Puede haber cambiado.'}
+          Dato de {formatAge(i.at)}{!dated && <> ({formatWhen(i.at).toLowerCase()})</>}.{!warnOld && isOld(i) && ' Puede haber cambiado.'}
         </p>
       )}
       <div className="pub-item__actions">
-        {i.action && (
+        {i.action && actionsEnabled && (
           <ButtonLink variant="quiet" compact icon={Navigation} href={i.action.href} target="_blank" rel="noreferrer">
             {i.action.label}<span className="pub-sr">: {i.title}, {i.sub}</span>
           </ButtonLink>
         )}
-        {i.source && <OutLink href={i.source} about={i.title}>Ver la fuente</OutLink>}
+        {i.source && actionsEnabled && <OutLink href={i.source} about={i.title}>Ver la fuente</OutLink>}
       </div>
     </div>
   );
 }
 
-function Summary({ item: i, from, chevron }: { item: Item; from: Point | null; chevron?: ReactNode }) {
+function Summary({ item: i, from, chevron, warnOld }: { item: Item; from: Point | null; chevron?: ReactNode; warnOld: boolean }) {
   const Icon = i.state?.tone === 'danger' ? CircleSlash : TriangleAlert;
   return (
     <>
@@ -39,6 +40,12 @@ function Summary({ item: i, from, chevron }: { item: Item; from: Point | null; c
         )}
         {i.gives && <span className="pub-item__gives">{helpWords(i.gives)}</span>}
         <span className="pub-item__meta">{i.sub}</span>
+        {(warnOld || i.dated) && i.at && <span className="pub-item__meta"><time dateTime={i.at}>{formatWhen(i.at)}</time></span>}
+        {warnOld && isOld(i) && (
+          <span className="pub-state pub-state--warn">
+            <TriangleAlert size={20} aria-hidden="true" /> Este dato puede haber cambiado.
+          </span>
+        )}
       </span>
       {from && i.point && <span className="pub-item__aside">{formatKm(distanceKm(from, i.point))}</span>}
       {chevron}
@@ -51,7 +58,7 @@ function Summary({ item: i, from, chevron }: { item: Item; from: Point | null; c
  * sin él, las filas van abiertas (para listas cortas como Donar).
  */
 export function ItemList({
-  items, from = null, page, selected, onSelect, follow,
+  items, from = null, page, selected, onSelect, follow, warnOld = false, actionsEnabled = true,
 }: {
   items: Item[];
   from?: Point | null;
@@ -60,6 +67,8 @@ export function ItemList({
   onSelect?: (id: string | null) => void;
   /** Llevar la vista a la fila elegida (cuando el mapa está al lado). */
   follow?: boolean;
+  warnOld?: boolean;
+  actionsEnabled?: boolean;
 }) {
   const [limit, setLimit] = useState(page);
   const at = selected ? items.findIndex((i) => i.id === selected) : -1;
@@ -74,19 +83,20 @@ export function ItemList({
     <>
       <ul className="pub-list">
         {shown.map((i) => {
-          const open = !onSelect || i.id === selected;
+          const hasDetail = !!(i.text || i.facts.length || (actionsEnabled && (i.action || i.source)) || (!warnOld && !i.dated && i.at));
+          const open = hasDetail && (!onSelect || i.id === selected);
           return (
             <li className={`pub-item${i.id === selected ? ' pub-item--on' : ''}`} key={i.id} id={`item-${i.id}`}>
-              {onSelect ? (
+              {onSelect && hasDetail ? (
                 <h3 className="pub-item__h">
                   <button type="button" className="pub-item__head" aria-expanded={open} onClick={() => onSelect(open ? null : i.id)}>
-                    <Summary item={i} from={from} chevron={<ChevronDown className="pub-item__chevron" size={24} aria-hidden="true" />} />
+                    <Summary item={i} from={from} warnOld={warnOld} chevron={<ChevronDown className="pub-item__chevron" size={24} aria-hidden="true" />} />
                   </button>
                 </h3>
               ) : (
-                <h3 className="pub-item__h pub-item__head"><Summary item={i} from={from} /></h3>
+                <h3 className="pub-item__h pub-item__head"><Summary item={i} from={from} warnOld={warnOld} /></h3>
               )}
-              {open && <Detail item={i} />}
+              {open && <Detail item={i} actionsEnabled={actionsEnabled} warnOld={warnOld} />}
             </li>
           );
         })}

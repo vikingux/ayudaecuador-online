@@ -82,12 +82,37 @@ describe('reportes rápidos privados', { timeout: 60000 }, () => {
   });
 
   it('anota cuándo se escribió si esperó sin señal, y descarta horas imposibles', async () => {
-    const late = new Date(Date.now() - 3 * 3_600_000).toISOString();
-    for (const [n, written_at] of [late, '2099-01-01T00:00:00Z', 'x'].entries()) {
+    const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+    const late = ago(3);
+    // Un teléfono puede guardarlo meses antes de tener señal.
+    const months = ago(200 * 24);
+    for (const [n, written_at] of [late, months, '2099-01-01T00:00:00Z', 'x'].entries()) {
       assert.equal((await post({ ...help, photos: [], idempotency_key: `tarde-${n}`, written_at })).res.status, 201);
     }
     const saved = ((await jsonFetch(url, admin)).body as any).reports.filter((r: any) => r.idempotency_key.startsWith('tarde-'));
-    assert.deepEqual(saved.map((r: any) => r.written_at).filter(Boolean), [late]);
+    assert.deepEqual(saved.map((r: any) => r.written_at).filter(Boolean).sort(), [months, late]);
+  });
+
+  it('un teléfono que reenvía tarde no revive un pedido que la persona pidió borrar', async () => {
+    const again = { ...help, idempotency_key: 'k-borrado', details: 'Pedido que se borra' };
+    const { body } = await post(again);
+    const item = `${url}/${body.id}`;
+    await jsonFetch(item, { method: 'PATCH', ...admin, body: JSON.stringify({ archived: true }) });
+    assert.equal((await fetch(item, { method: 'DELETE', ...admin })).status, 204);
+    const check = async () => {
+      const late = await post(again);
+      assert.equal(late.res.status, 200);
+      assert.deepEqual(late.body, { id: body.id }, 'recibe su código y deja de reintentar');
+      const { reports } = (await jsonFetch(url, admin)).body as any;
+      assert.equal(reports.some((r: any) => r.idempotency_key === 'k-borrado'), false);
+    };
+    await check();
+    await server.stop();
+    await start();
+    await check();
+    const [mark, ...others] = await fs.readdir(path.join(dir, 'erased'));
+    assert.deepEqual(others, []);
+    assert.deepEqual(Object.keys(JSON.parse(await fs.readFile(path.join(dir, 'erased', mark), 'utf8'))).sort(), ['id', 'idempotency_key'], 'no queda nada de la persona');
   });
 
   it('pide ubicación y teléfono con mensajes claros', async () => {

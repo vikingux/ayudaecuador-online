@@ -49,9 +49,9 @@ export function newKey(): string {
   return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
 }
 
-/** `retry`: repetir lo mismo más tarde puede funcionar. */
+/** `retry`: repetir lo mismo más tarde puede funcionar. `tooBig`: se rechazó por el peso de las fotos. */
 export class SendError extends Error {
-  constructor(message: string, readonly retry: boolean) { super(message); }
+  constructor(message: string, readonly retry: boolean, readonly tooBig = false) { super(message); }
 }
 
 const OFFLINE = 'No se pudo enviar. Revisa tu conexión e inténtalo otra vez.';
@@ -76,7 +76,7 @@ export function sendReport(payload: unknown, onProgress: (percent: number) => vo
       }
       if (xhr.status >= 200 && xhr.status < 300 && typeof body.id === 'string') resolve({ id: body.id, photos_saved: body.photos_saved });
       else if (xhr.status === 429) reject(new SendError('Hay muchos envíos en este momento. Espera un minuto e inténtalo otra vez.', true));
-      else if (xhr.status === 413) reject(new SendError('Las fotos pesan demasiado. Quita una e inténtalo otra vez.', false));
+      else if (xhr.status === 413) reject(new SendError('Las fotos pesan demasiado. Quita una e inténtalo otra vez.', false, true));
       else if (xhr.status >= 400 && typeof body.error === 'string') reject(new SendError(body.error, xhr.status >= 500));
       else reject(new SendError('No pudimos confirmar que se guardó. Inténtalo otra vez.', true));
     };

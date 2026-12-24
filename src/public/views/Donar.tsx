@@ -1,15 +1,20 @@
 import { useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
 import { askingFirst, byDistance, GENERAL_GOODS, useCenters, useReviewed } from '../data';
-import { ButtonLink } from '../design/ui';
+import { ButtonLink, Skeleton } from '../design/ui';
 import { ItemList } from '../ItemList';
+import { ReviewedStatus } from '../ReviewedStatus';
+import { useOnlineStatus } from '../../components/PWAInstallButton';
 import { MapPanel, useMapMode } from '../MapPanel';
 import { PlaceFilter } from '../PlaceFilter';
 import type { Near } from '../PublicApp';
 
 export default function Donar({ near }: { near: Near }) {
   const centers = useCenters();
-  const wanted = useReviewed().data?.necesidades.filter((n) => n.donatable) ?? [];
+  const reviewed = useReviewed();
+  const wanted = reviewed.data?.necesidades.filter((n) => n.donatable) ?? [];
+  const online = useOnlineStatus();
+  const fallback = !online || reviewed.fromCache || reviewed.failed;
   const mode = useMapMode();
   const [province, setProvince] = useState('');
 
@@ -60,12 +65,13 @@ export default function Donar({ near }: { near: Near }) {
           <ItemList key={province + !!near.at} items={found} from={near.at} page={5} selected={selected} follow={mode === 'side'} />
         </section>
 
-        {wanted.length > 0 && (
-          <section className="pub-stack" aria-labelledby="donar-pedidos">
-            <h2 className="pub-h2" id="donar-pedidos">Lo que están pidiendo</h2>
-            <ItemList items={wanted} page={5} />
-          </section>
-        )}
+        <section className="pub-stack" aria-labelledby="donar-pedidos">
+          <h2 className="pub-h2" id="donar-pedidos">Lo que están pidiendo</h2>
+          <ReviewedStatus {...reviewed} available={reviewed.data !== null} what="pedidos" />
+          {!reviewed.data && !reviewed.failed && online && <Skeleton rows={1} />}
+          {wanted.length > 0 && <ItemList items={wanted} page={5} warnOld actionsEnabled={online} />}
+          {reviewed.data && !wanted.length && <p>{fallback ? 'La copia disponible no tiene pedidos de donaciones. Puede haber pedidos nuevos que aún no descargaste.' : 'No tenemos pedidos de donaciones registrados.'}</p>}
+        </section>
         <section className="pub-stack" aria-labelledby="donar-listo">
           <h2 className="pub-h2" id="donar-listo">¿Ya ayudaste?</h2>
           <p>Vale igual si lo llevaste a un centro o directo a una familia. Sube una foto y cuéntanos.</p>

@@ -86,7 +86,7 @@ describe('consentimiento, votos e IA', { timeout: 60000 }, () => {
     assert.equal(JSON.stringify(sent.body).includes('consent'), false);
     const saved = JSON.parse(fs.readFileSync(path.join(dir, 'donations.json'), 'utf8')).data;
     const consents = (saved.lots as { consent?: { version: string } }[]).map((l) => l.consent?.version);
-    assert.deepEqual(consents, [undefined, 'lopdp-ec-2026.2']);
+    assert.deepEqual(consents, [undefined, 'lopdp-ec-2026.3']);
   });
 
   it('un navegador apoya una idea una sola vez', async () => {

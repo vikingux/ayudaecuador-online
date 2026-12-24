@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
-import { formatWhen, GENERAL_GOODS, useAsking, useSituation, type Item, type Layer } from '../data';
+import { formatWhen, GENERAL_GOODS, isOld, useAsking, useSituation, type Item, type Layer } from '../data';
 import { ItemList } from '../ItemList';
 import { useWall, WallPosts } from '../WallPosts';
 import { ButtonLink, Call911, LoadError, Skeleton } from '../design/ui';
@@ -12,11 +12,16 @@ function NewsRow({
   to, name, layer, empty, say,
 }: { to: string; name: string; layer: Layer; empty: string; say: (items: Item[]) => string }) {
   const { items } = layer;
+  const saved = to === 'albergues' && layer.fromCache;
+  if (!items) return <li>{layer.failed ? <LoadError what={name.toLowerCase()} onRetry={layer.retry} /> : <Skeleton rows={1} />}</li>;
   return (
     <li>
       <a className="pub-news__row" href={`#${to}`}>
         <h3 className="pub-news__name">{name}</h3>
-        <p>{items?.length ? say(items) : empty}</p>
+        <p>{items?.length ? say(items) : saved ? 'La copia disponible no tiene albergues registrados. Puede haber registros nuevos.' : empty}</p>
+        {to === 'albergues' && (saved || items?.some(isOld)) && <p className="pub-item__meta">Los datos pueden haber cambiado. Confirma antes de ir.</p>}
+        {layer.savedAt && <p className="pub-item__meta">Última descarga: {formatWhen(layer.savedAt)}</p>}
+        {layer.storageFailed && <p className="pub-state pub-state--warn">No pudimos guardar una copia en este dispositivo.</p>}
         {!!items?.length && <p className="pub-item__meta">Último dato: {formatWhen(newest(items)).toLowerCase()}</p>}
         <ArrowRight size={24} strokeWidth={2.5} aria-hidden="true" />
       </a>
@@ -26,10 +31,6 @@ function NewsRow({
 
 function News() {
   const { vias, albergues, alertas } = useSituation();
-  const layers = [alertas, vias, albergues];
-  const broken = layers.filter((l) => l.failed);
-  if (broken.length) return <LoadError what="la situación" onRetry={() => broken.forEach((l) => l.retry())} />;
-  if (layers.some((l) => !l.items)) return <Skeleton rows={3} />;
   return (
     <ul className="pub-news">
       <NewsRow

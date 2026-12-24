@@ -107,7 +107,7 @@ function Panel({
           </div>
           {!points.length && !alert?.zone && (
             <p className="pub-map__note">
-              {alert ? 'Esta alerta no nombra una provincia. Léela en la lista.' : zoned ? 'Elige una alerta de la lista para ver su zona.' : 'Estos datos no tienen un punto exacto. Míralos en la lista.'}
+              {alert ? (alert.provinces.length ? 'Lee en la lista a qué lugares se refiere esta alerta.' : 'Esta alerta no nombra una provincia. Léela en la lista.') : zoned ? 'Elige una alerta de la lista para ver su zona.' : 'Estos datos no tienen un punto exacto. Míralos en la lista.'}
             </p>
           )}
           {chosen && (

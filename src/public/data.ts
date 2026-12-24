@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { OFFICIAL_ASAMBLEA_CENTERS } from '../data/officialAsambleaCenters';
 import { OFFICIAL_MTDH_CENTERS } from '../data/officialMtdhCenters';
+import { alertZone } from './alertZone';
 import { openNeeds } from '../components/centerWords';
 import type { HelpType } from '../types/centerHelp';
 import { NEED_CATEGORY_LABEL, type OfficialBulletinItem, type PreviewCenter } from '../types/sitedeck';
+import { createReviewedSource, type ReviewedData } from './reviewedCache';
 
 export interface Coords { lat: number; lng: number; accuracy: number }
 
@@ -111,6 +113,8 @@ export interface Item {
   donatable?: boolean;
   /** Lo que se puede ir a recibir ahí (src/public/help.ts). */
   gives?: HelpType[];
+  /** La fila cerrada muestra su fecha, porque su detalle puede no existir (un albergue de la copia guardada). */
+  dated?: boolean;
 }
 
 const FRESH = { via: 6, necesidad: 12, lugar: 48 };
@@ -129,7 +133,7 @@ export function distanceKm(a: Point, b: Point): number {
 export const formatKm = (km: number) => (km < 1 ? 'Menos de 1 km' : `${Math.round(km)} km`);
 
 const TZ = 'America/Guayaquil';
-const dayFmt = new Intl.DateTimeFormat('es-EC', { timeZone: TZ, day: 'numeric', month: 'long' });
+const dayFmt = new Intl.DateTimeFormat('es-EC', { timeZone: TZ, day: 'numeric', month: 'long', year: 'numeric' });
 const hourFmt = new Intl.DateTimeFormat('es-EC', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
 export function formatWhen(iso: string): string {
@@ -145,7 +149,7 @@ export function formatAge(iso: string): string {
   if (hours < 48) return `hace ${hours} ${hours === 1 ? 'hora' : 'horas'}`;
   return `hace ${Math.floor(hours / 24)} días`;
 }
-export const isOld = (i: Item) => Date.now() - new Date(i.at).getTime() > i.freshHours * 3_600_000;
+export const isOld = (i: Item) => !Number.isFinite(Date.parse(i.at)) || Date.now() - Date.parse(i.at) > i.freshHours * 3_600_000;
 
 /** Los que no tienen punto exacto quedan al final, en su orden. */
 export const byDistance = (items: Item[], from: Point): Item[] =>
@@ -357,10 +361,21 @@ function alreadyOfficial(text: string, province: string): boolean {
   });
 }
 
-function readReviewed(body: any): { centros: Item[]; albergues: Item[]; vias: Item[]; alertas: Item[]; necesidades: Item[] } {
+export function readReviewed(body: any): ReviewedData {
+  if (!body || !Array.isArray(body.items)) throw new Error('Respuesta de registros inválida');
   const out: ReturnType<typeof readReviewed> = { centros: [], albergues: [], vias: [], alertas: [], necesidades: [] };
-  for (const i of body.items as any[]) {
-    const at: string = i.last_confirmed_at ?? i.created_at;
+  let valid = 0;
+  for (const raw of body.items as any[]) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || typeof raw.curation_state !== 'string' || typeof raw.id !== 'string' || !raw.id || typeof raw.title !== 'string'
+      || typeof raw.category !== 'string' || typeof raw.operational_status !== 'string') continue;
+    const at = raw.last_confirmed_at ?? raw.created_at ?? '';
+    if (at !== '' && (typeof at !== 'string' || !Number.isFinite(Date.parse(at)))) continue;
+    valid++;
+    if (raw.curation_state !== 'aprobado') continue;
+    const i = { ...raw };
+    for (const field of ['city', 'province', 'address_or_ref', 'summary', 'items_or_capacity', 'operating_hours', 'alternate_route']) {
+      if (typeof i[field] !== 'string') i[field] = '';
+    }
     const city = /destino provincial|varios tramos/i.test(i.city ?? '') ? '' : i.city;
     const where = [...new Set([i.address_or_ref, city, i.province].filter(Boolean) as string[])]
       .filter((part, n, all) => !all.some((other, m) => m < n && other.includes(part)))
@@ -375,7 +390,7 @@ function readReviewed(body: any): { centros: Item[]; albergues: Item[]; vias: It
       text: i.summary ?? '',
       facts: [],
       at,
-      freshHours: i.ttl_hours ?? FRESH.lugar,
+      freshHours: Number.isFinite(i.ttl_hours) && i.ttl_hours > 0 ? i.ttl_hours : i.category === 'necesidad' ? FRESH.necesidad : FRESH.lugar,
       source: httpsOnly(i.sources?.[0]?.url),
     };
     const have = String(i.items_or_capacity ?? '');
@@ -413,19 +428,25 @@ function readReviewed(body: any): { centros: Item[]; albergues: Item[]; vias: It
         facts: i.alternate_route ? [['Ruta alterna', i.alternate_route]] : [],
       });
     } else if (i.category === 'necesidad' && i.operational_status === 'abierta') {
+      const request = /^se (?:necesitan?|solicitan?|requieren?)\s+(.+)/i.exec(i.title.trim())?.[1];
       const donatable = have.split(',').some((part) => GOODS.test(part.trim()));
       if (donatable) out.necesidades.push({ ...base, title: have, donatable, text: '' });
-      else if (/voluntari/i.test(`${i.title} ${have}`)) out.necesidades.push(base);
+      else if (request && GOODS.test(request)) out.necesidades.push({ ...base, donatable: true });
+      else if (request || /voluntari/i.test(`${i.title} ${have}`)) out.necesidades.push(base);
       // El resto de «necesidades» cuenta una emergencia, no pide algo.
-      else out.alertas.push({ ...base, sub: `${where}. ${formatWhen(at)}` });
+      else out.alertas.push({ ...base, sub: `${where}. ${formatWhen(at)}`, zone: alertZone(i.province, city) });
     }
   }
+  if (body.items.length && !valid) throw new Error('Registro público inválido');
   return out;
 }
 
 /* ---------- Capas ---------- */
 
-export interface Layer { items: Item[] | null; failed: boolean; retry: () => void }
+export interface Layer {
+  items: Item[] | null; failed: boolean; retry: () => void;
+  savedAt?: string | null; fromCache?: boolean; storageFailed?: boolean; refreshing?: boolean;
+}
 
 const seed = (id: string) => /seed_.+$/.exec(id)?.[0];
 function merge(main: Loaded<Item[]>, extra: Item[] | undefined): Layer {
@@ -437,7 +458,17 @@ function merge(main: Loaded<Item[]>, extra: Item[] | undefined): Layer {
   };
 }
 
-export const useReviewed = () => useApi('/api/v1/intake?curation_state=aprobado', readReviewed);
+const reviewedSource = createReviewedSource(readReviewed, {
+  storage: () => typeof window === 'undefined' ? null : window.localStorage,
+  fetch: (...args) => fetch(...args),
+  online: () => typeof navigator === 'undefined' || navigator.onLine !== false,
+  events: typeof window === 'undefined' ? null : window,
+});
+
+export function useReviewed() {
+  const state = useSyncExternalStore(reviewedSource.subscribe, reviewedSource.getSnapshot, reviewedSource.getSnapshot);
+  return { ...state, retry: reviewedSource.retry };
+}
 
 /** Los centros oficiales vienen dentro de la app: siempre hay lista, incluso sin red. */
 export function useCenters(): Item[] {
@@ -455,6 +486,7 @@ export function useSituation(): Record<Exclude<LayerId, 'centros'>, Layer> {
   return useMemo(() => {
     const only = (key: 'albergues' | 'necesidades'): Layer => ({
       items: reviewed.data && [...reviewed.data[key]].sort(byPlace), failed: reviewed.failed, retry: reviewed.retry,
+      savedAt: reviewed.savedAt, fromCache: reviewed.fromCache, storageFailed: reviewed.storageFailed, refreshing: reviewed.refreshing,
     });
     const ways = merge(roads, reviewed.data?.vias);
     const news = merge(alerts, reviewed.data?.alertas);
@@ -467,7 +499,7 @@ export function useSituation(): Record<Exclude<LayerId, 'centros'>, Layer> {
     };
     // Cada carga cambia estos valores y solo estos.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roads.data, roads.failed, alerts.data, alerts.failed, reviewed.data, reviewed.failed, bulletins]);
+  }, [roads.data, roads.failed, alerts.data, alerts.failed, reviewed.data, reviewed.failed, reviewed.savedAt, reviewed.fromCache, reviewed.storageFailed, reviewed.refreshing, bulletins]);
 }
 
 export function useLayers(): Record<LayerId, Layer> {

@@ -449,6 +449,8 @@ export function createIntakeReport(input: {
   idempotency_key?: string | null;
   source_published_at?: string | null;
   note_tweet?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
 }): { item: EnrichedIntakeItem; deduplicated: boolean } {
   const key = input.idempotency_key?.trim() || null;
   if (key) {
@@ -507,8 +509,8 @@ export function createIntakeReport(input: {
     province,
     city,
     address_or_ref: input.address_or_ref?.trim().slice(0, 220) || null,
-    latitude: null,
-    longitude: null,
+    latitude: typeof input.latitude === 'number' && Number.isFinite(input.latitude) ? input.latitude : null,
+    longitude: typeof input.longitude === 'number' && Number.isFinite(input.longitude) ? input.longitude : null,
     public_contact: cleanContact,
     operating_hours: null,
     items_or_capacity: null,
@@ -572,6 +574,8 @@ function performIntakeActionInternal(
     source_label?: string;
     target_code?: string;
     note?: string;
+    latitude?: number | null;
+    longitude?: number | null;
   }
 ):
   | { item: EnrichedIntakeItem; impact_preview?: ImpactPreviewResult; error?: undefined; requires_double_confirm?: undefined }
@@ -615,6 +619,10 @@ function performIntakeActionInternal(
     if (input.address_or_ref?.trim()) item.address_or_ref = input.address_or_ref.trim().slice(0, 220);
     if (input.public_contact !== undefined) item.public_contact = sanitizeOperationalContact(input.public_contact);
     if (input.operating_hours?.trim()) item.operating_hours = input.operating_hours.trim().slice(0, 120);
+    if (typeof input.latitude === 'number' && Number.isFinite(input.latitude) && typeof input.longitude === 'number' && Number.isFinite(input.longitude)) {
+      item.latitude = input.latitude;
+      item.longitude = input.longitude;
+    }
     item.curator_note = input.note?.trim().slice(0, 240) || `Aprobado por ${input.actor_role}.`;
     return { item: enrichItem(item, Date.now()) };
   }
@@ -702,6 +710,13 @@ function performIntakeActionInternal(
     if (input.address_or_ref !== undefined) item.address_or_ref = input.address_or_ref.trim().slice(0, 220) || null;
     if (input.public_contact !== undefined) item.public_contact = sanitizeOperationalContact(input.public_contact);
     if (input.operating_hours !== undefined) item.operating_hours = input.operating_hours.trim().slice(0, 120) || null;
+    if (input.latitude === null && input.longitude === null) {
+      item.latitude = null;
+      item.longitude = null;
+    } else if (typeof input.latitude === 'number' && Number.isFinite(input.latitude) && typeof input.longitude === 'number' && Number.isFinite(input.longitude)) {
+      item.latitude = input.latitude;
+      item.longitude = input.longitude;
+    }
     if (input.source_url?.trim() && !item.sources.some((s) => s.url === input.source_url!.trim())) {
       item.sources.push({
         url: input.source_url.trim(),

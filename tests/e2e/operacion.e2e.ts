@@ -632,3 +632,35 @@ test('OPE-19 · Pedidos por cantón', async ({ page, app, abrir, entrar }) => {
   // La ubicación de una familia no sale del panel
   expect(fuera).toEqual([]);
 });
+
+test('OPE-20 · Ver y quitar el punto antes de aprobar', async ({ page, app, abrir, entrar }) => {
+  const titulo = 'Acopio inventado con punto en Manta';
+  const created = await app.api('POST', '/api/v1/intake', {
+    body: {
+      raw_input: titulo, category: 'acopio', province: 'Pichincha', city: 'Quito',
+      address_or_ref: 'Calle Inventada 13', source_url: 'https://example.org/acopio-punto-en-manta',
+      latitude: -0.95, longitude: -80.73,
+    },
+  });
+  expect(created.status, created.texto).toBe(201);
+  const codigo = created.body.item.code as string;
+  await entrar('coordinator');
+  await abrir('reportes');
+  await page.getByRole('tab', { name: /^Por revisar/ }).click();
+  const fila = await abrirFila(page, 'Información por revisar', titulo);
+  await expect(fila.getByText('Punto en el mapa', { exact: true })).toBeVisible();
+  await expect(fila.getByRole('link', { name: /Ver el punto en el mapa/ })).toHaveAttribute(
+    'href',
+    'https://www.google.com/maps/search/?api=1&query=-0.95,-80.73',
+  );
+  await expect(fila.getByRole('button', { name: 'Aprobar y publicar' })).toBeVisible();
+
+  await fila.getByRole('button', { name: 'Quitar punto' }).click();
+  await expect(page.getByText(`Quitamos el punto de ${codigo}.`)).toBeVisible();
+  const despues = await abrirFila(page, 'Información por revisar', titulo);
+  await expect(despues.getByText('Punto en el mapa', { exact: true })).toHaveCount(0);
+  await expect(despues.getByRole('link', { name: /Ver el punto en el mapa/ })).toHaveCount(0);
+  const { body } = await app.api('GET', '/api/v1/intake?curation_state=en_cola', { rol: 'coordinator' });
+  const item = body.items.find((i: { id: string }) => i.id === created.body.item.id);
+  expect([item.latitude, item.longitude]).toEqual([null, null]);
+});

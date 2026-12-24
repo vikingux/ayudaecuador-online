@@ -132,7 +132,7 @@ function ReportItem({
   return (
     <Row
       title={topicLabel(r.kind, r.topic)}
-      meta={`${r.kind === 'ayuda' ? 'Pide ayuda' : 'Reporta'} · ${(!r.place && cantonOf(place)) || where || 'Ubicación del teléfono'} · ${when.format(new Date(r.created_at))}`}
+      meta={`${r.kind === 'ayuda' ? 'Pide ayuda' : 'Reporta'} · ${(!r.place && cantonOf(place)) || where || 'Ubicación del teléfono'} · ${when.format(new Date(r.created_at))}${r.written_at ? `, escrito el ${when.format(new Date(r.written_at))}` : ''}`}
       aside={<Status tone={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</Status>}
       defaultOpen={defaultOpen}
     >

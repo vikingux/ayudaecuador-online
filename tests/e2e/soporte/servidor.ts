@@ -64,15 +64,21 @@ export class Servidor {
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     this.child = child;
-    child.stdout!.on('data', (chunk) => { this.salida += chunk; });
+    const cerrado = new Promise<void>((resolve) => child.once('close', () => resolve()));
+    let salidaArranque = '';
+    child.stdout!.on('data', (chunk) => { salidaArranque += chunk; this.salida += chunk; });
     child.stderr!.on('data', (chunk) => { this.salida += chunk; });
+    const escuchando = `Server listening on http://0.0.0.0:${this.port}\n`;
     const limite = Date.now() + 20_000;
     while (Date.now() < limite) {
-      if (child.exitCode !== null) break;
-      if (await fetch(`${this.url}/api/v1/health`).then((r) => r.ok, () => false)) return;
+      if (child.exitCode !== null || child.signalCode !== null) break;
+      if (salidaArranque.includes(escuchando)
+        && await fetch(`${this.url}/api/v1/health`).then((r) => r.ok, () => false)
+        && child.exitCode === null && child.signalCode === null) return;
       await new Promise((resolve) => setTimeout(resolve, 40));
     }
     await this.detener();
+    await cerrado;
     throw new Error(`El servidor de la prueba no arrancó:\n${this.salida}`);
   }
 

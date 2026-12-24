@@ -1,5 +1,5 @@
 /** Versión del aviso de privacidad que la persona aceptó. Si el texto cambia de fondo, cambia la versión. */
-export const LOPDP_CONSENT_VERSION = 'lopdp-ec-2026.2';
+export const LOPDP_CONSENT_VERSION = 'lopdp-ec-2026.3';
 
 export interface ConsentRecord {
   version: string;

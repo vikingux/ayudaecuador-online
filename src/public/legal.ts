@@ -20,7 +20,7 @@ export const LEGAL = {
   garantias: POR_CONFIRMAR,
   /** Gemini, consulta de RUC y enlaces cortos se activan por configuración: di cuáles usa el sitio en vivo. */
   serviciosActivos: POR_CONFIRMAR,
-  version: '1.1',
+  version: '1.2',
   redactado: '23 de diciembre de 2026',
   vigencia: 'su publicación en este sitio',
 } as const;

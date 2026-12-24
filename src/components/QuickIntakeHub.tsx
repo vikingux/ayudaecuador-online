@@ -1,15 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Image as ImageIcon, WifiOff } from 'lucide-react';
 import { SignIn } from './SignIn';
 import QuickReportsInbox from './QuickReportsInbox';
 import RightsInbox from './RightsInbox';
 import WallReview from './WallReview';
 import { curatorAuthHeaders, readCuratorSession } from '../lib/curatorSession';
+import { isInEcuador, readPastedPoint, type PickedPoint } from '../lib/pickPoint';
 import {
   Actions, Button, Check, DataTable, Empty, Facts, Fields, List, More, Notice, OutLink, Page, Row, Section, SelectField,
   Skeleton, Status, Tabs, TextAreaField, TextField, Toolbar, type Tone,
 } from './ui/admin';
 import LegalLine from '../public/LegalLine';
+
+const PointPickerMap = lazy(() => import('./PointPickerMap'));
 
 export type IntakeTab = 'privados' | 'muro' | 'revisar' | 'publicados' | 'nuevo' | 'derechos';
 type IntakeFlow = 'centros' | 'necesidades' | 'vias_alertas';
@@ -91,6 +94,8 @@ interface IntakeItem {
   province: string;
   city: string;
   address_or_ref: string | null;
+  latitude: number | null;
+  longitude: number | null;
   public_contact: string | null;
   operating_hours: string | null;
   alternate_route: string | null;
@@ -123,10 +128,13 @@ interface OfflineQueuedReport {
   note_tweet: string;
   ocr_text: string;
   flyer_image_data_url: string | null;
+  latitude?: number;
+  longitude?: number;
   created_at: string;
 }
 
 const OFFLINE_QUEUE_KEY = 'ayudaec_offline_intake_queue_v1';
+const ECUADOR = { lat: -1.45, lng: -78.6, zoom: 6 };
 
 const TIER_LABELS: Record<VerificationTier, string> = {
   oficial: 'Oficial',
@@ -265,6 +273,11 @@ export function QuickIntakeHub({
   const [rawInput, setRawInput] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [addressRef, setAddressRef] = useState('');
+  const [point, setPoint] = useState<PickedPoint | null>(null);
+  const [view, setView] = useState(ECUADOR);
+  const [pasted, setPasted] = useState('');
+  const [pointError, setPointError] = useState('');
+  const [closer, setCloser] = useState(false);
   const [publicContact, setPublicContact] = useState('');
   const [noteTweet, setNoteTweet] = useState('');
   const [ocrText, setOcrText] = useState('');
@@ -421,12 +434,38 @@ export function QuickIntakeHub({
     }
   }
 
+  const choosePoint = (next: PickedPoint) => {
+    const inside = isInEcuador(next);
+    setPoint(inside ? next : null);
+    setPointError(inside ? '' : 'Ese punto está fuera de Ecuador. Marca el lugar dentro del país.');
+    setCloser(false);
+  };
+  const pastePoint = (text: string) => {
+    setPasted(text);
+    const found = readPastedPoint(text);
+    if (!found) return;
+    choosePoint(found);
+    setView({ ...found, zoom: 17 });
+  };
+  const clearPoint = () => {
+    setPoint(null);
+    setPasted('');
+    setPointError('');
+    setCloser(false);
+    setView(ECUADOR);
+  };
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
     setFeedback(null);
     if (!rawInput.trim() && !flyerPreview && !ocrText.trim()) {
       setError('Pega un enlace, un mensaje corto o adjunta una foto del flyer.');
+      return;
+    }
+
+    if (point && !isInEcuador(point)) {
+      setError('El punto está fuera de Ecuador. Márcalo otra vez dentro del país.');
       return;
     }
 
@@ -442,6 +481,7 @@ export function QuickIntakeHub({
       note_tweet: noteTweet.trim(),
       ocr_text: ocrText.trim(),
       flyer_image_data_url: flyerPreview,
+      ...(point ? { latitude: point.lat, longitude: point.lng } : {}),
       created_at: new Date().toISOString(),
     };
 
@@ -452,6 +492,7 @@ export function QuickIntakeHub({
       setRawInput('');
       setSelectedCategory('');
       setAddressRef('');
+      clearPoint();
       setPublicContact('');
       setNoteTweet('');
       setOcrText('');
@@ -478,6 +519,7 @@ export function QuickIntakeHub({
       setRawInput('');
       setSelectedCategory('');
       setAddressRef('');
+      clearPoint();
       setPublicContact('');
       setNoteTweet('');
       setOcrText('');
@@ -496,6 +538,7 @@ export function QuickIntakeHub({
       saveOfflineQueue(next);
       setOfflineQueue(next);
       setRawInput('');
+      clearPoint();
       setFlyerPreview(null);
       setFeedback('Conexión inestable: guardado en el dispositivo para sincronizar luego.');
     } finally {
@@ -690,6 +733,8 @@ export function QuickIntakeHub({
     const needsDouble = Boolean(panel?.action.requires_double_confirm || panel?.preview?.requires_double_confirm);
     const [stateLabel, tone] = STATE_TONES[item.curation_state];
     const affected = panel?.preview?.affected_items ?? [];
+    const hasPoint = typeof item.latitude === 'number' && typeof item.longitude === 'number';
+    const mapHref = hasPoint ? `https://www.google.com/maps/search/?api=1&query=${item.latitude},${item.longitude}` : '';
 
     return (
       <Row
@@ -733,6 +778,7 @@ export function QuickIntakeHub({
         <Facts
           items={[
             ['Lugar', [item.address_or_ref, item.city, item.province].filter(Boolean).join(', ')],
+            ['Punto en el mapa', hasPoint && <OutLink href={mapHref}>Ver el punto en el mapa</OutLink>],
             ['Situación', getStateLabelFor(item.category, item.operational_status)],
             ['Contacto público', item.public_contact && <a href={`tel:${item.public_contact.replace(/[^\d+]/g, '')}`}>{item.public_contact}</a>],
             ['Ruta alterna', item.alternate_route],
@@ -758,6 +804,18 @@ export function QuickIntakeHub({
               )}
             >
               Aprobar y publicar
+            </Button>
+          )}
+          {canCurate && hasPoint && (
+            <Button
+              variant="quiet"
+              onClick={() => runAction(
+                item.id,
+                { action: 'edit_fields', latitude: null, longitude: null },
+                `Quitamos el punto de ${item.code}.`
+              )}
+            >
+              Quitar punto
             </Button>
           )}
           {canCurate && (
@@ -975,6 +1033,34 @@ export function QuickIntakeHub({
                     </SelectField>
                   )}
                   <TextField label="Dirección o referencia" value={addressRef} onChange={(e) => setAddressRef(e.target.value)} />
+                  <div className="adm-wide">
+                    <p className="pub-label">Dónde queda en el mapa (opcional)</p>
+                    <p className="pub-hint">Toca el lugar en el mapa o pega el enlace largo de Google Maps. Si no marcas un punto, el registro queda solo en la lista.</p>
+                    {pointError
+                      ? <p role="alert" className="pub-error">{pointError}</p>
+                      : point
+                        ? <p role="status" className="pub-hint">Listo, lugar marcado. Si no es exacto, arrastra el pin.</p>
+                        : closer
+                          ? <p role="status" className="pub-hint">Ya estás más cerca. Toca otra vez el lugar exacto.</p>
+                          : null}
+                    {showExtras && (
+                      <Suspense fallback={<Skeleton rows={3} />}>
+                        <PointPickerMap
+                          view={view}
+                          value={point}
+                          onPick={choosePoint}
+                          onCloser={() => { setPointError(''); setCloser(true); }}
+                        />
+                      </Suspense>
+                    )}
+                    <TextField
+                      label="O pega un enlace de Google Maps"
+                      hint="Sirve el enlace largo, el que copias de la barra del navegador; el corto maps.app.goo.gl no."
+                      value={pasted}
+                      onChange={(e) => pastePoint(e.target.value)}
+                      error={pasted.trim() && !readPastedPoint(pasted) ? 'No pudimos leer un lugar en ese enlace. Márcalo en el mapa.' : undefined}
+                    />
+                  </div>
                   <TextField label="Teléfono público del centro" type="tel" value={publicContact} onChange={(e) => setPublicContact(e.target.value)} />
                   <TextAreaField rows={2} label="Texto completo de la publicación" hint="Si en X sale cortada." value={noteTweet} onChange={(e) => setNoteTweet(e.target.value)} />
                   <TextAreaField rows={2} label="Lo que dice el afiche" value={ocrText} onChange={(e) => setOcrText(e.target.value)} />

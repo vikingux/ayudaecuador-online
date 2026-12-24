@@ -215,7 +215,7 @@ export default function YaAyude() {
 
         <div className="pub-stack">
           {failure && <Notice tone="danger" icon={TriangleAlert} title={failure} live="alert"><p>No perdiste nada: tus datos siguen aquí.</p></Notice>}
-          <ConsentCheck use="mostrar cómo se está ayudando" checked={lopdpConsent} onChange={setLopdpConsent} error={errors.consent} />
+          <ConsentCheck use="mostrar cómo se está ayudando" checked={lopdpConsent} onChange={(checked) => { setLopdpConsent(checked); clear('consent'); }} error={errors.consent} />
           <LegalLine />
           <Button type="submit" wide busy={progress !== null || photoBusy}>
             {progress !== null ? (progress < 100 && photos.length ? `Enviando… ${progress} %` : 'Enviando…') : failure ? 'Intentar otra vez' : 'Enviar'}

@@ -141,6 +141,7 @@ h3 + .pub-item__detail { padding-top: var(--pub-s2); }
 .pub-state { display: inline-flex; align-items: center; gap: 0.35rem; font-size: var(--pub-t-meta); font-weight: 700; white-space: nowrap; }
 .pub-state--danger { color: var(--pub-danger); }
 .pub-state--warn { color: var(--pub-warn); }
+.pub-item__text .pub-state, .pub-news__row .pub-state { white-space: normal; overflow-wrap: anywhere; }
 
 /* Capas del mapa: una a la vez */
 .pub-layers__legend { margin-bottom: var(--pub-s2); }
