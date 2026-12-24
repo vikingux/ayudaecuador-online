@@ -370,12 +370,25 @@ export function withoutPersonalData(text: string): string {
     .replace(/\+?\d[\d\s().-]{7,}\d/g, (match) => (match.replace(/\D/g, '').length >= 9 ? '[número]' : match));
 }
 
+/**
+ * El recurso de un permiso es un identificador (`ayudaec:lot:2026-12-24-0001`): sus fechas y números con guiones se
+ * conservan. Solo se quitan los correos y las cifras con forma de cédula o RUC (10 o 13 seguidas) o de teléfono
+ * (+593 o 09, con espacios o guiones).
+ */
+export function withoutPersonalIds(text: string): string {
+  return text
+    .replace(/\S+@\S+\.\S+/g, '[correo]')
+    .replace(/\+593[\s-]*\d(?:[\s-]?\d){7,8}(?!\d)/g, '[número]')
+    .replace(/(?<!\d)09\d(?:[\s-]?\d){7}(?!\d)/g, '[número]')
+    .replace(/(?<!\d)(?:\d{13}|\d{10})(?!\d)/g, '[número]');
+}
+
 function summaryForDisk(s: IssuedCapabilitySummary): IssuedCapabilitySummary {
   return {
     nnc: s.nnc,
     iss: s.iss,
     aud: s.aud,
-    att: s.att.map((c) => ({ with: withoutPersonalData(c.with), can: c.can })),
+    att: s.att.map((c) => ({ with: withoutPersonalIds(c.with), can: c.can })),
     domain_kind: s.domain_kind,
     nbf: s.nbf,
     exp: s.exp,
