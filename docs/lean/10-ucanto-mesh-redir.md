@@ -26,3 +26,13 @@ Arquitectura ligera sin dependencias pesadas para validar identidades, lotes, ma
 - Personas desaparecidas y mascotas **nunca** se envían a `redir.page` ni a RSS o `.lnd` públicos.
 - La ruta `POST /api/v1/redir/custom-link` bloquea con `HTTP 403` cualquier destino relacionado con Fase 2.
 - Para casos protegidos se usan únicamente tokens locales `ucan1` opacos (sin nombres, fotos, correos ni teléfonos) verificables offline por QR.
+
+## 5. Qué se conserva al reiniciar
+
+- La lista de revocaciones y el resumen de cada permiso emitido se guardan en `ucan_mesh.json`, dentro de `PERSISTENCE_DIR`. Un token revocado sigue revocado al reiniciar, y lo delegado desde él tampoco vale.
+- Del permiso se guarda el nonce, los `did:key` públicos, el `can`/`with`, la vigencia y la huella SHA-256 del token. **No se guardan tokens enteros, semillas ni la clave del nodo**, que sale de `RECEIPT_SIGNING_KEY`.
+- Los permisos de Fase 2 se guardan con la etiqueta «Registro protegido Fase 2 (sin datos personales)». En las demás etiquetas y en el motivo de una revocación, los correos quedan como `[correo]` y los números de 9 cifras o más (cédulas, RUC, teléfonos), como `[número]`.
+- Con `LOPDP_HMAC_KEY` el archivo se guarda cifrado, como el resto de los almacenes; sin ella, en claro, igual que los demás.
+- Si no se puede escribir en disco, emitir, revocar o sincronizar responde **503**. Al emitir no se entrega ningún token. La revocación y lo sincronizado rigen de inmediato, pero hay que repetirlos para que se mantengan al reiniciar.
+- Lo que no se reconoce en el archivo se aparta en `ucan_mesh.descartados-<huella>.json` antes de volver a guardar.
+- Si restauras una copia de seguridad, vuelven a valer los tokens vigentes que se revocaron después de esa copia: revócalos de nuevo.
