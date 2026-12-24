@@ -53,4 +53,4 @@ Son propuestas, no están hechas:
 
 1. **Corregir el título y el resumen desde el panel.** Hoy se cambia el estado, pero el texto sigue igual: una vía abierta puede seguir titulada «Vía cerrada».
 2. **Enlazar en cada vía la [consulta oficial del ECU 911](https://www.ecu911.gob.ec/consulta-de-vias/)**, para confirmar antes de viajar.
-3. **Mostrar al equipo primero lo vencido**, con las vías y las alertas arriba.
+3. **Mostrar al equipo primero las vías y alertas vencidas.** Hoy la curación pone lo vencido al final de la lista, justo lo que hay que volver a confirmar.
