@@ -216,7 +216,12 @@ export default function OsmFallbackMap({
     const center = map.getCenter();
     const dpa = boundariesOnRef.current ? activeProvince(provinceRef.current, map.getZoom(), center) : null;
     for (const [code, layer] of provinceLayersRef.current) if (code !== dpa) layer.remove();
-    if (!dpa || !rendererRef.current) return;
+    if (!rendererRef.current) return;
+    // Sin provincia que dibujar, se quita también el lienzo; vuelve solo con la próxima capa.
+    if (!dpa) {
+      rendererRef.current.remove();
+      return;
+    }
     let layer = provinceLayersRef.current.get(dpa);
     if (!layer) {
       const made = L.geoJSON(undefined, {
