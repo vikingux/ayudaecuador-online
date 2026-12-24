@@ -6,7 +6,7 @@ import { openNeeds } from './centerWords';
 import { INFRA_CATEGORY_LABELS, type InfrastructureReport } from './InfrastructureReportsPanel';
 import { directionsUrl, roadStaleNotice } from '../lib/situation';
 import { centerPinPalette, centerZoom, type CenterPinPalette } from '../lib/osmFallback';
-import { BOUNDARIES_ATTRIBUTION, CANTONS_URL, CANTON_STYLE, readBoundariesOn, saveBoundariesOn } from '../lib/territoryLayer';
+import { activeProvince, BOUNDARIES_ATTRIBUTION, boundaryStyle, provinceFile, readBoundariesOn, saveBoundariesOn } from '../lib/territoryLayer';
 
 const localStore = () => (typeof window === 'undefined' ? null : window.localStorage);
 
@@ -17,6 +17,8 @@ export interface OsmFallbackMapProps {
   onSelectCenter: (center: PreviewCenter) => void;
   onOpenDrawer: (center: PreviewCenter) => void;
   onOpenInfraReport?: (report: InfrastructureReport) => void;
+  /** Provincia elegida en el filtro: sus límites se dibujan. Vacío: ninguna. */
+  province?: string;
 }
 
 const INITIAL_CENTER: [number, number] = [-1.45, -78.6];
@@ -177,11 +179,15 @@ export default function OsmFallbackMap({
   onSelectCenter,
   onOpenDrawer,
   onOpenInfraReport,
+  province = '',
 }: OsmFallbackMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const cantonsLayerRef = useRef<L.GeoJSON | null>(null);
-  const cantonsLoadRef = useRef<Promise<void> | null>(null);
+  const rendererRef = useRef<L.Canvas | null>(null);
+  /** Una capa por provincia ya pedida: si se vuelve a ella, no se baja otra vez. */
+  const provinceLayersRef = useRef<Map<string, L.GeoJSON>>(new Map());
+  const provinceRef = useRef(province);
+  const boundariesOnRef = useRef(true);
   const centersLayerRef = useRef<L.LayerGroup | null>(null);
   const infraLayerRef = useRef<L.LayerGroup | null>(null);
   const markersRef = useRef<Map<string, L.Marker>>(new Map());
@@ -199,19 +205,41 @@ export default function OsmFallbackMap({
   const selectedSlug = selectedCenter?.slug ?? null;
   selectedSlugRef.current = selectedSlug;
 
-  /** Pinta los cantones. El archivo se baja una sola vez; si no llega, el mapa sigue igual. */
-  const showCantons = (map: L.Map) => {
-    const layer = cantonsLayerRef.current;
-    if (!layer) return;
+  boundariesOnRef.current = boundariesOn;
+  provinceRef.current = province;
+
+  /**
+   * Dibuja los cantones y las parroquias de una sola provincia: la elegida o la que se mira de cerca.
+   * Su archivo se baja la primera vez que hace falta; si no llega, el mapa sigue igual.
+   */
+  const updateBoundaries = (map: L.Map) => {
+    const center = map.getCenter();
+    const dpa = boundariesOnRef.current ? activeProvince(provinceRef.current, map.getZoom(), center) : null;
+    for (const [code, layer] of provinceLayersRef.current) if (code !== dpa) layer.remove();
+    if (!dpa || !rendererRef.current) return;
+    let layer = provinceLayersRef.current.get(dpa);
+    if (!layer) {
+      const made = L.geoJSON(undefined, {
+        pane: 'limites',
+        renderer: rendererRef.current,
+        interactive: false,
+        style: (feature) => boundaryStyle(feature?.properties?.nivel),
+        attribution: BOUNDARIES_ATTRIBUTION,
+      } as L.GeoJSONOptions);
+      provinceLayersRef.current.set(dpa, made);
+      fetch(provinceFile(dpa))
+        .then((res) => {
+          if (!res.ok) throw new Error(`${res.status}`);
+          return res.json();
+        })
+        .then((data) => made.addData(data))
+        .catch(() => {
+          made.remove();
+          if (provinceLayersRef.current.get(dpa) === made) provinceLayersRef.current.delete(dpa);
+        });
+      layer = made;
+    }
     layer.addTo(map);
-    cantonsLoadRef.current ??= fetch(CANTONS_URL)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && cantonsLayerRef.current === layer) layer.addData(data);
-      })
-      .catch(() => {
-        cantonsLoadRef.current = null;
-      });
   };
 
   // Crea el mapa una sola vez.
@@ -238,14 +266,8 @@ export default function OsmFallbackMap({
     const boundariesPane = map.createPane('limites');
     boundariesPane.style.zIndex = '350';
     boundariesPane.style.pointerEvents = 'none';
-    const renderer = L.canvas({ pane: 'limites', padding: 0.5 });
-    cantonsLayerRef.current = L.geoJSON(undefined, {
-      pane: 'limites',
-      renderer,
-      interactive: false,
-      style: () => CANTON_STYLE,
-      attribution: BOUNDARIES_ATTRIBUTION,
-    } as L.GeoJSONOptions);
+    rendererRef.current = L.canvas({ pane: 'limites', padding: 0.5 });
+    map.on('zoomend moveend', () => updateBoundaries(map));
 
     centersLayerRef.current = L.layerGroup().addTo(map);
     infraLayerRef.current = L.layerGroup().addTo(map);
@@ -264,8 +286,8 @@ export default function OsmFallbackMap({
       resizeObserver?.disconnect();
       map.remove();
       mapRef.current = null;
-      cantonsLayerRef.current = null;
-      cantonsLoadRef.current = null;
+      rendererRef.current = null;
+      provinceLayersRef.current.clear();
       setMapReady(false);
       centersLayerRef.current = null;
       infraLayerRef.current = null;
@@ -273,13 +295,10 @@ export default function OsmFallbackMap({
     };
   }, []);
 
-  // Límites: se encienden y se apagan con el interruptor.
+  // Límites: cambian con el interruptor y con la provincia elegida.
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    if (boundariesOn) showCantons(map);
-    else cantonsLayerRef.current?.remove();
-  }, [boundariesOn, mapReady]);
+    if (mapRef.current) updateBoundaries(mapRef.current);
+  }, [boundariesOn, province, mapReady]);
 
   const toggleBoundaries = () => {
     setBoundariesOn((on) => {
@@ -412,7 +431,7 @@ export default function OsmFallbackMap({
             aria-hidden="true"
             className={`h-3.5 w-3.5 rounded-sm border-2 border-stone-600 ${boundariesOn ? 'bg-stone-600' : 'bg-transparent'}`}
           />
-          Límites de cantones
+          Límites de cantones y parroquias
         </button>
 
         <div className="pointer-events-none absolute bottom-7 left-3 right-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">

@@ -257,6 +257,7 @@ export default function SiteDeckPreview({
         onSelectCenter={setSelectedCenter}
         onOpenDrawer={openCard}
         onOpenInfraReport={(r) => setModalSubject({ kind: 'infra', report: r })}
+        province={selectedProvince}
       />
     </Suspense>
   );
