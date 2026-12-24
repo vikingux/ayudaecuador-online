@@ -6,6 +6,7 @@ import { openNeeds } from './centerWords';
 import { INFRA_CATEGORY_LABELS, type InfrastructureReport } from './InfrastructureReportsPanel';
 import { directionsUrl, roadStaleNotice } from '../lib/situation';
 import { centerPinPalette, centerZoom, type CenterPinPalette } from '../lib/osmFallback';
+import { BOUNDARIES_ATTRIBUTION, CANTONS_URL, CANTON_STYLE } from '../lib/territoryLayer';
 
 export interface OsmFallbackMapProps {
   centers: PreviewCenter[];
@@ -177,6 +178,8 @@ export default function OsmFallbackMap({
 }: OsmFallbackMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const cantonsLayerRef = useRef<L.GeoJSON | null>(null);
+  const cantonsLoadRef = useRef<Promise<void> | null>(null);
   const centersLayerRef = useRef<L.LayerGroup | null>(null);
   const infraLayerRef = useRef<L.LayerGroup | null>(null);
   const markersRef = useRef<Map<string, L.Marker>>(new Map());
@@ -191,6 +194,21 @@ export default function OsmFallbackMap({
 
   const selectedSlug = selectedCenter?.slug ?? null;
   selectedSlugRef.current = selectedSlug;
+
+  /** Pinta los cantones. El archivo se baja una sola vez; si no llega, el mapa sigue igual. */
+  const showCantons = (map: L.Map) => {
+    const layer = cantonsLayerRef.current;
+    if (!layer) return;
+    layer.addTo(map);
+    cantonsLoadRef.current ??= fetch(CANTONS_URL)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && cantonsLayerRef.current === layer) layer.addData(data);
+      })
+      .catch(() => {
+        cantonsLoadRef.current = null;
+      });
+  };
 
   // Crea el mapa una sola vez.
   useEffect(() => {
@@ -212,9 +230,23 @@ export default function OsmFallbackMap({
         '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>',
     }).addTo(map);
 
+    // Los límites van en su propia capa, debajo de los centros y sin recibir clics.
+    const boundariesPane = map.createPane('limites');
+    boundariesPane.style.zIndex = '350';
+    boundariesPane.style.pointerEvents = 'none';
+    const renderer = L.canvas({ pane: 'limites', padding: 0.5 });
+    cantonsLayerRef.current = L.geoJSON(undefined, {
+      pane: 'limites',
+      renderer,
+      interactive: false,
+      style: () => CANTON_STYLE,
+      attribution: BOUNDARIES_ATTRIBUTION,
+    } as L.GeoJSONOptions);
+
     centersLayerRef.current = L.layerGroup().addTo(map);
     infraLayerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
+    showCantons(map);
 
     let resizeObserver: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
@@ -228,6 +260,8 @@ export default function OsmFallbackMap({
       resizeObserver?.disconnect();
       map.remove();
       mapRef.current = null;
+      cantonsLayerRef.current = null;
+      cantonsLoadRef.current = null;
       centersLayerRef.current = null;
       infraLayerRef.current = null;
       markersRef.current.clear();
