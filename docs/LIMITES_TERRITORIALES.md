@@ -15,6 +15,7 @@ Capas GeoJSON (RFC 7946, WGS84) para dibujar en el mapa los 222 cantones y las 1
 | `public/geo/cantones.geojson` | Los 222 cantones del país | ≈ 290 KB |
 | `public/geo/parroquias/indice.json` | Las 24 provincias, con su archivo, cuántas parroquias trae y su caja (`[oeste, sur, este, norte]`) | 1 KB |
 | `public/geo/parroquias/01.geojson` … `24.geojson` | Las parroquias de una provincia, por su código DPA | 6 a 47 KB cada uno |
+| `public/geo/provincias/01.geojson` … `24.geojson` | Los cantones y las parroquias de una provincia en un solo archivo, para el mapa | 7 a 75 KB cada uno; el mayor es Manabí |
 
 Las parroquias van por provincia para que un teléfono con poca señal baje solo la que está mirando. El mapa puede leer el índice, ver qué cajas tocan la pantalla y pedir esos archivos. Ninguno entra en la descarga inicial de la app (el `globPatterns` de `vite.config.ts` no incluye `.geojson`).
 
@@ -23,6 +24,8 @@ Las parroquias van por provincia para que un teléfono con poca señal baje solo
 Cantón: `dpa_canton` (4 dígitos), `canton`, `dpa_provincia` (2 dígitos), `provincia`.
 
 Parroquia: `dpa_parroquia` (6 dígitos), `parroquia`, `tipo`, y los cuatro del cantón.
+
+En `provincias/`, cada entidad lleva además `nivel`: `canton` o `parroquia`. Las geometrías son las mismas de `cantones.geojson` y `parroquias/`: `node scripts/limites-territoriales.mjs --solo-provincias` las rehace desde esos archivos.
 
 `tipo` puede ser:
 

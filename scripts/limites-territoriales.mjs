@@ -9,6 +9,9 @@
  * Uso: descarga y descomprime el .7z de esa página y corre
  *   node scripts/limites-territoriales.mjs "ruta/ORGANIZACION_TERRITORIAL_PARROQUIAL.shp"
  *
+ * Para rehacer solo `public/geo/provincias/` desde los archivos que ya están, sin la capa oficial:
+ *   node scripts/limites-territoriales.mjs --solo-provincias
+ *
  * Necesita internet: instala mapshaper en una carpeta temporal, sin agregarlo a las dependencias.
  * Guía: docs/LIMITES_TERRITORIALES.md
  */
@@ -42,6 +45,41 @@ const NOMBRES = {
 
 /** Juval (900651) es una zona en estudio sin provincia: va en los archivos de las dos que nombra la fuente. */
 const ARCHIVOS_ESPECIALES = { '900651': ['03', '06'] };
+
+const raizGeo = path.join(path.resolve(import.meta.dirname, '..'), 'public', 'geo');
+
+/** Una entidad por línea: los cambios de una versión a otra se leen en el diff. */
+function escribir(archivo, features, extra = {}) {
+  const cabecera = JSON.stringify({ type: 'FeatureCollection', ...FUENTE, ...extra }).slice(0, -1);
+  const cuerpo = features.map((f) => JSON.stringify(f)).join(',\n');
+  fs.mkdirSync(path.dirname(archivo), { recursive: true });
+  fs.writeFileSync(archivo, `${cabecera},"features":[\n${cuerpo}\n]}\n`);
+}
+
+/**
+ * Un archivo por provincia con sus cantones y sus parroquias, para que el mapa baje uno solo al elegirla.
+ * `nivel` dice qué es cada entidad; las geometrías son las mismas de cantones.geojson y parroquias/.
+ */
+function escribirProvincias(cantones, porProvincia, nombreProvincia) {
+  for (const [codigo, parroquias] of [...porProvincia].sort(([a], [b]) => a.localeCompare(b))) {
+    const suyos = cantones.filter((c) => c.properties.dpa_provincia === codigo);
+    const features = [
+      ...suyos.map((f) => ({ ...f, properties: { nivel: 'canton', ...f.properties } })),
+      ...parroquias.map((f) => ({ ...f, properties: { nivel: 'parroquia', ...f.properties } })),
+    ];
+    escribir(path.join(raizGeo, 'provincias', `${codigo}.geojson`), features, { dpa_provincia: codigo, provincia: nombreProvincia.get(codigo) });
+  }
+}
+
+if (process.argv[2] === '--solo-provincias') {
+  const leerGeo = (archivo) => JSON.parse(fs.readFileSync(path.join(raizGeo, archivo), 'utf8'));
+  const cantones = leerGeo('cantones.geojson').features;
+  const { provincias } = leerGeo('parroquias/indice.json');
+  const porProvincia = new Map(provincias.map((p) => [p.dpa_provincia, leerGeo(p.archivo).features]));
+  escribirProvincias(cantones, porProvincia, new Map(provincias.map((p) => [p.dpa_provincia, p.provincia])));
+  console.log(`${porProvincia.size} archivos → public/geo/provincias/`);
+  process.exit(0);
+}
 
 const shp = process.argv[2];
 if (!shp || !fs.existsSync(shp)) {
@@ -103,14 +141,6 @@ function caja(features) {
   return [x0, y0, x1, y1].map((n) => Math.round(n * 1e4) / 1e4);
 }
 
-/** Una entidad por línea: los cambios de una versión a otra se leen en el diff. */
-function escribir(archivo, features, extra = {}) {
-  const cabecera = JSON.stringify({ type: 'FeatureCollection', ...FUENTE, ...extra }).slice(0, -1);
-  const cuerpo = features.map((f) => JSON.stringify(f)).join(',\n');
-  fs.mkdirSync(path.dirname(archivo), { recursive: true });
-  fs.writeFileSync(archivo, `${cabecera},"features":[\n${cuerpo}\n]}\n`);
-}
-
 const CLAVES_CANTON = ['dpa_canton', 'canton', 'dpa_provincia', 'provincia'];
 const CLAVES_PARROQUIA = ['dpa_parroquia', 'parroquia', 'tipo', ...CLAVES_CANTON];
 
@@ -144,6 +174,8 @@ const indice = [...porProvincia.keys()].sort().map((codigo) => {
 const encabezado = JSON.stringify(FUENTE, null, 2).slice(0, -2);
 fs.writeFileSync(path.join(destino, 'parroquias', 'indice.json'),
   `${encabezado},\n  "provincias": [\n${indice.map((p) => `    ${JSON.stringify(p)}`).join(',\n')}\n  ]\n}\n`);
+
+escribirProvincias(cantones, porProvincia, nombreProvincia);
 
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`${cantones.length} cantones · ${parroquias.length} parroquias en ${indice.length} archivos → public/geo/`);
