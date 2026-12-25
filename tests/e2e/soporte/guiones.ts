@@ -58,10 +58,13 @@ export function pestanas({ nombre, texto: codigo }: Archivo): string[] {
   return salida;
 }
 
+/** El código donde se declaran las direcciones del servidor: server.ts y un archivo por tema. */
+export const codigoDelServidor = (): string => ['server.ts', ...fs.readdirSync(path.join(RAIZ, 'server/routes')).sort().map((f) => `server/routes/${f}`)].map(leer).join('\n');
+
 export function seccionesDeLaWeb(): string[] {
   const app = leer('src/App.tsx');
   const conDato = [...app.matchAll(/hash\.startsWith\('(#[\w-]+-)'\)/g)].map((m) => `${m[1]}…`);
-  const cortas = [...leer('server.ts').matchAll(/app\.get\('(\/(?!api\/|docs\/|portable\/|@)[\w-]+\/):\w+'/g)].map((m) => `${m[1]}…`);
+  const cortas = [...codigoDelServidor().matchAll(/app\.get\('(\/(?!api\/|docs\/|portable\/|@)[\w-]+\/):\w+'/g)].map((m) => `${m[1]}…`);
   if (!conDato.length || !cortas.length) throw new Error('No se encontraron los enlaces directos (#centro-…, /r/…). Actualiza tests/e2e/soporte/guiones.ts.');
   const componentes = fs.readdirSync(path.join(RAIZ, 'src'), { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx'))
     .map((f) => ({ nombre: `src/${f}`, texto: leer(`src/${f}`) }));
