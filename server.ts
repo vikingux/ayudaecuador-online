@@ -342,7 +342,8 @@ app.set('trust proxy', process.env.TRUST_PROXY?.trim() || 'loopback, linklocal, 
 // Defensive HTTP security headers
 app.use((req: Request, res: Response, next: NextFunction) => {
   const isProd = process.env.NODE_ENV === 'production';
-  const scriptSrc = isProd ? "'self' 'unsafe-inline'" : "'self' 'unsafe-inline' 'unsafe-eval'";
+  // Solo en desarrollo: Vite inserta scripts en la página para recargar los cambios.
+  const scriptSrc = isProd ? "'self'" : "'self' 'unsafe-inline' 'unsafe-eval'";
   const connectSrc = isProd ? "'self'" : "'self' ws: wss:";
 
   res.setHeader(
