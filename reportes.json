@@ -38,6 +38,45 @@
       "source_name": "El Universo",
       "source_uri": "https://eluniverso.com/comunidad/ecuador/maquinaria-del-mit-y-del-municipio-de-rioverde-desalojan-escombros-acumulados-en-la-via-e15-norte-nota",
       "published_at": "2026-12-25T14:09:07-05:00"
+    },
+    {
+      "id": "esmeraldas-deslizamientos-viviendas",
+      "category": "alerta",
+      "operational_status": "escalada",
+      "title": "Esmeraldas: deslizamientos con viviendas colapsadas",
+      "summary": "Hay al menos ocho personas fallecidas en 26 de Junio (Tripa de Pollo), Colinas del Sol y El Embudo. En San Pedro también colapsó una casa. Las autoridades piden evitar las zonas con riesgo de deslizamiento. En una emergencia, llama al 911.",
+      "province": "Esmeraldas",
+      "city": "Esmeraldas",
+      "address_or_ref": null,
+      "source_name": "El Universo",
+      "source_uri": "https://www.eluniverso.com/comunidad/ecuador/ocho-personas-fallecieron-tras-deslizamientos-y-colapso-de-viviendas-causados-por-las-fuertes-lluvias-en-esmeraldas-nota/",
+      "published_at": "2026-12-25T12:52:33-05:00"
+    },
+    {
+      "id": "atacames-e15-sua-same",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "title": "Vía cerrada: E15 en Súa – Tonchigüe – Same, Atacames",
+      "summary": "La E15 estaba cerrada en los dos sentidos en Súa – Tonchigüe – Same, y también en Tacusa – El Porvenir.",
+      "province": "Esmeraldas",
+      "city": "Atacames",
+      "address_or_ref": "E15, tramos Súa – Tonchigüe – Same y Tacusa – El Porvenir",
+      "source_name": "El Universo",
+      "source_uri": "https://www.eluniverso.com/comunidad/ecuador/ocho-personas-fallecieron-tras-deslizamientos-y-colapso-de-viviendas-causados-por-las-fuertes-lluvias-en-esmeraldas-nota/",
+      "published_at": "2026-12-25T12:52:33-05:00"
+    },
+    {
+      "id": "esmeraldas-planta-agua",
+      "category": "alerta",
+      "operational_status": "en_monitoreo",
+      "title": "Esmeraldas: agua acumulada en la planta de agua potable",
+      "summary": "El agua entró al área de bombeo de la planta de tratamiento. El Gobierno gestiona bombas para sacarla. La nota no dice si hay cortes de agua.",
+      "province": "Esmeraldas",
+      "city": "Esmeraldas",
+      "address_or_ref": null,
+      "source_name": "Teleamazonas",
+      "source_uri": "https://www.teleamazonas.com/actualidad/noticias/ecuador/lluvias-esmeraldas-planta-agua-potable-bombeo-136924",
+      "published_at": "2026-12-25T15:56:56-05:00"
     }
   ]
 }
