@@ -121,8 +121,9 @@ Los pasos por rol están en la [guía de uso](GUIA_DE_USO.md).
 ├── LICENSE                             # Texto íntegro MIT + NO CLAUDE License (MITNC-1.0)
 ├── .env.example                        # Plantilla de variables de entorno (sin secretos)
 ├── package.json                        # Scripts y dependencias
-├── server.ts                           # Servidor Express, APIs REST, OpenAPI, MCP, guardias de seguridad
+├── server.ts                           # Arranque de Express, guardias de seguridad y orden de las rutas
 ├── server/                             # Un archivo por módulo; estos son ejemplos
+│   ├── routes/                         # Rutas de la API, un archivo por tema
 │   ├── donationsStore.ts               # Priorizador automático y seguimiento QR de lotes
 │   └── editorialStore.ts               # Emergencias validadas y fact-checking SHA-256
 ├── src/

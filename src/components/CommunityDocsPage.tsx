@@ -221,8 +221,9 @@ npm run lint && npm run build`;
 
 const REPO_TREE = `/
 ├── LICENSE                          # MIT + NO CLAUDE License (MITNC-1.0)
-├── server.ts                        # Express, OpenAPI, MCP y guardias de seguridad
+├── server.ts                        # Arranque, seguridad y orden de las rutas
 ├── server/
+│   ├── routes/                      # Rutas de la API, un archivo por tema
 │   ├── donationsStore.ts            # Priorizador y folios QR DON-EC
 │   └── editorialStore.ts            # Emergencias validadas y fact-checking SHA-256
 ├── src/components/

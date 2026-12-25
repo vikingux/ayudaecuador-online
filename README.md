@@ -112,7 +112,8 @@ docker compose up -d --build
 React 19, TypeScript, Vite 8 y Tailwind 4 en la web. Express 4 en el servidor. Los datos se guardan en archivos JSON en el disco.
 
 ```text
-server.ts          Servidor y rutas de la API
+server.ts          Arranque, seguridad y orden de las rutas
+server/routes/     Rutas de la API, un archivo por tema
 server/            Reglas y datos de cada módulo
 src/public/        Sitio público
 src/App.tsx        Panel del equipo

@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from './soporte/base.ts';
+import { codigoDelServidor } from './soporte/guiones.ts';
 import {
   CENTRO, crearCentro, crearDonacion, crearEnvioMuro, crearPedido, crearPersona, crearReporte, crearSolicitudCentro, crearSolicitudDatos, crearVoluntaria,
   NOMBRE_CENTRO, pedidos, PRIVADO,
 } from './soporte/datos.ts';
 import type { Servidor } from './soporte/servidor.ts';
 
-const RAIZ = path.resolve(import.meta.dirname, '../..');
 const SECRETOS = [...Object.values(PRIVADO), '1710034065', 'Violeta Voluntaria', 'Fabiola Familiar', 'Tito Titular', 'Bruno Buscado', 'Menor Inventado', 'Bodega Inventada'];
 const sinSecretos = (texto: string, donde: string) => expect(SECRETOS.filter((s) => texto.includes(s)), `datos privados en ${donde}`).toEqual([]);
 
@@ -47,7 +47,7 @@ function direcciones(d: Datos): string[] {
     ':folio': [d.folio, d.derechos], ':slug': [CENTRO], ':id': [d.pedido, d.centro.id, d.persona.id, d.menor.id, d.voluntaria.id], ':code': [d.pedido, d.centro.code, d.voluntaria.code],
     ':type': ['center', 'donation', 'volunteer', 'person'], ':linkName': ['center'], ':name': ['center'], ':province': ['Manabí'], ':filename': ['README.md'], ':index': ['0'],
   };
-  const declaradas = [...fs.readFileSync(path.join(RAIZ, 'server.ts'), 'utf8').matchAll(/app\.get\('(\/[^']*)'/g)].map((m) => m[1]).filter((r) => r !== '/@vite/client');
+  const declaradas = [...codigoDelServidor().matchAll(/app\.get\('(\/[^']*)'/g)].map((m) => m[1]).filter((r) => r !== '/@vite/client');
   expect(declaradas.length, 'no se encontraron las direcciones del servidor').toBeGreaterThan(60);
   // Las que se montan aparte, en routers.
   const montadas = [
