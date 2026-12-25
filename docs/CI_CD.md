@@ -26,7 +26,7 @@ gh workflow run ci.yml --repo vikingux/ayudaecuador-online
 ```
 
 - El script sube el `.env` completo y crea una llave SSH solo para esto. No muestra ningún valor.
-- `CURATOR_TOKENS` y `SESSION_SECRET` deben tener valor, o el script se detiene.
+- `CURATOR_TOKENS` y `SESSION_SECRET` deben tener valor, o el script se detiene. Si falta `LOPDP_HMAC_KEY`, pregunta antes de seguir.
 - Usa la **misma carpeta** de siempre: Docker nombra los volúmenes según ella.
 - Si SSH no usa el puerto 22: `SSH_PORT=2222 bash scripts/subir-secretos.sh ssh IP_DEL_SERVIDOR`.
 - El despliegue reemplaza `docker-compose.yml` (deja una copia `.anterior`). Pon tus ajustes propios en `docker-compose.override.yml`, que no se toca.

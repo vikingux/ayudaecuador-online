@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, LockOpen } from 'lucide-react';
 import { curatorAuthHeaders } from '../lib/curatorSession';
 import type { TeamWallPost } from '../types/wall';
 import type { QuickReport } from '../types/quickReports';
@@ -7,7 +7,7 @@ import type { RightsRequest } from '../types/rightsRequests';
 import type { IntakeTab } from './QuickIntakeHub';
 import { HELP_ARRIVED } from './HelpAlerts';
 import { deadline } from './RightsInbox';
-import { Button, Empty, Page, Section, Skeleton } from './ui/admin';
+import { Button, Empty, Notice, Page, Section, Skeleton } from './ui/admin';
 
 type Target = 'intake' | 'infra' | 'verification' | 'centers';
 interface Task { title: string; meta: string; count?: number; urgent?: boolean; target: Target; tab?: IntakeTab }
@@ -25,10 +25,11 @@ const ago = (iso: string) => {
 
 /** Portada del equipo: solo lo que espera una decisión, con cantidades leídas de los datos. */
 export default function TeamHome({
-  canSeePrivate, canSeeRights, onOpenSession, onGo, children,
+  canSeePrivate, canSeeRights, unencrypted, onOpenSession, onGo, children,
 }: {
   canSeePrivate: boolean;
   canSeeRights: boolean;
+  unencrypted: boolean;
   onOpenSession: () => void;
   onGo: (view: Target, tab?: IntakeTab) => void;
   children: ReactNode;
@@ -107,6 +108,12 @@ export default function TeamHome({
 
   return (
     <Page>
+      {unencrypted && (
+        <Notice tone="danger" icon={LockOpen} title="Los pedidos de ayuda se guardan sin cifrar">
+          <p>Falta la clave LOPDP_HMAC_KEY en el servidor. Quien entre al disco o a una copia puede leer nombres, teléfonos y fotos.</p>
+          <p>Pide a quien administra el servidor que la cree con <code>openssl rand -hex 32</code>, guarde una copia fuera y reinicie. Lo que ya está guardado se cifra solo.</p>
+        </Notice>
+      )}
       <Section>
         {!tasks ? <Skeleton rows={4} /> : (
           <ul className="adm-list" aria-label="Por atender">

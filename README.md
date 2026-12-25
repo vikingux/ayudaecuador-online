@@ -142,7 +142,7 @@ portable/          Paquetes para llevar a otro servidor
 - Antes de enviar, la persona puede guardar un borrador de pedido y otro de reporte. Cada borrador queda cifrado con sus fotos en este navegador. Se abre por decisión de la persona y queda fuera de los reintentos automáticos. Quien use el mismo navegador también puede abrirlo.
 - Un pedido o reporte sin confirmar se guarda cifrado en el navegador, con sus fotos, y se envía al volver la señal, sin plazo. La persona debe tener la página abierta o volver a abrirla en el mismo navegador. La copia se pierde si se borran los datos del navegador. Para guardarla hace falta HTTPS o un servidor local, espacio disponible y un navegador compatible con IndexedDB y Web Crypto. [Qué ve la persona y cómo borrar la copia](docs/GUIA_DE_USO.md#cualquier-persona-sin-cuenta). Con el relevo activado, otra persona puede llevar un pedido de ayuda en su teléfono; en el QR no caben las fotos ni los textos muy largos.
 - Las solicitudes de derechos sobre datos personales aparecen en el panel de administración (Reportes, Datos personales) y se responden a mano.
-- En el servidor, los pedidos de ayuda se cifran solo si tiene `LOPDP_HMAC_KEY`. Sin ella se guardan en claro y el servidor lo avisa al arrancar.
+- En el servidor, los pedidos de ayuda se cifran solo si tiene `LOPDP_HMAC_KEY`. Sin ella se guardan en claro: el servidor lo avisa al arrancar y el panel, a administración y coordinación.
 - Las fichas de personas y mascotas se borran al vencer. Los pedidos de ayuda recibidos por el servidor y los demás datos no se borran solos.
 
 ## Contribuir

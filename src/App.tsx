@@ -190,10 +190,12 @@ export default function App() {
   const [sessionOpen, setSessionOpen] = useState(loginProblem !== null);
   const [sessionName, setSessionName] = useState<string | undefined>();
   const [sessionRole, setSessionRole] = useState('public');
+  const [unencrypted, setUnencrypted] = useState(false);
   /** Cambia al tocar la campana, para abrir los pedidos aunque ya se esté en otra pestaña de Reportes. */
   const [inboxVisit, setInboxVisit] = useState(0);
-  const onSession = useCallback((session: { role: string; name?: string }) => {
+  const onSession = useCallback((session: { role: string; name?: string; unencrypted?: boolean }) => {
     setSessionRole(session.role);
+    setUnencrypted(Boolean(session.unencrypted));
     setSessionName(session.name);
     // El panel muestra de entrada las herramientas del rol con el que entraste.
     const roleId = session.role === 'field_reporter' ? 'reporter' : session.role;
@@ -483,6 +485,7 @@ export default function App() {
             <TeamHome
               canSeePrivate={sessionRole === 'coordinator' || sessionRole === 'super_admin'}
               canSeeRights={sessionRole === 'super_admin'}
+              unencrypted={unencrypted}
               onOpenSession={() => setSessionOpen(true)}
               onGo={(view, tab) => {
                 setIntakeTab(tab ?? 'privados');

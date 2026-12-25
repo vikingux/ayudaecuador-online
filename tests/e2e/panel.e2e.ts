@@ -204,3 +204,34 @@ test('PAN-08 · Buscar y ajustar la pantalla', async ({ page, abrir }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Cronología' })).toBeVisible();
   await expect.poll(fondo).toBe(oscuro);
 });
+
+test.describe('sin clave de cifrado', () => {
+  test.use({ entorno: { LOPDP_HMAC_KEY: '' } });
+
+  test('PAN-09 · Saber que falta la clave de cifrado', async ({ page, app, abrir, entrar, otraPersona }) => {
+    const aviso = (donde: Page) => donde.getByText('Los pedidos de ayuda se guardan sin cifrar');
+    const sesion = async (rol?: 'official_media') => (await app.api('GET', '/api/v1/auth/me', { rol })).body;
+    await abrir('panel');
+    await expect(page.getByRole('heading', { level: 1, name: 'Panel de información' })).toBeVisible();
+    await expect(aviso(page)).toHaveCount(0);
+    expect(await sesion()).not.toHaveProperty('unencrypted');
+    expect(await sesion('official_media')).not.toHaveProperty('unencrypted');
+
+    for (const rol of ['super_admin', 'coordinator', 'official_media'] as const) {
+      const persona = await otraPersona();
+      await abrir('panel', persona);
+      await entrar(rol, persona);
+      await expect(persona.getByRole('heading', { level: 1, name: 'Por atender' })).toBeVisible();
+      await expect(aviso(persona)).toHaveCount(rol === 'official_media' ? 0 : 1);
+    }
+
+    await entrar('super_admin');
+    await expect(aviso(page)).toBeVisible();
+    await expect(page.getByRole('main')).toContainText('LOPDP_HMAC_KEY');
+    app.extra.entorno = { LOPDP_HMAC_KEY: 'b'.repeat(64) };
+    await app.reiniciar();
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: 'Por atender' })).toBeVisible();
+    await expect(aviso(page)).toHaveCount(0);
+  });
+});

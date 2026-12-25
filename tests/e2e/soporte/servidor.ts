@@ -21,7 +21,7 @@ export class Servidor {
   private child?: ChildProcess;
   private port = 0;
 
-  constructor(private readonly extra: { issuer?: string; entorno?: Record<string, string> } = {}) {}
+  constructor(readonly extra: { issuer?: string; entorno?: Record<string, string> } = {}) {}
 
   async iniciar() {
     // Entre elegir un puerto libre y usarlo, otra prueba puede ocuparlo: en el primer arranque se elige otro.

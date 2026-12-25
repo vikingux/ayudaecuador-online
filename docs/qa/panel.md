@@ -52,3 +52,9 @@ Cómo se usan: [README](README.md).
 - **Rol:** visitante
 - **Pasos:** abrir «Buscar», escribir el nombre de una sección y abrirla. En «Pantalla y lectura», elegir pantalla oscura y recargar.
 - **Resultado esperado:** la búsqueda lleva a la sección. El ajuste se conserva.
+
+## PAN-09 · Saber que falta la clave de cifrado
+
+- **Rol:** administración, coordinación, medio verificado y visitante
+- **Pasos:** con un servidor sin `LOPDP_HMAC_KEY`, abrir el panel como visitante y luego con cada rol. Poner la clave, reiniciar y volver a entrar.
+- **Resultado esperado:** administración y coordinación ven que los pedidos se guardan sin cifrar y cómo resolverlo. Los demás no ven el aviso, ni en la respuesta del servidor. Con la clave puesta desaparece.
