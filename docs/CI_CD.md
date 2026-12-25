@@ -6,8 +6,11 @@
 |---|---|
 | En cada pull request | Revisa tipos, pruebas y compilación. Ejecuta los [guiones de QA](qa/README.md) en un navegador. Construye Docker, lo arranca y comprueba que responde. |
 | Al fusionar a `main` | Repite lo anterior. Si `DEPLOY_MODE` está definida, publica la imagen en GHCR y la despliega. |
+| Cuando cambian las dependencias, y cada lunes | Busca fallos de seguridad conocidos en ellas. Falla si hay alguno alto o crítico; los demás solo se listan. |
 
 **Sin `DEPLOY_MODE` no se publica ni se despliega nada.** Los pull requests nunca ven los secretos.
+
+La revisión de dependencias va aparte (`dependencias.yml`) y no detiene un despliegue: un aviso nuevo no debe frenar un cambio urgente. Para verla en tu equipo: `bun audit`. Para corregir lo que se pueda: `bun audit fix`.
 
 Si una prueba de navegador falla, no se publica ni se despliega. En la página de esa ejecución, abajo, queda durante 7 días el archivo `pruebas-navegador` con las capturas y trazas. Todos sus datos son inventados.
 
