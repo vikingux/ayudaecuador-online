@@ -758,6 +758,8 @@ export function performIntakeAction(
 export const unreviewedSource = (i: IntakeItem): string | null =>
   i.live_report && i.updated_at === i.created_at ? i.sources[0]?.label ?? null : null;
 
+const PAUSED = 'Los reportes en vivo están en pausa: apruébalo para que salga en público.';
+
 function liveItem(r: LiveReport, id: string, review: string | null): IntakeItem {
   return {
     id,
@@ -801,10 +803,19 @@ function liveItem(r: LiveReport, id: string, review: string | null): IntakeItem 
 
 /**
  * Guarda los reportes en vivo. Un peligro sale en público enseguida; una buena noticia (la vía se abrió, la alerta
- * bajó) espera a una persona en la cola del equipo. Lo que el equipo ya tocó o descartó no se cambia.
+ * bajó) espera a una persona en la cola del equipo. Lo que el equipo ya tocó o descartó no se cambia: si empeora,
+ * el reporte nuevo también espera en la cola. En pausa, nada sale en público sin que alguien lo apruebe.
  */
-export function importLiveReports(reports: LiveReport[]): number {
+export function importLiveReports(reports: LiveReport[], paused = false): number {
   let changed = 0;
+  for (const i of intakeStore) {
+    const waiting = i.curation_state === 'por_confirmar' && i.curator_note === PAUSED;
+    if (!i.live_report || i.updated_at !== i.created_at || (paused ? i.curation_state !== 'aprobado' : !waiting)) continue;
+    i.curation_state = paused ? 'por_confirmar' : 'aprobado';
+    i.curator_note = paused ? PAUSED : null;
+    changed++;
+  }
+  const direct = paused ? PAUSED : null;
   const add = (item: IntakeItem) => {
     if (intakeStore.some((i) => i.id === item.id)) return;
     intakeStore.push(item);
@@ -819,14 +830,18 @@ export function importLiveReports(reports: LiveReport[]): number {
     if (!known && intakeStore.some((i) => i.category === r.category && normalizeTextForMatch(i.title) === normalizeTextForMatch(r.title)
       && i.sources.some((s) => s.url === r.source_uri))) continue;
 
-    const better = known && severityOf(r.category, r.operational_status) < severityOf(r.category, known.operational_status);
-    if (isAllClear(r) || better) {
-      const code = known ? ` Es sobre ${known.code}.` : '';
-      add(liveItem(r, `${id}-cambio-${Date.parse(r.published_at)}`, `Dice que mejoró: confírmalo antes de publicarlo.${code}`));
+    const change = known ? severityOf(r.category, r.operational_status) - severityOf(r.category, known.operational_status) : 0;
+    const touched = known && known.updated_at !== known.created_at;
+    const wait = (what: string) => add(liveItem(r, `${id}-cambio-${Date.parse(r.published_at)}`,
+      `Dice que ${what}: confírmalo antes de publicarlo.${known ? ` Es sobre ${known.code}.` : ''}`));
+    if (isAllClear(r) || change < 0) {
+      wait('mejoró');
     } else if (!known) {
-      add(liveItem(r, id, null));
-    } else if (known.updated_at === known.created_at) {
-      const next = liveItem(r, id, null);
+      add(liveItem(r, id, direct));
+    } else if (touched) {
+      if (change > 0) wait('empeoró');
+    } else {
+      const next = liveItem(r, id, direct);
       next.sources.push(...known.sources.filter((s) => s.url !== r.source_uri));
       intakeStore[n] = next;
       changed++;

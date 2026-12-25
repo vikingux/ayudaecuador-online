@@ -66,9 +66,11 @@ function isMedia(value: unknown): value is string {
 }
 
 /** Un reporte con algo mal se descarta entero, y los demás siguen. */
-export function parseLiveReports(body: unknown, now = Date.now()): { reports: LiveReport[]; rejected: number } {
+export function parseLiveReports(body: unknown, now = Date.now()): { reports: LiveReport[]; rejected: number; paused: boolean } {
   const rows = (body as { reportes?: unknown } | null)?.reportes;
   if (!Array.isArray(rows)) throw new Error('El archivo no trae la lista «reportes»');
+  // Ante un valor raro se pausa: es la opción segura
+  const paused = ![undefined, false].includes((body as { pausa?: undefined | false }).pausa);
   const reports = new Map<string, LiveReport>();
   let rejected = Math.max(0, rows.length - MAX_REPORTS);
   for (const raw of rows.slice(0, MAX_REPORTS)) {
@@ -93,10 +95,10 @@ export function parseLiveReports(body: unknown, now = Date.now()): { reports: Li
       published_at: new Date(at).toISOString(),
     });
   }
-  return { reports: [...reports.values()], rejected };
+  return { reports: [...reports.values()], rejected, paused };
 }
 
-interface Options { url: string; save: (reports: LiveReport[]) => void; fetch?: typeof fetch; now?: () => number }
+interface Options { url: string; save: (reports: LiveReport[], paused: boolean) => void; fetch?: typeof fetch; now?: () => number }
 
 /** Lee el archivo como mucho cada 10 minutos, y solo si alguien abre la app. Si falla, queda lo que ya estaba guardado. */
 export function createLiveReports({ url, save, fetch: get = (...args) => fetch(...args), now = Date.now }: Options) {
@@ -114,9 +116,9 @@ export function createLiveReports({ url, save, fetch: get = (...args) => fetch(.
         if (size > MAX_BYTES) throw new Error('Respuesta demasiado grande');
         chunks.push(chunk);
       }
-      const { reports, rejected } = parseLiveReports(JSON.parse(Buffer.concat(chunks).toString('utf8')), now());
+      const { reports, rejected, paused } = parseLiveReports(JSON.parse(Buffer.concat(chunks).toString('utf8')), now());
       if (rejected) console.warn(`[en-vivo] ${rejected} reportes descartados por formato, fecha o fuente`);
-      save(reports);
+      save(reports, paused);
       nextAt = now() + REFRESH_MS;
     } catch (error) {
       nextAt = now() + RETRY_MS;
