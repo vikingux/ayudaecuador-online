@@ -15,7 +15,7 @@ Tabla limpia y agnóstica: **solo herramientas realmente activas**, sin dependen
 | IA / Extracción | @google/genai | 2.4.0 | Apache-2.0 | https://github.com/googleapis/js-genai |
 | Códigos QR | qrcode | 1.5.4 | MIT | https://github.com/soldair/node-qrcode |
 | Env Config | dotenv | 17.2.3 | BSD-2-Clause | https://github.com/motdotla/dotenv |
-| Home público | Instatic | latest | MIT / AGPL | https://github.com/corebunch/instatic |
+| Home público | Instatic | 1.0.0 | MIT / AGPL | https://github.com/corebunch/instatic |
 | Índice MCP | Paquidermus Index | v0.5.1+ | Open Source | https://github.com/vikingux/paquidermus-index |
 | Formato abierto | LANDDY .lnd | 1.1 | Open Spec | https://github.com/vikingux/lnd-format |
 | Referencia UI | AdventureLog | concepto UX | GPL-3.0 (inspiración) | https://github.com/seanmorley15/AdventureLog |
