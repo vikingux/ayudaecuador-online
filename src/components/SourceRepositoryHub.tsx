@@ -7,6 +7,7 @@ import {
 import type { TacticalRoleId } from '../data/tacticalCatalog';
 import { ECUADOR_PROVINCES } from '../types/sitedeck';
 import { curatorAuthHeaders } from '../lib/curatorSession';
+import { svgToDataUrl } from '../lib/svgToDataUrl';
 
 interface SourceAuditEntry {
   timestamp: string;
@@ -106,10 +107,6 @@ const STATUS_LABELS: Record<SourceRecordClient['verification_status'], string> =
   duplicado_posible: 'Posible duplicado',
   revocada: 'Revocada',
 };
-
-function sanitizeSvg(svg: string): string {
-  return svg.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+="[^"]*"/gi, '');
-}
 
 export default function SourceRepositoryHub({
   activeRole,
@@ -530,8 +527,8 @@ export default function SourceRepositoryHub({
           <>
             <p>{qrSource.title}. Quien lo escanea ve si la fuente sigue siendo válida.</p>
             <div style={{ background: '#fff', color: '#0e1726', padding: '1rem', borderRadius: 'var(--pub-r-control)', display: 'grid', justifyItems: 'center', gap: '0.75rem' }}>
-              <div className="w-44 h-44 [&>svg]:w-full [&>svg]:h-full" dangerouslySetInnerHTML={{ __html: sanitizeSvg(qrSource.qr_svg) }} />
-              <div className="max-w-full overflow-hidden [&>svg]:h-12 [&>svg]:w-auto" dangerouslySetInnerHTML={{ __html: sanitizeSvg(qrSource.barcode_svg) }} />
+              <img src={svgToDataUrl(qrSource.qr_svg)} alt={`Código QR de ${qrSource.code}`} className="w-44 h-44" />
+              <img src={svgToDataUrl(qrSource.barcode_svg)} alt="" className="h-12 w-auto max-w-full object-contain" />
               <code>{qrSource.code}</code>
             </div>
             <p className="pub-hint" style={{ overflowWrap: 'anywhere' }}>{qrSource.internal_url}</p>

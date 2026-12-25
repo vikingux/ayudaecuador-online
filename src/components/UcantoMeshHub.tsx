@@ -6,6 +6,7 @@ import {
 } from './ui/admin';
 import type { TacticalRoleId } from '../data/tacticalCatalog';
 import { curatorAuthHeaders } from '../lib/curatorSession';
+import { svgToDataUrl } from '../lib/svgToDataUrl';
 
 type MeshTab = 'issue' | 'verify' | 'mesh' | 'redir';
 
@@ -132,10 +133,6 @@ const DOMAIN_PRESETS: Array<{
 ];
 
 const LOCAL_CRL_CACHE_KEY = 'ayudaec_ucan_crl_cache_v1';
-
-function svgToDataUrl(svg: string): string {
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
 
 const PRE = 'bg-[var(--pub-sunken)] p-4 rounded-lg overflow-auto text-sm';
 

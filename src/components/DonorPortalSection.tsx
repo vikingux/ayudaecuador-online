@@ -24,6 +24,7 @@ import {
   Status, Tabs, TextField, Toolbar, type Tone,
 } from './ui/admin';
 import ConsentCheck from './ui/ConsentCheck';
+import { svgToDataUrl } from '../lib/svgToDataUrl';
 
 interface DonorPortalSectionProps {
   centers: PreviewCenter[];
@@ -63,13 +64,6 @@ const BAND: Record<PriorityMatchItem['priority_band'], [string, Tone]> = {
   critica: ['Urgencia crítica', 'danger'], alta: ['Urgencia alta', 'warn'], media: ['Urgencia media', 'neutral'],
 };
 const when = (iso: string) => new Date(iso).toLocaleString('es-EC', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Guayaquil' });
-
-function sanitizeSvgMarkup(svg: string): string {
-  // Defensive check: server generates clean QRCode SVG; strip any script/event attributes
-  return svg
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/\son\w+="[^"]*"/gi, '');
-}
 
 export default function DonorPortalSection({
   centers,
@@ -495,11 +489,11 @@ export default function DonorPortalSection({
         {qrData && (
           <>
             <div data-print className="grid justify-items-center gap-2 rounded-lg border border-[#5f6b7d] p-5 text-center" style={{ background: '#fff', color: '#0e1726' }}>
-              <div role="img" aria-label={`Código QR de ${qrData.folio}`} className="w-52 h-52 [&>svg]:w-full [&>svg]:h-full" dangerouslySetInnerHTML={{ __html: sanitizeSvgMarkup(qrData.qr_svg) }} />
+              <img src={svgToDataUrl(qrData.qr_svg)} alt={`Código QR de ${qrData.folio}`} className="w-52 h-52" />
               <p className="text-xl font-bold">{qrData.folio}</p>
               <p className="font-bold">{qrData.donation.target_center_name}, {qrData.donation.target_province}</p>
               <p>{NEED_CATEGORY_LABEL[qrData.donation.category]}. {qrData.donation.quantity}</p>
-              {qrData.barcode_svg && <div aria-hidden="true" className="max-w-full overflow-hidden [&>svg]:h-11 [&>svg]:w-auto [&>svg]:max-w-full" dangerouslySetInnerHTML={{ __html: sanitizeSvgMarkup(qrData.barcode_svg) }} />}
+              {qrData.barcode_svg && <img src={svgToDataUrl(qrData.barcode_svg)} alt="" className="h-11 w-auto max-w-full object-contain" />}
               <p className="break-all">{qrData.short_url}</p>
               {qrData.external_redir_url && <p className="break-all">{qrData.external_redir_url}</p>}
             </div>

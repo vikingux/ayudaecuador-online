@@ -6,6 +6,7 @@ import {
 } from './ui/admin';
 import type { TacticalRoleId } from '../data/tacticalCatalog';
 import { curatorAuthHeaders } from '../lib/curatorSession';
+import { svgToDataUrl } from '../lib/svgToDataUrl';
 
 type FedTab = 'custody' | 'triage' | 'edge' | 'topology' | 'files';
 
@@ -67,10 +68,6 @@ interface CustodyLot {
     location_label: string;
     recorded_at_ec: string;
   }>;
-}
-
-function svgToDataUrl(svg: string): string {
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
 const PRE = 'bg-[var(--pub-sunken)] p-4 rounded-lg overflow-auto text-sm';
