@@ -123,6 +123,7 @@ describe('registros revisados para la lista pública', () => {
       'id', 'category', 'operational_status', 'curation_state', 'title', 'summary', 'city', 'province',
       'address_or_ref', 'latitude', 'longitude', 'items_or_capacity', 'verification_tier',
       'last_confirmed_at', 'ttl_hours', 'operating_hours', 'alternate_route', 'sources', 'help_types', 'route_ref',
+      'unreviewed_source',
     ].sort();
     for (const item of items) {
       assert.deepEqual(Object.keys(item).sort(), allowed);
@@ -134,7 +135,7 @@ describe('registros revisados para la lista pública', () => {
       address_or_ref: 'Coliseo municipal', latitude: -0.95, longitude: -80.7, items_or_capacity: '20 plazas',
       verification_tier: 'oficial', last_confirmed_at: AT, ttl_hours: 48, operating_hours: 'Todo el día',
       alternate_route: null, sources: [{ url: 'https://example.org/fuente' }], help_types: ['techo', 'salud'],
-      route_ref: null,
+      route_ref: null, unreviewed_source: null,
     });
     assert.equal(items.find((i) => i.id === PREFIX + 'via_cerrada')?.route_ref, 'E15');
     assert.deepEqual(items.find((i) => i.id === PREFIX + 'http')?.sources, [{ url: 'http://example.org/fuente' }]);
