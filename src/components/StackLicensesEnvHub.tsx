@@ -39,7 +39,7 @@ type SubTab = 'stack' | 'env' | 'architecture' | 'easypanel' | 'lean' | 'full';
 
 const INSTATIC_COMPOSE_SNIPPET = `services:
   instatic:
-    image: ghcr.io/corebunch/instatic:latest
+    image: ghcr.io/corebunch/instatic:1.0.0@sha256:417c4e1a9ade9681012f55252e3ae64c1466406e4caf978b38bb71fd226ae49f
     restart: unless-stopped
     ports:
       - "\${INSTATIC_PORT:-3001}:3001"

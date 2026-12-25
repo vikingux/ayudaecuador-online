@@ -1,6 +1,7 @@
 services:
   instatic:
-    image: ghcr.io/corebunch/instatic:latest
+    # Versión fija: para actualizar, cambia el número y la huella (docs/lean/04-easypanel-instatic.md).
+    image: ghcr.io/corebunch/instatic:1.0.0@sha256:417c4e1a9ade9681012f55252e3ae64c1466406e4caf978b38bb71fd226ae49f
     restart: unless-stopped
     ports:
       - "${INSTATIC_PORT:-3001}:3001"
