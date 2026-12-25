@@ -6,7 +6,8 @@ import { createLiveReports, parseLiveReports, type LiveReport } from '../server/
 import { readReviewed } from '../src/public/data.ts';
 import { jsonFetch, startTestServer, TEST_CURATOR_TOKEN } from './helpers.ts';
 
-const hace = (horas: number) => new Date(Date.now() - horas * 3_600_000).toISOString();
+const AHORA = Date.now();
+const hace = (horas: number) => new Date(AHORA - horas * 3_600_000).toISOString();
 const via = (cambios: Record<string, unknown> = {}) => ({
   id: 'via-inventada', category: 'via', title: 'Vía cerrada: Pueblo Uno – Pueblo Dos', summary: 'No hay paso por un deslizamiento.',
   province: 'Esmeraldas', city: 'Esmeraldas', address_or_ref: null, operational_status: 'cerrada_total',
@@ -82,6 +83,24 @@ describe('reportes en vivo', { timeout: 60000 }, () => {
     }
   });
 
+  it('en pausa solo queda en público lo que alguien aprobó, y al quitarla vuelve lo demás', async () => {
+    const { importLiveReports, findIntakeItemByIdOrCode: buscar, performIntakeAction, getPublicIntakeForFeeds } = await import('../server/intakeStore.ts');
+    const llegan = (ids: string[], pausa?: unknown) => {
+      const { reports, paused } = parseLiveReports({ pausa, reportes: ids.map((id) => via({ id, title: `Vía ${id}` })) });
+      return importLiveReports(reports, paused);
+    };
+    const publicos = () => getPublicIntakeForFeeds().map((i) => i.id).filter((id) => id.startsWith('in_live_pausa-'));
+    llegan(['pausa-uno', 'pausa-dos']);
+    performIntakeAction('in_live_pausa-uno', { action: 'approve', actor_role: 'coordinator' });
+    llegan(['pausa-uno', 'pausa-dos', 'pausa-tres'], true);
+    assert.deepEqual(publicos(), ['in_live_pausa-uno']);
+    assert.equal(buscar('in_live_pausa-tres')!.curation_state, 'por_confirmar');
+    assert.equal(llegan(['pausa-tres'], 'sí'), 0);
+
+    llegan([], false);
+    assert.deepEqual(publicos(), ['in_live_pausa-uno', 'in_live_pausa-dos', 'in_live_pausa-tres']);
+  });
+
   it('un reporte más nuevo empeora solo, pero no mejora solo ni revive lo descartado', async () => {
     const { importLiveReports, findIntakeItemByIdOrCode: buscar, performIntakeAction, listAllIntakeItemsRaw } = await import('../server/intakeStore.ts');
     const llega = (cambios: Record<string, unknown>) => importLiveReports(parseLiveReports({ reportes: [via({ id: 'via-cambia', title: 'Vía Cuatro', ...cambios })] }).reports);
@@ -95,6 +114,19 @@ describe('reportes en vivo', { timeout: 60000 }, () => {
     assert.equal(buscar(id)!.operational_status, 'cerrada_total');
     const espera = listAllIntakeItemsRaw().find((i) => i.id.startsWith(`${id}-cambio-`))!;
     assert.equal(espera.curation_state, 'por_confirmar');
+
+    // El equipo aprobó un paso parcial y después llega un cierre: no se pierde, espera en la cola
+    const otro = (cambios: Record<string, unknown>) => importLiveReports(parseLiveReports({ reportes: [via({ id: 'via-aprobada', title: 'Vía Cinco', ...cambios })] }).reports);
+    const suId = 'in_live_via-aprobada';
+    otro({ operational_status: 'paso_parcial', published_at: hace(5) });
+    performIntakeAction(suId, { action: 'approve', actor_role: 'coordinator' });
+    assert.equal(otro({ operational_status: 'cerrada_total', published_at: hace(2) }), 1);
+    assert.equal(otro({ operational_status: 'cerrada_total', published_at: hace(2) }), 0);
+    assert.equal(buscar(suId)!.operational_status, 'paso_parcial');
+    const cierre = listAllIntakeItemsRaw().find((i) => i.id.startsWith(`${suId}-cambio-`))!;
+    assert.equal(cierre.operational_status, 'cerrada_total');
+    assert.equal(cierre.curation_state, 'por_confirmar');
+    assert.match(cierre.curator_note!, /empeoró.*VIVO-VIA-APROBADA/);
 
     performIntakeAction(id, { action: 'discard', actor_role: 'coordinator' });
     assert.equal(llega({ published_at: hace(1) }), 0);
