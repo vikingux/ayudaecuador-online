@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Printer } from 'lucide-react';
 import type { PreviewCenter } from '../types/sitedeck';
 import { Actions, Button, CopyButton, Dialog, More, Notice } from './ui/admin';
+import { svgToDataUrl } from '../lib/svgToDataUrl';
 
 interface QrPosterResponse {
   center_slug: string;
@@ -25,10 +26,6 @@ interface QrPosterResponse {
 interface QrPosterModalProps {
   center: PreviewCenter | null;
   onClose: () => void;
-}
-
-function sanitizeSvg(svg: string): string {
-  return svg.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+="[^"]*"/gi, '');
 }
 
 export default function QrPosterModal({ center, onClose }: QrPosterModalProps) {
@@ -72,10 +69,6 @@ export default function QrPosterModal({ center, onClose }: QrPosterModalProps) {
 
   if (!center) return null;
 
-  const qrImgSrc = data?.qr_svg
-    ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(data.qr_svg)}`
-    : null;
-
   const handleDownloadSvg = (filename: string, svg: string) => {
     const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -104,10 +97,10 @@ export default function QrPosterModal({ center, onClose }: QrPosterModalProps) {
             <h3 className="text-xl font-bold">{center.name}</h3>
             <p>{center.address_line}. {center.canton}, {center.province}</p>
             <p>{center.operating_hours}</p>
-            {qrImgSrc && <img src={qrImgSrc} alt={`Código QR de ${center.name}`} className="w-52 h-52" />}
+            {data.qr_svg && <img src={svgToDataUrl(data.qr_svg)} alt={`Código QR de ${center.name}`} className="w-52 h-52" />}
             <p className="font-bold">Escanea para ver qué necesita este centro</p>
             <p className="break-all">{data.short_url}</p>
-            {data.barcode_svg && <div className="flex justify-center overflow-hidden [&>svg]:h-12 [&>svg]:w-auto" dangerouslySetInnerHTML={{ __html: sanitizeSvg(data.barcode_svg) }} />}
+            {data.barcode_svg && <img src={svgToDataUrl(data.barcode_svg)} alt="" className="h-12 w-auto max-w-full object-contain" />}
             <p>Centro verificado en ayudaecuador.online. En una emergencia, llama al 911.</p>
           </div>
           <Actions>
