@@ -16,6 +16,7 @@ import { redactSensitiveData } from './sourcesStore.ts';
 import { loadPersisted, mergeSavedWithSeeds, refreshUntouched, savePersisted } from './persistence.ts';
 import { relabelSources } from './sourceLabels.ts';
 import { BANK_ACCOUNT, ID_CARD } from './plainText.ts';
+import { isAllClear, severityOf, type LiveReport } from './liveReports.ts';
 
 export type IntakeFlow = 'centros' | 'necesidades' | 'vias_alertas';
 
@@ -87,6 +88,8 @@ export interface IntakeItem {
   possible_duplicate_of: string | null;
   merged_from_ids: string[];
   curator_note: string | null;
+  /** Entró solo, desde los reportes en vivo. Mientras `updated_at` sea igual a `created_at`, nadie del equipo lo revisó. */
+  live_report?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -749,6 +752,88 @@ export function performIntakeAction(
   const result = performIntakeActionInternal(...args);
   if (!result.error) persistIntakeState();
   return result;
+}
+
+/** El medio que lo publicó, si entró solo y nadie del equipo lo revisó todavía. */
+export const unreviewedSource = (i: IntakeItem): string | null =>
+  i.live_report && i.updated_at === i.created_at ? i.sources[0]?.label ?? null : null;
+
+function liveItem(r: LiveReport, id: string, review: string | null): IntakeItem {
+  return {
+    id,
+    code: `VIVO-${id.slice('in_live_'.length).toUpperCase()}`,
+    idempotency_key: id,
+    flow: flowForCategory(r.category),
+    category: r.category,
+    title: r.title,
+    raw_text: r.summary,
+    summary: r.summary,
+    province: r.province,
+    city: r.city,
+    address_or_ref: r.address_or_ref,
+    latitude: null,
+    longitude: null,
+    public_contact: null,
+    operating_hours: null,
+    items_or_capacity: null,
+    alternate_route: null,
+    flyer_image_data_url: null,
+    ocr_text: null,
+    text_incomplete: false,
+    noise_flag: null,
+    redacted_flags: [],
+    sources: [{ url: r.source_uri, label: r.source_name, added_at: r.published_at }],
+    source_published_at: r.published_at,
+    last_confirmed_at: r.published_at,
+    ttl_hours: TTL_BY_CATEGORY[r.category],
+    operational_status: r.operational_status,
+    curation_state: review ? 'por_confirmar' : 'aprobado',
+    verification_tier: 'medio',
+    relocation_history: [],
+    possible_duplicate_of: null,
+    merged_from_ids: [],
+    curator_note: review,
+    live_report: true,
+    created_at: r.published_at,
+    updated_at: r.published_at,
+  };
+}
+
+/**
+ * Guarda los reportes en vivo. Un peligro sale en público enseguida; una buena noticia (la vía se abrió, la alerta
+ * bajó) espera a una persona en la cola del equipo. Lo que el equipo ya tocó o descartó no se cambia.
+ */
+export function importLiveReports(reports: LiveReport[]): number {
+  let changed = 0;
+  const add = (item: IntakeItem) => {
+    if (intakeStore.some((i) => i.id === item.id)) return;
+    intakeStore.push(item);
+    changed++;
+  };
+  for (const r of reports) {
+    const id = `in_live_${r.id}`;
+    const n = intakeStore.findIndex((i) => i.id === id);
+    const known = intakeStore[n];
+    if (known && Date.parse(r.published_at) <= Date.parse(known.source_published_at)) continue;
+    // Ya llegó por un PR con la misma nota
+    if (!known && intakeStore.some((i) => i.category === r.category && normalizeTextForMatch(i.title) === normalizeTextForMatch(r.title)
+      && i.sources.some((s) => s.url === r.source_uri))) continue;
+
+    const better = known && severityOf(r.category, r.operational_status) < severityOf(r.category, known.operational_status);
+    if (isAllClear(r) || better) {
+      const code = known ? ` Es sobre ${known.code}.` : '';
+      add(liveItem(r, `${id}-cambio-${Date.parse(r.published_at)}`, `Dice que mejoró: confírmalo antes de publicarlo.${code}`));
+    } else if (!known) {
+      add(liveItem(r, id, null));
+    } else if (known.updated_at === known.created_at) {
+      const next = liveItem(r, id, null);
+      next.sources.push(...known.sources.filter((s) => s.url !== r.source_uri));
+      intakeStore[n] = next;
+      changed++;
+    }
+  }
+  if (changed) persistIntakeState();
+  return changed;
 }
 
 export function getPublicIntakeForFeeds(): EnrichedIntakeItem[] {
