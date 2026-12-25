@@ -17,6 +17,7 @@ Si el archivo no responde, la app sigue con lo que ya tenía. No usa claves ni s
 | Vía cerrada o con paso parcial; alerta vigente, escalada o en monitoreo | Sale en público enseguida |
 | Vía habilitada o alerta levantada | Espera al equipo, en «Por confirmar» |
 | Un reporte nuevo que baja la gravedad de otro en vivo | Espera al equipo. Lo anterior sigue como estaba |
+| Un reporte nuevo que empeora algo que el equipo ya tocó o descartó | Espera al equipo, con la nota «Dice que empeoró» y el código del registro |
 
 Decir que una vía se abrió cuando sigue cerrada es el error más peligroso: por eso siempre lo confirma una persona.
 
@@ -25,14 +26,18 @@ Decir que una vía se abrió cuando sigue cerrada es el error más peligroso: po
 - **Aprobar:** se quita la frase «El equipo todavía no lo revisa».
 - **Descartar:** deja de salir y no vuelve, aunque siga en el archivo.
 - Lo que el equipo ya tocó no lo cambia ningún reporte en vivo.
-- **Apagar todo:** `LIVE_REPORTS_URL=` (vacía) y reiniciar.
+
+## Cómo apagarlos
+
+- **En pausa, sin entrar al servidor:** en GitHub, abre `reportes.json` en la rama `datos/en-vivo`, pon `"pausa": true` y guarda. En unos 15 minutos como máximo, con la app en uso, deja de salir todo lo que nadie revisó y pasa a «Por confirmar». Lo aprobado sigue. Con `"pausa": false` vuelve a salir.
+- **Del todo:** `LIVE_REPORTS_URL=` (vacía) y reiniciar. Deja de leer el archivo, pero no quita lo que ya entró: para eso sirve la pausa.
 
 Como todas las vías y alertas, a las 6 horas sin confirmar salen como «Puede haber cambiado».
 
 ## El archivo
 
 ```json
-{ "reportes": [{
+{ "pausa": false, "reportes": [{
   "id": "via-de-ejemplo", "category": "via", "operational_status": "cerrada_total",
   "title": "Vía cerrada: Pueblo Uno – Pueblo Dos", "summary": "No hay paso por un deslizamiento.",
   "province": "Esmeraldas", "city": "Esmeraldas", "address_or_ref": null,
