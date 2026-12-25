@@ -5,6 +5,7 @@ Ningún secreto va en Git ni en el código. Copia `.env.example` a `.env` local 
 ## Core
 
 - `PORT` (opcional, servidor): puerto HTTP de Express (`3000`).
+- `BIND_ADDRESS` (opcional, solo Docker Compose): con `127.0.0.1` los puertos solo responden dentro del servidor. Vacía: abiertos a la red.
 - `NODE_ENV` (recomendada, servidor): `production` sirve `dist/` estático.
 - `APP_URL` (recomendada, servidor): dominio público usado en QR, A2A Card y feeds.
 - `DISABLE_HMR` (opcional, servidor): `true` desactiva WebSocket de hot reload detrás de proxies.

@@ -27,6 +27,14 @@ Con proxy TLS automático:
 docker compose --profile proxy up -d --build
 ```
 
+## Puertos cerrados a la red
+
+Con `BIND_ADDRESS=127.0.0.1` en `.env`, los puertos 3000 y 3001 solo responden dentro del servidor. Así nadie entra por `http://IP:3000`, sin HTTPS y sin pasar por el proxy. Docker abre sus puertos aunque el cortafuegos (`ufw`) los tenga cerrados, por eso conviene fijarlo aquí.
+
+- Úsalo si Caddy o Nginx están en el mismo equipo. `.env.example` ya lo trae.
+- Déjalo vacío si el proxy está en otro equipo, o si entras por IP y puerto.
+- **Si tu servidor ya funcionaba**, nada cambia hasta que agregues la línea. Después corre `docker compose up -d` y comprueba que la web abra por su dominio.
+
 ## Salud y datos abiertos
 
 - `GET /api/v1/health` (usado por `HEALTHCHECK` de Docker).
