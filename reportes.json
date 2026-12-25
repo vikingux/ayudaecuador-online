@@ -1,0 +1,43 @@
+{
+  "reportes": [
+    {
+      "id": "esmeraldas-camarones",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "title": "Vía cerrada: Camarones – Esmeraldas",
+      "summary": "No hay paso para ningún vehículo por deslizamientos de tierra. Hay maquinaria del Ministerio de Infraestructura en el sector.",
+      "province": "Esmeraldas",
+      "city": "Esmeraldas",
+      "address_or_ref": "Vía Camarones – Esmeraldas",
+      "source_name": "El Universo",
+      "source_uri": "https://eluniverso.com/comunidad/ecuador/maquinaria-del-mit-y-del-municipio-de-rioverde-desalojan-escombros-acumulados-en-la-via-e15-norte-nota",
+      "published_at": "2026-12-25T14:09:07-05:00"
+    },
+    {
+      "id": "esmeraldas-ciudad-tres-tramos",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "title": "Esmeraldas: tres tramos cerrados en la ciudad",
+      "summary": "Hay agua acumulada en la ciudadela Julio Estupiñán y en la refinería. En el barrio San Pedro se cerró el paso porque colapsó una casa. Lo informó EsmeVial EP.",
+      "province": "Esmeraldas",
+      "city": "Esmeraldas",
+      "address_or_ref": "Ciudadela Julio Estupiñán, refinería y barrio San Pedro",
+      "source_name": "El Universo",
+      "source_uri": "https://eluniverso.com/comunidad/ecuador/maquinaria-del-mit-y-del-municipio-de-rioverde-desalojan-escombros-acumulados-en-la-via-e15-norte-nota",
+      "published_at": "2026-12-25T14:09:07-05:00"
+    },
+    {
+      "id": "quininde-cube-rio",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "title": "Quinindé: río desbordado en la parroquia Cube",
+      "summary": "El agua dificulta la salida de las personas que evacúan. Los bomberos de Quinindé están en el sector. No cruces zonas inundadas.",
+      "province": "Esmeraldas",
+      "city": "Cube",
+      "address_or_ref": null,
+      "source_name": "El Universo",
+      "source_uri": "https://eluniverso.com/comunidad/ecuador/maquinaria-del-mit-y-del-municipio-de-rioverde-desalojan-escombros-acumulados-en-la-via-e15-norte-nota",
+      "published_at": "2026-12-25T14:09:07-05:00"
+    }
+  ]
+}
