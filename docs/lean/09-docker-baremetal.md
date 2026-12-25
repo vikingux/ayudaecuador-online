@@ -48,4 +48,4 @@ La app guarda donaciones, reportes ciudadanos, emergencias, vías, verificacione
 
 - La copia tiene datos personales: guárdala en otro equipo y en privado. Guarda aparte `LOPDP_HMAC_KEY` y `PHASE2_CONTACT_KEY`; sin ellas, lo cifrado no se puede leer.
 - Define `LOPDP_HMAC_KEY`, `RECEIPT_SIGNING_KEY` y `PHASE2_CONTACT_KEY` estables antes de activar la persistencia en producción. Si faltan, los contactos cifrados y las firmas de recibos no sobreviven a un reinicio.
-- El backend está pensado para una sola instancia o réplica mientras use snapshots completos. No compartas `PERSISTENCE_DIR` entre procesos.
+- El backend está pensado para una sola instancia o réplica mientras use snapshots completos. No compartas `PERSISTENCE_DIR` entre procesos. Cuándo convendría pasar a SQLite: [evaluación](../EVALUACION_SQLITE.md).
