@@ -11,13 +11,17 @@ const ESPERADO: Record<string, [estado: string, canton: string, medio: string, h
   'v-60': ['cerrada_total', '0801', 'El Universo', '14:09'],
   'v-61': ['cerrada_total', '0801', 'El Universo', '14:09'],
   'v-62': ['vigente', '0804', 'El Universo', '14:09'],
-  'v-63': ['escalada', '0801', 'El Universo', '12:52'],
+  'v-63': ['escalada', '0801', 'El Universo', '20:26'],
   'v-64': ['cerrada_total', '0806', 'El Universo', '12:52'],
   'v-65': ['en_monitoreo', '0801', 'Teleamazonas', '15:56'],
   'v-66': ['paso_parcial', '0801', 'El Universo', '16:31'],
   'v-67': ['escalada', '0806', 'El Universo', '17:13'],
   'v-68': ['cerrada_total', '0806', 'El Universo', '17:13'],
   'v-69': ['vigente', '0806', 'El Universo', '16:31'],
+  'v-70': ['cerrada_total', '0807', 'Teleamazonas', '20:19'],
+  'v-71': ['vigente', '0804', 'Teleamazonas', '20:19'],
+  'v-72': ['escalada', '0801', 'Teleamazonas', '20:19'],
+  'v-73': ['vigente', '0802', 'Teleamazonas', '20:19'],
 };
 const registros = new Map(EL_NINO_2026_RECORDS.map((r) => [r.id, r]));
 const mapa = path.resolve(import.meta.dirname, '../public/geo/parroquias', `${PROVINCES.Esmeraldas.code}.geojson`);
@@ -42,7 +46,7 @@ describe('cierres de Esmeraldas, tarde del 25 de diciembre', { timeout: 60000 },
   });
 
   it('las alertas con víctimas orientan a la gente y no identifican a nadie', () => {
-    for (const id of ['v-63', 'v-67']) {
+    for (const id of ['v-63', 'v-67', 'v-72']) {
       const { summary, address_or_ref: lugar } = registros.get(id)!;
       assert.match(summary, /911/, id);
       assert.doesNotMatch(summary, /niñ|menor|familia/i, id);
@@ -50,7 +54,14 @@ describe('cierres de Esmeraldas, tarde del 25 de diciembre', { timeout: 60000 },
     }
   });
 
-  it('el mapa pinta el cantón del reporte, y en Cube y en Súa solo la parroquia', () => {
+  it('la cifra de fallecidos es la última confirmada, y la anterior queda en el historial', () => {
+    const { title, summary, earlier } = registros.get('v-63')!;
+    assert.match(title, /17 personas fallecidas/);
+    assert.doesNotMatch(summary, /ocho/);
+    assert.deepEqual(earlier?.map((e) => e.published_at), ['2026-12-25T12:52:33-05:00']);
+  });
+
+  it('el mapa pinta el cantón del reporte, y solo la parroquia si la nota la nombra', () => {
     for (const [id, [, canton]] of Object.entries(ESPERADO)) {
       const r = registros.get(id)!;
       assert.equal(r.dpa_canton, canton, id);
