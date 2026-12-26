@@ -194,7 +194,8 @@ test('PUB-08 · Mapa y sus capas', async ({ page, abrir }, info) => {
   // Los límites: solo los de la provincia elegida
   const limites = page.locator('.leaflet-limites-pane path');
   await expect(limites.first()).toBeAttached();
-  expect(pedidas).toEqual(['13.geojson']);
+  // «Alertas» baja el dibujo de todo el país una sola vez
+  expect(pedidas).toEqual(['cantones-dibujo.json', '13.geojson']);
   const lienzo = (await page.locator('.leaflet-container').boundingBox())!;
   await page.locator('.leaflet-container').click({ position: { x: lienzo.width / 2, y: lienzo.height * 0.6 } });
   await expect(page.locator('.pub-map-place')).toHaveText(/^Cantón .+(Parroquia|cabecera)/);
@@ -306,6 +307,8 @@ test('PUB-29 · El mapa de alertas nunca queda vacío', async ({ page, abrir }, 
   // Una provincia sin alertas o sin puntos también conserva el mapa, en todos los temas
   await page.getByLabel('Provincia', { exact: true }).selectOption('Galápagos');
   for (const tema of ['Alertas', 'Albergues', 'Vías']) {
+    // Arriba: con la página bajada, el encabezado fijo tapa los temas
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.getByRole('radio', { name: tema }).check({ force: true });
     await expect(mapa, tema).toBeVisible();
     if (info.project.name === 'celular') {
