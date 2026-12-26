@@ -6,6 +6,7 @@ import { createRainSource, forecastUrl, parseForecast, readCantonPoints } from '
 import { CITIES } from '../src/data/ecuadorCities.ts';
 import { RAIN_CUTS, rainLevel } from '../src/data/rainLevels.ts';
 import { ECUADOR_PROVINCES } from '../src/types/sitedeck.ts';
+import { rainParts } from '../src/public/rainParts.ts';
 import { fecha, respuesta } from './fixtures/lluvia.mjs';
 import { jsonFetch, startTestServer } from './helpers.ts';
 
@@ -95,6 +96,59 @@ describe('lectura de la respuesta', () => {
   });
 });
 
+describe('en qué parte del día se espera más lluvia', () => {
+  const leer = (cambio: (body: any[]) => void = () => {}) => {
+    const body = respuesta(forecastUrl(cantones), AHORA, () => [0, 0, 0]);
+    cambio(body);
+    return parseForecast(body, cantones);
+  };
+
+  it('el valor de una hora es lo que cayó en la hora anterior', () => {
+    // El de las 06:00 todavía es madrugada; el de las 07:00 ya es mañana; el de medianoche cierra la noche del día anterior
+    const [hoy, manana] = leer((b) => { Object.assign(b[0].hourly.precipitation, { 6: 1, 7: 2, 24: 4, 25: 8 }); });
+    assert.deepEqual(hoy.cantons[0].parts, [1, 2, 0, 4]);
+    assert.deepEqual(manana.cantons[0].parts, [8, 0, 0, 0]);
+  });
+
+  it('si las horas no vienen completas, el pronóstico del día sigue', () => {
+    const daños: ((p: any) => void)[] = [
+      (p) => { delete p.hourly; }, (p) => { p.hourly.precipitation[3] = null; }, (p) => { p.hourly.precipitation.pop(); },
+      (p) => { p.hourly_units.precipitation = 'inch'; }, (p) => { p.hourly.time[0] = '2026-12-24T00:00'; },
+    ];
+    for (const daño of daños) {
+      const [hoy] = leer((b) => daño(b[0]));
+      assert.equal(hoy.cantons[0].parts, null);
+      assert.equal(hoy.cantons[0].mm, 0);
+      assert.ok(hoy.cantons[1].parts);
+    }
+  });
+
+  const dia = (...parts: (number[] | null)[]) => ({ date: '2026-12-25', cantons: parts.map((p, i) => ({ province: 'Manabí', canton: `C${i}`, mm: 0, level: null, parts: p })) });
+  const a = (hora: string) => Date.parse(`2026-12-25T${hora}:00-05:00`);
+
+  it('dice la parte más fuerte, de la provincia o de un cantón', () => {
+    const d = dia([0, 0, 10, 2], [0, 6, 0, 0]);
+    assert.equal(rainParts(d, a('00:30'))?.summary, 'Más fuerte en la tarde');
+    assert.equal(rainParts(d, a('00:30'), 'C1')?.summary, 'Más fuerte en la mañana');
+    assert.equal(rainParts(dia([1, 9, 10, 2]), a('00:30'))?.summary, 'Más fuerte en la mañana y la tarde');
+    assert.equal(rainParts(dia([5, 5, 5, 5]), a('00:30'))?.summary, 'Repartida en todo el día');
+  });
+
+  it('de hoy cuenta solo lo que falta', () => {
+    const d = dia([20, 3, 1, 6]);
+    assert.deepEqual(rainParts(d, a('10:00'))?.parts.map((p) => p.name), ['Mañana', 'Tarde', 'Noche']);
+    assert.equal(rainParts(d, a('10:00'))?.summary, 'Más fuerte en la noche');
+    assert.equal(rainParts(dia([20, 3, 5, 5]), a('13:00'))?.summary, 'Repartida en lo que queda del día');
+    assert.equal(rainParts(d, a('19:00')), null);
+  });
+
+  it('no dice nada si faltan datos o se espera muy poca', () => {
+    assert.equal(rainParts(dia([0, 0, 10, 0], null), a('00:30')), null);
+    assert.equal(rainParts(dia([0, 0.4, 0.2, 0]), a('00:30')), null);
+    assert.equal(rainParts(dia([0, 0, 10, 0]), a('00:30'), 'Otro'), null);
+  });
+});
+
 describe('fuente guardada', { timeout: 60000 }, () => {
   it('muchas visitas a la vez hacen un solo pedido, y no hay otro en tres horas', async () => {
     const m = montar();
@@ -102,7 +156,7 @@ describe('fuente guardada', { timeout: 60000 }, () => {
     for (const b of otras) assert.deepEqual(b, a);
     assert.deepEqual(a.days.map((d) => d.date), ['2026-12-25', '2026-12-26']);
     assert.deepEqual(a.days.map((d) => d.cantons.find((c) => c.canton === 'Chone')), [
-      { province: 'Manabí', canton: 'Chone', mm: 12, level: 'medio' }, { province: 'Manabí', canton: 'Chone', mm: 60, level: 'muy_alto' },
+      { province: 'Manabí', canton: 'Chone', mm: 12, level: 'medio', parts: [0, 0, 12.4, 0] }, { province: 'Manabí', canton: 'Chone', mm: 60, level: 'muy_alto', parts: [0, 0, 60, 0] },
     ]);
     m.ahora += 3 * HORA - MINUTO;
     await m.load();
@@ -130,7 +184,7 @@ describe('fuente guardada', { timeout: 60000 }, () => {
       () => new Response(null, { status: 302, headers: { Location: 'https://example.com/' } }),
       () => Promise.reject(new Error('sin red')),
       () => new Response('<html>'),
-      () => new Response(`[${' '.repeat(600 * 1024)}]`),
+      () => new Response(`[${' '.repeat(1100 * 1024)}]`),
       () => Response.json(respuesta(forecastUrl(cantones), AHORA - 48 * HORA)),
     ];
     for (const fallo of fallos) {

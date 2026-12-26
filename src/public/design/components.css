@@ -356,6 +356,14 @@ ol.pub-notes { gap: var(--pub-s4); padding-left: 1.5rem; list-style: decimal; }
 .pub-rainland__city text { fill: var(--pub-ink); font-size: 23px; font-weight: 700; dominant-baseline: central; stroke: var(--pub-ground); stroke-width: 5; stroke-linejoin: round; paint-order: stroke; }
 .pub-raincolors { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--pub-s1) var(--pub-s4); font-size: var(--pub-t-meta); }
 .pub-raincolors li, .pub-rainlevel summary { display: flex; align-items: center; gap: var(--pub-s2); }
+.pub-when ul { display: grid; gap: var(--pub-s1); margin-top: var(--pub-s2); }
+.pub-when li { display: grid; grid-template-columns: 5.75rem 1fr auto; gap: var(--pub-s2); align-items: center; }
+.pub-when strong { font-weight: 500; }
+.pub-when li .pub-item__meta { min-width: 5.25rem; text-align: right; white-space: nowrap; }
+.pub-when__bar { height: 1rem; border-left: 1px solid var(--pub-control); }
+.pub-when__bar i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--pub-control); }
+.pub-when--strong strong { font-weight: 800; }
+.pub-when--strong .pub-when__bar i { background: var(--pub-ink); }
 .pub-rainalert { display: flex; gap: var(--pub-s2); align-items: flex-start; }
 .pub-rainalert svg { flex: none; margin-top: 0.2rem; color: var(--pub-danger); }
 .pub-rainlevel { border-top: 1px solid var(--pub-line); }

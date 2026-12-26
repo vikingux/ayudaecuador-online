@@ -12,7 +12,7 @@ const REFRESH_MS = 3 * 3_600_000;
 const MAX_AGE_MS = 4 * 3_600_000;
 const RETRY_MS = 15 * 60_000;
 const TIMEOUT_MS = 6_000;
-const MAX_BYTES = 512 * 1024;
+const MAX_BYTES = 1024 * 1024;
 /** Un día más de los que se muestran, para que a medianoche «mañana» no quede vacío. */
 const DAYS = 3;
 /** Más que esto en un día no es creíble: la respuesta se descarta. */
@@ -49,7 +49,11 @@ export function readCantonPoints(file: string): Canton[] {
   });
 }
 
-export interface CantonRain { province: string; canton: string; mm: number; level: RainLevel | null }
+export interface CantonRain {
+  province: string; canton: string; mm: number; level: RainLevel | null;
+  /** Milímetros de madrugada, mañana, tarde y noche (de 6 en 6 horas). `null` si no vino completo. */
+  parts: number[] | null;
+}
 export interface RainForecast {
   source: string; license: string;
   fetched_at: string | null;
@@ -61,7 +65,24 @@ export interface RainForecast {
 
 export function forecastUrl(cantons: Canton[]): string {
   const axis = (i: 0 | 1) => cantons.map((c) => c.at[i].toFixed(3)).join(',');
-  return `${API}?latitude=${axis(0)}&longitude=${axis(1)}&daily=precipitation_sum&models=ecmwf_ifs025&timezone=America/Guayaquil&forecast_days=${DAYS}`;
+  return `${API}?latitude=${axis(0)}&longitude=${axis(1)}&daily=precipitation_sum&hourly=precipitation&models=ecmwf_ifs025&timezone=America/Guayaquil&forecast_days=${DAYS}`;
+}
+
+/**
+ * La lluvia de un día en cuatro partes de seis horas. Cada valor es lo que cayó en la hora anterior: el de las 07:00
+ * cuenta de 06:00 a 07:00. Si algo falta, el pronóstico del día sigue sirviendo y solo se omite esto.
+ */
+function dayParts(place: any, dates: string[], day: number): number[] | null {
+  const mm = place?.hourly?.precipitation;
+  const complete = place?.hourly_units?.precipitation === 'mm'
+    && Array.isArray(mm) && mm.length === DAYS * 24
+    && place.hourly.time?.[0] === `${dates[0]}T00:00` && place.hourly.time.at(-1) === `${dates[DAYS - 1]}T23:00`
+    && mm.every((v: unknown) => typeof v === 'number' && v >= 0 && v <= MAX_MM);
+  if (!complete) return null;
+  return [0, 6, 12, 18].map((hour) => {
+    const from = day * 24 + hour + 1;
+    return Math.round(mm.slice(from, from + 6).reduce((sum: number, v: number) => sum + v, 0) * 10) / 10;
+  });
 }
 
 /** Junta la respuesta con los cantones por su orden. Falla si falta un cantón, un día o un valor. */
@@ -81,7 +102,7 @@ export function parseForecast(body: unknown, cantons: Canton[]): RainForecast['d
     date,
     cantons: cantons.map(({ province, name }, i) => {
       const mm = Math.round(body[i].daily.precipitation_sum[day]);
-      return { province, canton: name, mm, level: rainLevel(province, mm) };
+      return { province, canton: name, mm, level: rainLevel(province, mm), parts: dayParts(body[i], dates, day) };
     }),
   }));
 }
