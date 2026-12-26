@@ -6431,7 +6431,12 @@ app.post('/api/v1/auth/logout', async (req, res) => {
 
 app.get('/api/v1/auth/me', (req, res) => {
   const actor = resolveActor(req);
-  res.json({ role: actor.role, authenticated: actor.authenticated, source: actor.source, name: actor.name ?? null, sso: ssoConfigured(), centers: centersOf(actor) });
+  // Solo lo sabe quien puede resolverlo o pedir que se resuelva
+  const unencrypted = !encryptionEnabled && process.env.NODE_ENV === 'production' && ['super_admin', 'coordinator'].includes(actor.role);
+  res.json({
+    role: actor.role, authenticated: actor.authenticated, source: actor.source, name: actor.name ?? null, sso: ssoConfigured(), centers: centersOf(actor),
+    ...(unencrypted && { unencrypted }),
+  });
 });
 
 app.get('/api/v1/ontology/schema', (_req, res) => {
@@ -7424,7 +7429,7 @@ async function startServer() {
   app.listen(port, '0.0.0.0', () => {
     console.log(`Server listening on http://0.0.0.0:${port}`);
     if (!encryptionEnabled) {
-      console.warn('[cifrado] Falta LOPDP_HMAC_KEY: los pedidos de ayuda se guardan SIN cifrar. Genera una con: openssl rand -hex 32');
+      console.error('[cifrado] Falta LOPDP_HMAC_KEY: los pedidos de ayuda se guardan SIN cifrar. Genera una con: openssl rand -hex 32');
       return;
     }
     // Se espera a que la versión nueva quede en firme: la anterior no sabe leer lo cifrado.

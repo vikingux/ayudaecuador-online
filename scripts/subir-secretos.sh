@@ -23,6 +23,12 @@ if [ "$modo" = ssh ]; then
   for nombre in CURATOR_TOKENS SESSION_SECRET; do
     grep -Eq "^$nombre=[\"']?[^\"' #]" "$archivo" || error "$nombre está vacío en $archivo"
   done
+  if ! grep -Eq "^LOPDP_HMAC_KEY=[\"']?[^\"' #]" "$archivo"; then
+    echo "OJO: falta LOPDP_HMAC_KEY en $archivo. Los pedidos de ayuda, los teléfonos y las fotos se guardarán SIN cifrar." >&2
+    echo "Para crearla: openssl rand -hex 32. Guarda una copia fuera del servidor: sin ella no se podrán leer." >&2
+    read -rp "¿Seguir sin cifrado? Escribe SI: " respuesta
+    [ "$respuesta" = SI ] || error "agrega LOPDP_HMAC_KEY y vuelve a correr este script"
+  fi
   puerto=${SSH_PORT:-22}
   destino=$(cd "$(dirname "$archivo")" && pwd)
 fi

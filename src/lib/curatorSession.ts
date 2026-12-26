@@ -91,6 +91,8 @@ export interface CuratorSession {
   sso?: boolean;
   /** Centros que tiene asignados un gestor. */
   centers?: string[];
+  /** El servidor real no tiene clave de cifrado. Solo se avisa a administración y coordinación. */
+  unencrypted?: boolean;
 }
 
 export async function readCuratorSession(signal?: AbortSignal): Promise<CuratorSession> {
@@ -101,7 +103,7 @@ export async function readCuratorSession(signal?: AbortSignal): Promise<CuratorS
     // La sesión venció o cambió desde la última vez
     if (hasCuratorSessionHint() !== Boolean(body.authenticated)) await forgetOfflineData();
     markCuratorSession(Boolean(body.authenticated));
-    return { authenticated: Boolean(body.authenticated), role: String(body.role || 'public'), name: body.name || undefined, sso: Boolean(body.sso), centers: Array.isArray(body.centers) ? body.centers : [] };
+    return { authenticated: Boolean(body.authenticated), role: String(body.role || 'public'), name: body.name || undefined, sso: Boolean(body.sso), centers: Array.isArray(body.centers) ? body.centers : [], unencrypted: Boolean(body.unencrypted) };
   } catch {
     return { authenticated: false, role: 'public' };
   }
