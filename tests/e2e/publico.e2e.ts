@@ -534,6 +534,7 @@ test('PUB-28 · Saber qué ha pasado, día por día', async ({ page, abrir }) =>
   ] } }));
   await abrir('vias');
   await page.getByRole('link', { name: 'Qué ha pasado, día por día' }).click();
+  await expect.poll(() => new URL(page.url()).hash).toBe('#dia-por-dia');
   await expect(page.getByRole('heading', { level: 1, name: 'Día por día' })).toBeVisible();
   const viernes = page.getByRole('region', { name: 'Viernes, 25 de diciembre' });
   await expect(viernes.getByRole('listitem')).toHaveCount(2);
