@@ -208,6 +208,19 @@
       "source_name": "El Telégrafo",
       "source_uri": "https://www.eltelegrafo.com.ec/noticias/nacionales/210/lluvias-afectan-la-conectividad-vial-en-esmeraldas-manabi-y-azuay",
       "published_at": "2026-12-25T16:44:36-05:00"
+    },
+    {
+      "id": "atacames-rios-atacames-y-tigre",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "title": "Atacames: desbordados los ríos Atacames y Tigre",
+      "summary": "Se desbordaron en la madrugada del 26 de diciembre e inundaron vías de acceso a sectores del sur de la provincia. Lo informó el ECU 911. La nota no dice qué vías: confirma antes de salir y no cruces zonas inundadas.",
+      "province": "Esmeraldas",
+      "city": "Atacames",
+      "address_or_ref": null,
+      "source_name": "Metro Ecuador",
+      "source_uri": "https://www.metroecuador.com.ec/noticias/2026/12/26/esmeraldas-sigue-bajo-emergencia-rios-se-desbordan-y-policia-refuerza-labores-de-busqueda-y-rescate/",
+      "published_at": "2026-12-26T08:52:20-05:00"
     }
   ]
 }
