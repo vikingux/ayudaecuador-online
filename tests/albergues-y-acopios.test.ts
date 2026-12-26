@@ -14,8 +14,8 @@ type Ring = [number, number][];
 type Feature = { properties: Record<string, string | null>; geometry: { type: string; coordinates: any } };
 
 const LUGARES = EL_NINO_2026_RECORDS.filter((r) => r.category === 'acopio' || r.category === 'albergue');
-/** Los que recopiló Polimétrica: de a-26 a a-43. */
-const NUESTROS = LUGARES.filter((r) => /^a-(2[6-9]|3\d|4[0-3])$/.test(r.id));
+/** Los que recopiló Polimétrica: de a-26 a a-44. */
+const NUESTROS = LUGARES.filter((r) => /^a-(2[6-9]|3\d|4[0-4])$/.test(r.id));
 const geo = (file: string) => fs.readFile(path.join('public', 'geo', file), 'utf8').then((t) => JSON.parse(t).features as Feature[]);
 
 const plano = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -40,7 +40,7 @@ const textos = (r: CuratedTimelineRecord) => [r.title, r.summary, r.address_or_r
 
 describe('albergues y acopios de «Dónde hay ayuda»', { timeout: 60000 }, () => {
   it('suma los lugares nuevos con fuente, fecha y estado', () => {
-    assert.equal(NUESTROS.filter((r) => r.category === 'albergue').length, 14);
+    assert.equal(NUESTROS.filter((r) => r.category === 'albergue').length, 15);
     assert.equal(NUESTROS.filter((r) => r.category === 'acopio').length, 4);
     for (const r of NUESTROS) {
       assert.match(r.source_uri, /^https:\/\//, r.id);
@@ -116,7 +116,7 @@ describe('albergues y acopios de «Dónde hay ayuda»', { timeout: 60000 }, () =
 
   it('lo que solo tiene el centro de la ciudad sale en la lista, sin punto en el mapa', async () => {
     const ciudad = LUGARES.filter((r) => r.location_precision === 'ciudad').map((r) => r.id).sort();
-    assert.deepEqual(ciudad, ['a-23', 'a-43']);
+    assert.deepEqual(ciudad, ['a-23', 'a-43', 'a-44']);
     const server = await startTestServer();
     try {
       const { body } = await jsonFetch(`${server.baseUrl}/api/v1/intake?curation_state=aprobado`);
