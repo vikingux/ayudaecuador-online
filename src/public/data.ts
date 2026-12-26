@@ -373,7 +373,7 @@ const readInamhiCheck = (body: any) => ({ checkedAt: Date.parse(body.checked_at 
 /** Sin una lectura en este tiempo no se puede decir que no hay alertas. */
 const INAMHI_CHECK_MS = 60 * 60_000;
 
-export interface RainDay { date: string; cantons: { province: string; canton: string; mm: number; level: RainLevel | null }[] }
+export interface RainDay { date: string; cantons: { province: string; canton: string; mm: number; level: RainLevel | null; parts?: number[] | null }[] }
 interface Rain { fetchedAt: string; validUntil: number; days: RainDay[] }
 const readRain = (body: any): Rain => ({
   fetchedAt: body.fetched_at ?? '',

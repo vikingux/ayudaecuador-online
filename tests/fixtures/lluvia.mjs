@@ -5,7 +5,7 @@ const DIA = 24 * 3_600_000;
 export const fecha = (ahora, dias = 0) => new Date(ahora - 5 * 3_600_000 + dias * DIA).toISOString().slice(0, 10);
 
 /**
- * Un lugar por cada coordenada pedida. `mm(i)` da la lluvia de los tres días.
+ * Un lugar por cada coordenada pedida. `mm(i)` da la lluvia de los tres días; cae toda por la tarde, de 12:00 a 18:00.
  * @param {string} url @param {number} ahora @param {(i: number) => number[]} mm
  */
 export function respuesta(url, ahora, mm = () => [0, 0, 0]) {
@@ -14,6 +14,11 @@ export function respuesta(url, ahora, mm = () => [0, 0, 0]) {
     latitude: -1, longitude: -80, timezone: 'America/Guayaquil',
     daily_units: { time: 'iso8601', precipitation_sum: 'mm' },
     daily: { time: [0, 1, 2].map((d) => fecha(ahora, d)), precipitation_sum: mm(i) },
+    hourly_units: { time: 'iso8601', precipitation: 'mm' },
+    hourly: {
+      time: [0, 1, 2].flatMap((d) => Array.from({ length: 24 }, (_h, h) => `${fecha(ahora, d)}T${String(h).padStart(2, '0')}:00`)),
+      precipitation: mm(i).flatMap((v) => Array.from({ length: 24 }, (_h, h) => (h > 12 && h <= 18 ? v / 6 : 0))),
+    },
   }));
 }
 
