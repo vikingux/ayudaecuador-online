@@ -396,8 +396,9 @@ test('SIN-11 · Saber cómo pedir ayuda sin señal', async ({ page, context, abr
   await expect(explica).toBeVisible();
   await expect(pasos.first()).toBeHidden();
   await page.getByText('¿Sin señal? Otra persona puede llevar tu pedido').click();
-  await expect(pasos).toHaveText([/«Pedir ayuda»/, /«Que otra persona lo lleve»/, /cámara de su teléfono/]);
+  await expect(pasos).toHaveText([/«Pedir ayuda»/, /«Que otra persona lo lleve»/, /le toma una foto.*va dentro del código/, /cuando tenga internet.*Si no entra, no se envía/]);
   await expect(explica).toContainText('no puede leer tu pedido');
+  await expect(explica).toContainText('Esto no crea señal');
 
   // Quien entra sin señal la ve abierta. Lo que dice tiene que pasar de verdad, con los mismos nombres.
   await abrir();
@@ -408,7 +409,14 @@ test('SIN-11 · Saber cómo pedir ayuda sin señal', async ({ page, context, abr
   await expect(pasos.first()).toBeVisible();
   await pedirSinSenal(page);
   await mostrarCodigo(page);
+  await expect(page.getByText('Tu pedido va dentro del código, aunque nadie tenga internet')).toBeVisible();
   await context.setOffline(false);
+
+  // Quien lo va a llevar también sabe hasta dónde sirve y que tiene que entrar para enviarlo.
+  await abrir('relevo');
+  await expect(page.getByRole('listitem').filter({ hasText: 'Al volver,' })).toContainText('entra a esta página con internet');
+  const alcance = page.getByRole('region', { name: 'Qué hace y qué no hace' });
+  await expect(alcance.getByRole('listitem')).toHaveText([/sin internet/, /No crea señal/, /fotos adjuntas/, /ECU 911/]);
 });
 
 test.describe('con la app instalada en el teléfono', () => {

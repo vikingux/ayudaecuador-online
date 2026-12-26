@@ -66,8 +66,8 @@ Con un teléfono que pierde la señal. Cómo se usan: [README](README.md).
 ## SIN-11 · Saber cómo pedir ayuda sin señal
 
 - **Rol:** visitante
-- **Pasos:** en «Necesito ayuda», abrir «¿Sin señal? Otra persona puede llevar tu pedido» y leer los pasos. Cortar la conexión, entrar otra vez y seguirlos.
-- **Resultado esperado:** con señal, la explicación sale plegada; sin señal, sale abierta. Los botones se llaman igual que en los pasos. En «Reportar» no sale.
+- **Pasos:** en «Necesito ayuda», abrir «¿Sin señal? Otra persona puede llevar tu pedido» y leer los pasos. Cortar la conexión, entrar otra vez y seguirlos. Con señal, abrir `#relevo` y leer «Qué hace y qué no hace».
+- **Resultado esperado:** con señal, la explicación sale plegada; sin señal, sale abierta. Los botones se llaman igual que en los pasos. Dice que una foto del código ya lleva el pedido, que hay que entrar con internet para enviarlo y que esto no crea señal. En «Reportar» no sale.
 
 ## SIN-12 · Consultar albergues y necesidades sin señal
 

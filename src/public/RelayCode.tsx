@@ -55,6 +55,8 @@ export default function RelayCode({ request, serverKey, onClose }: { request: Re
       <ul className="pub-notes">
         <li><strong>Esa persona no puede leer tu pedido.</strong> Va cifrado y solo lo abre el equipo.</li>
         {left && <li>En el código no caben {left}. Saldrán de este teléfono cuando tengas señal.</li>}
+        <li><strong>Tu pedido va dentro del código, aunque nadie tenga internet.</strong> También sirve una foto.</li>
+        <li><strong>Se envía cuando esa persona entra a la página con internet.</strong> Si tiene una foto, abre el enlace desde la foto y pulsa «Llevar el pedido».</li>
         <li>Puedes mostrarlo a varias personas. No se duplica.</li>
         <li>Si a esa persona no le abre la página, que no cierre la pestaña. Funcionará cuando tenga señal.</li>
         <li>Tu pedido sigue guardado aquí. No sabrás si llegó hasta que tengas señal.</li>

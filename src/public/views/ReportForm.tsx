@@ -164,9 +164,11 @@ function NoSignal() {
         <ol className="pub-notes">
           <li><strong>Llena este formulario y pulsa «Pedir ayuda».</strong> Tu pedido queda guardado en tu teléfono.</li>
           <li><strong>Pulsa «Que otra persona lo lleve».</strong> El botón aparece cuando el pedido no se pudo enviar. Verás un código.</li>
-          <li><strong>Muestra el código a alguien que vaya a salir.</strong> Lo escanea con la cámara de su teléfono. Tu pedido llega al equipo cuando esa persona abre la página en un lugar con señal.</li>
+          <li><strong>Muestra el código a alguien que vaya a salir.</strong> Lo escanea con la cámara de su teléfono o le toma una foto. Tu pedido va dentro del código, aunque nadie tenga internet.</li>
+          <li><strong>Esa persona entra a la página cuando tenga internet.</strong> Si ya pulsó «Llevar el pedido», se envía solo. Si tiene una foto, abre el enlace desde la foto y lo pulsa. Si no entra, no se envía.</li>
         </ol>
         <p>Esa persona no puede leer tu pedido: va cifrado.</p>
+        <p>Esto no crea señal: alguien tiene que salir a un lugar con internet.</p>
         <p>No hay que instalar nada. Si abres esta página una vez con internet, después abrirá sin señal.</p>
       </div>
     </details>

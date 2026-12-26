@@ -44,9 +44,11 @@ Qué puede hacer cada persona y dónde está en la app. Para temas técnicos, le
 
 1. Quien pide ayuda llena **Necesito ayuda** sin señal y pulsa **Que otra persona lo lleve**. Sale un código QR.
 2. Quien va a salir lo escanea con la cámara de su teléfono, abre el enlace y pulsa **Llevar el pedido**. No puede leerlo.
-3. Al encontrar señal, abre la web y el pedido se envía solo.
+3. Al encontrar señal, abre la web y el pedido se envía solo. Si no entra, no se envía.
 
 - Conviene abrir la web **con señal antes de ir**. Si alguien no lo hizo y no le carga, que no cierre la pestaña: servirá cuando tenga señal.
+- También sirve una **foto del código**: el pedido va dentro, aunque nadie tenga internet. Con señal, se abre el enlace desde la foto y se pulsa **Llevar el pedido**.
+- Relevo no crea señal. Si nadie sale a un lugar con internet, el pedido no llega.
 - En el código no caben las fotos ni los textos muy largos. Se completan si el teléfono original recupera la señal.
 - Un mismo pedido se puede pasar a varias personas. No se duplica.
 
