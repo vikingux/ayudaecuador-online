@@ -256,10 +256,14 @@ export function AlertList({ items, status, savedAt, province, onRetry, action }:
       emptyText={`No hay alertas registradas aquí para ${province || 'Ecuador'}. Eso no descarta un riesgo: sigue las indicaciones de las autoridades.`}
       renderItem={(alert) => (
         <>
-          <div className="flex flex-wrap items-center gap-2">
-            <Tag tone={levelTone(alert.level)}>{LEVEL_LABEL[alert.level]}</Tag>
-            {!alert.verified && <span className="text-sm text-[var(--ink-muted)]">En monitoreo</span>}
-          </div>
+          {(alert.level || !alert.verified) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {alert.level && <Tag tone={levelTone(alert.level)}>{LEVEL_LABEL[alert.level]}</Tag>}
+              {!alert.verified && (
+                <span className="text-sm text-[var(--ink-muted)]">{alert.level ? 'En monitoreo' : 'Por confirmar'}</span>
+              )}
+            </div>
+          )}
           <h3 className="pub-item__title">{alert.title}</h3>
           {alert.summary && (
             <p className="max-w-prose text-pretty text-[var(--ink-secondary)]">{alert.summary}</p>
@@ -292,6 +296,9 @@ export function RoadList({ items, status, savedAt, province, onRetry, action }: 
       emptyText={`No hay cierres registrados aquí para ${province || 'Ecuador'}. Confirma el estado de la vía antes de viajar.`}
       renderItem={(road) => (
         <>
+          {road.stateLabel && (
+            <div><Tag tone={road.stateLabel === 'Cerrada' ? TONE.red : TONE.orange}>{road.stateLabel}</Tag></div>
+          )}
           <h3 className="pub-item__title">{road.title}</h3>
           <p className="max-w-prose text-pretty text-[var(--ink-secondary)]">{road.detail}</p>
           {road.alternateRoute && (
@@ -304,7 +311,9 @@ export function RoadList({ items, status, savedAt, province, onRetry, action }: 
           )}
           <p className="flex flex-wrap gap-x-3 text-sm text-[var(--ink-muted)]">
             {!province && <span>{road.province}</span>}
-            <span>{road.status === 'en_evaluacion' ? 'En evaluación' : 'Reportado, por confirmar'}</span>
+            {road.status === 'reportado'
+              ? <span>Reportado, por confirmar</span>
+              : !road.stateLabel && <span>En evaluación</span>}
           </p>
           <SourceLine url={road.sourceUrl} updatedAt={road.updatedAt} />
         </>

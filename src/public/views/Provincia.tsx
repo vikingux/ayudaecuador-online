@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import '../../index.css';
 import CitizenHome from '../../components/home/CitizenHome';
 import { OFFICIAL_ASAMBLEA_CENTERS } from '../../data/officialAsambleaCenters';
@@ -12,9 +12,8 @@ const go = (hash: string) => { window.location.hash = hash; };
 
 // El fragmento no viaja al servidor: solo separa esta copia de la que usa la lista pública.
 /** La situación provincia por provincia, con un mapa que funciona sin conexión. */
-export default function Provincia() {
+export default function Provincia({ province, onProvince }: { province: string; onProvince: (p: string) => void }) {
   const { data } = useApi('/api/public/centers#provincias', readCenters);
-  const [province, setProvince] = useState('');
   const root = useRef<HTMLDivElement>(null);
 
   // La pantalla se descarga aparte: el título aún no existe cuando la app mueve el foco.
@@ -27,11 +26,11 @@ export default function Provincia() {
       <CitizenHome
         centers={data?.length ? data : BUNDLED}
         province={province}
-        onProvinceChange={setProvince}
+        onProvinceChange={onProvince}
         onDonate={() => go('donar')}
         onReport={() => go('reportar')}
         onVolunteer={() => go('voluntarios')}
-        onOpenCenters={() => go('mapa')}
+        onOpenCenters={() => go('donar')}
         onOpenInfra={(tab) => go(tab === 'news' ? 'alertas' : 'vias')}
         onFocusCenter={(slug) => go(`centro-${slug}`)}
       />

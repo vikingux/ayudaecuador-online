@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronRight, House, TrafficCone, TriangleAlert, type LucideIcon } from 'lucide-react';
-import { formatWhen, GENERAL_GOODS, isOld, useAsking, useSituation, type Item, type Layer } from '../data';
+import { ChevronRight, CloudRain, House, TrafficCone, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { formatWhen, GENERAL_GOODS, isOld, useAsking, useRain, useSituation, type Item, type Layer } from '../data';
 import { ItemList } from '../ItemList';
 import { useWall, WallPosts } from '../WallPosts';
 import { ButtonLink, LoadError, Skeleton } from '../design/ui';
@@ -33,6 +33,33 @@ function NewsRow({
   );
 }
 
+/** Hoy, en una frase. Si no hay un pronóstico al día, la fila igual lleva a la página. */
+function RainRow() {
+  const rain = useRain('');
+  const cantons = rain?.days[0].cantons ?? [];
+  const strong = cantons.filter((c) => c.level === 'muy_alto').length;
+  const high = cantons.filter((c) => c.level === 'alto').length;
+  if (rain === undefined) return <li><Skeleton rows={1} /></li>;
+  return (
+    <li>
+      <a className="pub-now" href="#lluvia">
+        <CloudRain className={strong ? 'pub-now__sign pub-now__sign--on' : 'pub-now__sign'} size={26} strokeWidth={2.25} aria-hidden="true" />
+        <div>
+          <h3 className="pub-news__name">Lluvia</h3>
+          <p>
+            {!rain ? 'No tenemos un pronóstico al día.'
+              : strong ? `Hoy se espera lluvia muy alta en ${count(strong, 'cantón', 'cantones')}.`
+                : high ? `Hoy se espera lluvia alta en ${count(high, 'cantón', 'cantones')}.`
+                  : 'Hoy no se espera lluvia alta. Eso no significa que no haya peligro.'}
+          </p>
+          {rain && <p className="pub-item__meta">Pronóstico, no alerta oficial. Mira el mapa.</p>}
+        </div>
+        <ChevronRight size={22} strokeWidth={2.25} aria-hidden="true" />
+      </a>
+    </li>
+  );
+}
+
 function News() {
   const { vias, albergues, alertas } = useSituation();
   return (
@@ -45,6 +72,7 @@ function News() {
         empty="No tenemos alertas registradas."
         say={([first, ...rest]) => `${first.title}.${rest.length ? ` Hay ${count(rest.length, 'aviso', 'avisos')} más.` : ''}`}
       />
+      <RainRow />
       <NewsRow
         to="vias"
         name="Vías"
@@ -125,7 +153,7 @@ export function Situation() {
   const [ref, near] = useNearScreen<HTMLElement>();
   return (
     <section className="pub-home__now" aria-labelledby="mas-situacion" ref={ref}>
-      <h2 className="pub-h2" id="mas-situacion">Cómo está la situación</h2>
+      <h2 className="pub-h2" id="mas-situacion">Qué está pasando</h2>
       {near ? <News /> : <Skeleton rows={3} />}
       <p className="pub-soft">Lo publicaron instituciones y medios. Puede cambiar en cualquier momento.</p>
     </section>

@@ -115,6 +115,8 @@ export interface Item {
   action?: { label: string; href: string };
   /** Lo general que recibe un centro oficial, mientras el propio centro no diga otra cosa. */
   accepts?: string[];
+  /** Nadie lo ha confirmado todavía. */
+  unconfirmed?: boolean;
   /** El centro tiene pedidos abiertos: 0 es lo más urgente. */
   asks?: number;
   /** Un pedido de cosas que se pueden llevar a un centro. */
@@ -371,8 +373,8 @@ const readInamhiCheck = (body: any) => ({ checkedAt: Date.parse(body.checked_at 
 /** Sin una lectura en este tiempo no se puede decir que no hay alertas. */
 const INAMHI_CHECK_MS = 60 * 60_000;
 
-export interface RainDay { date: string; cantons: { canton: string; mm: number; level: RainLevel | null }[] }
-interface Rain { fetchedAt: string; validUntil: number; days: { date: string; cantons: (RainDay['cantons'][number] & { province: string })[] }[] }
+export interface RainDay { date: string; cantons: { province: string; canton: string; mm: number; level: RainLevel | null }[] }
+interface Rain { fetchedAt: string; validUntil: number; days: RainDay[] }
 const readRain = (body: any): Rain => ({
   fetchedAt: body.fetched_at ?? '',
   validUntil: Date.parse(body.valid_until ?? ''),
@@ -380,11 +382,12 @@ const readRain = (body: any): Rain => ({
 });
 
 /**
- * Lluvia prevista de una provincia con las alertas vigentes del INAMHI que la alcanzan. `null` si no hay un pronóstico
- * vigente, o mientras no se sabe si hay alertas: el pronóstico nunca sale antes que ellas.
+ * Lluvia prevista de una provincia, o de todo el país con '', y las alertas vigentes del INAMHI que la alcanzan.
+ * `undefined` mientras carga, también las alertas: el pronóstico nunca sale antes que ellas. `null` si no hay uno vigente.
  */
 export function useRain(province: string) {
-  const rain = useApi('/api/public/rain-forecast', readRain, true).data;
+  const forecast = useApi('/api/public/rain-forecast', readRain, true);
+  const rain = forecast.data;
   const inamhi = useApi('/api/public/inamhi#lluvia', readInamhiCheck, true);
   const [, tick] = useState(0);
   const validUntil = rain?.validUntil ?? NaN;
@@ -395,13 +398,14 @@ export function useRain(province: string) {
     return () => window.clearTimeout(timer);
   }, [validUntil]);
 
-  if (!rain || !(validUntil > Date.now()) || (!inamhi.data && !inamhi.failed)) return null;
-  const days: RainDay[] = rain.days.map((d) => ({ date: d.date, cantons: d.cantons.filter((c) => c.province === province) }));
+  if ((!rain && !forecast.failed) || (!inamhi.data && !inamhi.failed)) return undefined;
+  if (!rain || !(validUntil > Date.now())) return null;
+  const days: RainDay[] = rain.days.map((d) => ({ date: d.date, cantons: d.cantons.filter((c) => !province || c.province === province) }));
   if (!days.length || days.some((d) => !d.cantons.length)) return null;
   return {
     days,
     fetchedAt: rain.fetchedAt,
-    alerts: (inamhi.data?.notices ?? []).filter((n) => n.provinces.includes(province)
+    alerts: (inamhi.data?.notices ?? []).filter((n) => (!province || n.provinces.includes(province))
       && Date.parse(n.at) + n.freshHours * 3_600_000 > Date.now()),
     alertsChecked: Date.now() - (inamhi.data?.checkedAt ?? NaN) < INAMHI_CHECK_MS,
   };
@@ -470,6 +474,7 @@ export function readReviewed(body: any): ReviewedData {
       provinces: i.province ? [i.province] : [],
       point: Number.isFinite(i.latitude) && Number.isFinite(i.longitude) && i.latitude !== null ? { lat: i.latitude, lng: i.longitude } : null,
       state: i.verification_tier === 'por_confirmar' ? UNCONFIRMED : undefined,
+      ...(i.verification_tier === 'por_confirmar' ? { unconfirmed: true } : {}),
       text: i.summary ?? '',
       facts: [],
       at,
