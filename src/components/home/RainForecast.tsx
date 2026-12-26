@@ -7,13 +7,13 @@ import { Notice, OutLink } from '../../public/design/ui';
 import { More } from '../ui/admin';
 import RainMap, { rainColor } from './RainMap';
 
-const LEVEL_LABEL: Record<RainLevel, string> = { muy_alto: 'Lluvia muy alta', alto: 'Lluvia alta', medio: 'Lluvia media' };
+export const LEVEL_LABEL: Record<RainLevel, string> = { muy_alto: 'Lluvia muy alta', alto: 'Lluvia alta', medio: 'Lluvia media' };
 
 const dayFmt = new Intl.DateTimeFormat('es-EC', { timeZone: 'America/Guayaquil', weekday: 'long', day: 'numeric', month: 'long' });
-const dayName = (date: string) => dayFmt.format(new Date(`${date}T12:00:00-05:00`)).replace(',', '');
+export const dayName = (date: string) => dayFmt.format(new Date(`${date}T12:00:00-05:00`)).replace(',', '');
 
 /** El rango del nivel y no los milímetros de cada cantón: el modelo usa cuadros de unos 25 km y no da para tanto. */
-function range({ medio, alto, muy_alto: muyAlto }: RainCuts, level: RainLevel): string {
+export function range({ medio, alto, muy_alto: muyAlto }: RainCuts, level: RainLevel): string {
   if (level === 'muy_alto') return `${muyAlto}\u00a0mm o más`;
   return level === 'alto' ? `de ${alto} a ${muyAlto - 1}\u00a0mm` : `de ${medio} a ${alto - 1}\u00a0mm`;
 }
@@ -56,7 +56,7 @@ function Day({ province, label, day, cuts, limits }: { province: string; label: 
 }
 
 /** Los límites de la provincia elegida. Si no llegan, no hay mapa y queda la lista. */
-function useLimits(province: string, wanted: boolean): Boundaries | null {
+export function useLimits(province: string, wanted: boolean): Boundaries | null {
   const [found, setFound] = useState<{ province: string; limits: Boundaries } | null>(null);
   useEffect(() => {
     if (!wanted) return undefined;
@@ -70,7 +70,7 @@ function useLimits(province: string, wanted: boolean): Boundaries | null {
 /** Lluvia prevista por cantón. Si no hay un pronóstico vigente no ocupa lugar ni dice nada. */
 export default function RainForecast({ province, onOpenAlerts }: { province: string; onOpenAlerts: () => void }) {
   const rain = useRain(province);
-  const limits = useLimits(province, rain !== null);
+  const limits = useLimits(province, !!rain);
   if (!rain) return null;
   const cuts = RAIN_CUTS[province];
   return (

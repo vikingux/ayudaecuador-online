@@ -5,7 +5,8 @@ export interface SituationAlert {
   id: string;
   title: string;
   summary: string;
-  level: EmergencyAlertLevel;
+  /** null si la fuente no le puso un nivel oficial. */
+  level: EmergencyAlertLevel | null;
   verified: boolean;
   provinces: string[];
   issuer: string;
@@ -23,10 +24,13 @@ export interface SituationRoad {
   /** Solo si el equipo ya tomó el caso y el texto la presenta como tal. */
   alternateRoute: string | null;
   status: RoadStatus;
+  /** «Cerrada» o «Con problemas», en los registros que ya revisó el equipo. */
+  stateLabel?: string;
   urgency: InfraUrgency;
   province: string;
-  latitude: number;
-  longitude: number;
+  /** Sin punto si la fuente no da el lugar exacto. */
+  latitude: number | null;
+  longitude: number | null;
   approximateLocation: boolean;
   sourceUrl: string | null;
   updatedAt: string;
@@ -405,8 +409,9 @@ export function parseAlerts(payload: unknown): SituationAlert[] {
     });
   }
 
+  const rank = ({ level }: SituationAlert) => (level ? ALERT_LEVEL_RANK[level] : ALERT_LEVEL_RANK.informativa);
   parsed.sort((a, b) => {
-    const rankDiff = ALERT_LEVEL_RANK[a.level] - ALERT_LEVEL_RANK[b.level];
+    const rankDiff = rank(a) - rank(b);
     if (rankDiff !== 0) return rankDiff;
     return Date.parse(b.updatedAt) - Date.parse(a.updatedAt);
   });

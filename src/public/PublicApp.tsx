@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, House, Map as MapIcon, MapPin, WifiOff } from 'lucide-react';
+import { ArrowLeft, HandHeart, Map as MapIcon, WifiOff } from 'lucide-react';
 import { useOnlineStatus } from '../components/PWAInstallButton';
 import { useUiPreferences } from '../context/UiPreferencesContext';
 import './design/tokens.css';
 import './design/components.css';
-import { askPosition, type Coords, type LayerId } from './data';
+import { askPosition, type Coords } from './data';
 import { Call911 } from './design/ui';
 import PendingReports from './PendingReports';
 import CarriedRequests from './CarriedRequests';
@@ -16,7 +16,7 @@ import Home from './views/Home';
 import About from './views/About';
 import ReportForm from './views/ReportForm';
 import Seguimiento from './views/Seguimiento';
-import Mapa from './views/Mapa';
+import Mapa, { type Topic } from './views/Mapa';
 import Muro from './views/Muro';
 import Relevo from './views/Relevo';
 import YaAyude from './views/YaAyude';
@@ -34,9 +34,10 @@ export const PUBLIC_VIEWS = {
   'donde-hay-ayuda': 'Dónde hay ayuda',
   donar: 'Quiero donar',
   reportar: 'Reportar',
-  mapa: 'Mapa',
+  mapa: 'Información',
   datos: 'Datos',
   vias: 'Vías afectadas',
+  lluvia: 'Lluvia prevista',
   albergues: 'Albergues',
   alertas: 'Alertas',
   necesidades: 'Lo que se necesita',
@@ -50,11 +51,13 @@ export const PUBLIC_VIEWS = {
 } as const;
 export type PublicView = keyof typeof PUBLIC_VIEWS;
 
-/** Direcciones que abren el mapa con otra capa elegida. */
-const LAYER_OF: Partial<Record<PublicView, LayerId>> = { mapa: 'vias', vias: 'vias', albergues: 'albergues', alertas: 'alertas', necesidades: 'necesidades' };
-const NAV: PublicView[] = ['ayuda', 'donar', 'reportar', 'mapa', 'provincias'];
-/** El menú de abajo, en el teléfono: al alcance del pulgar. */
-const BAR = [['', 'Inicio', House], ['mapa', 'Mapa', MapIcon], ['provincias', 'Tu provincia', MapPin]] as const;
+/** Direcciones que abren el mapa con otro tema elegido. */
+const TOPIC_OF: Partial<Record<PublicView, Topic>> = { mapa: 'vias', vias: 'vias', lluvia: 'lluvia', albergues: 'albergues', alertas: 'alertas', necesidades: 'necesidades' };
+const NAV: PublicView[] = ['ayuda', 'donar', 'reportar', 'mapa'];
+/** El menú de abajo, en el teléfono, tiene dos lados: hacer algo (pedir, donar, reportar) o informarse. */
+const BAR = [['', 'Ayuda', HandHeart], ['mapa', 'Información', MapIcon]] as const;
+/** Páginas del lado de la información. Las demás son del lado de la ayuda. */
+const INFORMS: PublicView[] = ['mapa', 'vias', 'lluvia', 'alertas', 'albergues', 'provincias', 'datos'];
 const CHROME = { paper: '#ffffff', sepia: '#fbf4e4', dark: '#0d131d' };
 
 /** Ubicación para ordenar centros. Solo vive en memoria; no se envía a ningún lado. */
@@ -85,7 +88,9 @@ export default function PublicApp({ view, packet }: { view: PublicView; packet?:
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
   const dark = prefs.theme === 'dark';
-  const here = LAYER_OF[view] ? 'mapa' : view;
+  const informs = INFORMS.includes(view);
+  /** La provincia elegida se conserva al pasar de un tema a otro. */
+  const [province, setProvince] = useState('');
   // Al llenar un formulario no hay menú abajo: le quitaría espacio al teclado y sería fácil salirse sin querer.
   const writing = view === 'ayuda' || view === 'reportar';
 
@@ -115,7 +120,7 @@ export default function PublicApp({ view, packet }: { view: PublicView; packet?:
             <a className="pub-brand" href="#" aria-current={view === '' ? 'page' : undefined}>ayudaecuador<wbr />.online</a>
             <nav className="pub-nav" aria-label="Principal">
               {NAV.map((v) => (
-                <a key={v} href={`#${v}`} aria-current={v === here ? 'page' : undefined}>{PUBLIC_VIEWS[v]}</a>
+                <a key={v} href={`#${v}`} aria-current={v === (informs ? 'mapa' : view) ? 'page' : undefined}>{PUBLIC_VIEWS[v]}</a>
               ))}
             </nav>
             <Call911 compact />
@@ -140,8 +145,8 @@ export default function PublicApp({ view, packet }: { view: PublicView; packet?:
               {view === 'reportar' && <ReportForm key="reporte" kind="reporte" />}
               {view === 'donde-hay-ayuda' && <DondeHayAyuda near={near} />}
               {view === 'donar' && <Donar near={near} />}
-              {LAYER_OF[view] && <Mapa key={view} near={near} initial={LAYER_OF[view]} />}
-              {view === 'provincias' && <Suspense fallback={<p role="status">Cargando…</p>}><Provincia /></Suspense>}
+              {TOPIC_OF[view] && <Mapa key={view} near={near} initial={TOPIC_OF[view]} province={province} onProvince={setProvince} />}
+              {view === 'provincias' && <Suspense fallback={<p role="status">Cargando…</p>}><Provincia province={province} onProvince={setProvince} /></Suspense>}
               {view === 'datos' && <Suspense fallback={<p role="status">Cargando…</p>}><Datos /></Suspense>}
               {view === 'ya-ayude' && <YaAyude />}
               {view === 'muro' && <Muro />}
@@ -175,7 +180,7 @@ export default function PublicApp({ view, packet }: { view: PublicView; packet?:
         {!writing && (
           <nav className="pub-bar" aria-label="Menú">
             {BAR.map(([v, name, Icon]) => (
-              <a key={v} href={`#${v}`} aria-current={v === here ? 'page' : undefined}>
+              <a key={v} href={`#${v}`} aria-current={v === view ? 'page' : (v === 'mapa') === informs ? 'true' : undefined}>
                 <Icon size={24} strokeWidth={2} aria-hidden="true" />
                 {name}
               </a>

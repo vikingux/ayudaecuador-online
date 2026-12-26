@@ -4,11 +4,11 @@ import type { Near } from './PublicApp';
 
 /** Provincia y «Cerca de mí», iguales en Donar y en el mapa. */
 export function PlaceFilter({
-  near, provinces, province, onProvince, tight,
-}: { tight?: boolean; near: Near; provinces: string[]; province: string; onProvince: (p: string) => void }) {
+  near, provinces, province, onProvince, tight, nearby = true,
+}: { tight?: boolean; /** Falso cuando lo que se ve no tiene puntos que ordenar por distancia. */ nearby?: boolean; near: Near; provinces: string[]; province: string; onProvince: (p: string) => void }) {
   return (
     <section className={`pub-stack${tight ? ' pub-place--tight' : ''}`} aria-label="Dónde buscar">
-      <Button
+      {nearby && <Button
         wide
         variant={tight ? 'quiet' : 'primary'}
         icon={LocateFixed}
@@ -20,7 +20,7 @@ export function PlaceFilter({
         }}
       >
         {near.busy ? 'Buscando…' : 'Cerca de mí'}
-      </Button>
+      </Button>}
       <div role="alert"><FieldError id="near-error">{near.error}</FieldError></div>
       <Field label={tight ? 'Provincia' : 'O elige tu provincia'}>
         {(props) => (

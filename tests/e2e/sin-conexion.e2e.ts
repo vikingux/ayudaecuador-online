@@ -670,7 +670,7 @@ test.describe('con la app instalada en el teléfono', () => {
     await expect(albergue.getByRole('heading', { level: 3 })).toHaveText(resumen, { useInnerText: true });
     await expect(albergue.getByRole('button')).toHaveCount(0);
 
-    await page.getByRole('radio', { name: 'Lo que se necesita' }).check({ force: true });
+    await page.evaluate(() => { window.location.hash = 'necesidades'; });
     const necesidad = page.getByRole('region', { name: 'Lo que se necesita', exact: true }).getByRole('listitem').first();
     await expect(necesidad).toBeVisible();
     await expect(necesidad.getByRole('button')).toHaveCount(0);

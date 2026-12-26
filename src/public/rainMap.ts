@@ -39,7 +39,7 @@ function centroid(ring: XY[]): XY {
 }
 
 /** Dibuja los cantones de una provincia con su nivel. `null` si algún cantón no tiene dato: no se pinta a medias. */
-export function drawRain(province: string, { parishes, lines }: Boundaries, cantons: RainDay['cantons']): RainMapData | null {
+export function drawRain(province: string, { parishes, lines }: Boundaries, cantons: Omit<RainDay['cantons'][number], 'province'>[]): RainMapData | null {
   const [west, south, east, top] = PROVINCES[province].box;
   // Darwin y Wolf están a 150 km del resto: con ellas, medio dibujo sería mar
   const north = province === 'Galápagos' ? Math.min(top, 0.7) : top;

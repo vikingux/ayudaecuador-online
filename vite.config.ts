@@ -76,7 +76,17 @@ export default defineConfig(() => {
               handler: 'StaleWhileRevalidate',
               options: {
                 cacheName: 'ayudaec-limites',
-                expiration: { maxEntries: 24 },
+                expiration: { maxEntries: 25 },
+                cacheableResponse: { statuses: [200] },
+              },
+            },
+            {
+              // Dibujo de los cantones para el mapa de lluvia: sirve sin señal a quien ya lo abrió
+              urlPattern: /\/geo\/cantones-dibujo\.json$/,
+              handler: 'StaleWhileRevalidate',
+              options: {
+                cacheName: 'ayudaec-limites',
+                expiration: { maxEntries: 25 },
                 cacheableResponse: { statuses: [200] },
               },
             },
