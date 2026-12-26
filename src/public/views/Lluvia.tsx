@@ -4,13 +4,13 @@ import { dayName, LEVEL_LABEL, range, useLimits } from '../../components/home/Ra
 import RainMap, { rainColor } from '../../components/home/RainMap';
 import { projectLatLng } from '../../data/ecuadorProvinces';
 import { INAMHI_TABLE, RAIN_CUTS, RAIN_LEVELS, type RainLevel } from '../../data/rainLevels';
+import { loadDrawing, type Drawing } from '../cantonDrawing';
 import { formatWhen, useRain, type RainDay } from '../data';
 import { Button, OutLink, Skeleton } from '../design/ui';
 import { rainPoints } from '../keyPoints';
 import { KeyPoints } from '../KeyPointsTable';
 
 type Canton = RainDay['cantons'][number];
-interface Drawing { viewBox: { width: number; height: number }; cantons: { province: string; canton: string; path: string }[] }
 
 const DAYS = ['Hoy', 'Mañana'];
 const SHORT: Record<RainLevel, string> = { muy_alto: 'Muy alta', alto: 'Alta', medio: 'Media' };
@@ -19,18 +19,6 @@ const CITIES: [name: string, lat: number, lng: number][] = [
   ['Esmeraldas', 0.95, -79.62], ['Quito', -0.2, -78.5], ['Manta', -0.95, -80.72], ['Guayaquil', -2.19, -79.89], ['Cuenca', -2.9, -79.0], ['Loja', -3.99, -79.2],
 ];
 const key = (c: { province: string; canton: string }) => `${c.province}|${c.canton}`;
-
-let drawing: Promise<Drawing> | null = null;
-const loadDrawing = () => (drawing ??= fetch('/geo/cantones-dibujo.json')
-  .then((res) => {
-    if (!res.ok) throw new Error(String(res.status));
-    return res.json();
-  })
-  .catch((error) => {
-    // Con mala señal se vuelve a intentar la próxima vez
-    drawing = null;
-    throw error;
-  }));
 
 function useDrawing(): Drawing | null {
   const [found, setFound] = useState<Drawing | null>(null);

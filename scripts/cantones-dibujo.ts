@@ -1,17 +1,26 @@
 /**
- * Dibujo liviano de los cantones para el mapa de lluvia de todo el país.
+ * Dibujo liviano de los cantones para los mapas de lluvia y de alertas de todo el país.
  * Corre con: node --import tsx scripts/cantones-dibujo.ts
  * Sale de public/geo/cantones.geojson (docs/LIMITES_TERRITORIALES.md). Cada vértice se lleva a una cuadrícula común,
  * así dos cantones vecinos siguen compartiendo el borde.
  */
 import fs from 'node:fs';
 import { ECUADOR_MAP_VIEWBOX, GALAPAGOS_INSET } from '../src/data/ecuadorProvinces.ts';
+import { properName } from '../src/public/boundaries.ts';
 import { readCantonPoints } from '../server/rainForecast.ts';
 
 const SOURCE = 'public/geo/cantones.geojson';
 const { features } = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));
 const names = readCantonPoints(SOURCE);
 if (names.length !== features.length) throw new Error('Hay cantones sin provincia');
+
+/** Parroquias rurales de cada cantón: una alerta puede nombrar solo la parroquia. */
+const rural = new Map<string, string[]>();
+for (const file of fs.readdirSync('public/geo/parroquias').filter((f) => f.endsWith('.geojson')).sort()) {
+  for (const { properties: p } of JSON.parse(fs.readFileSync(`public/geo/parroquias/${file}`, 'utf8')).features) {
+    if (p.dpa_canton && p.tipo === 'rural') rural.set(p.dpa_canton, [...(rural.get(p.dpa_canton) ?? []), properName(p.parroquia)]);
+  }
+}
 
 type XY = [number, number];
 /** La misma proyección de src/data/ecuadorProvinces.ts, sin descartar los vértices de la costa. */
@@ -36,7 +45,7 @@ function tidy(ring: XY[]): XY[] {
   });
 }
 
-const cantons = features.map(({ geometry }: any, i: number) => {
+const cantons = features.map(({ properties, geometry }: any, i: number) => {
   const polygons: [number, number][][][] = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
   const rings = polygons.flat()
     .map((ring) => tidy(ring.map(project)))
@@ -51,7 +60,7 @@ const cantons = features.map(({ geometry }: any, i: number) => {
     const [px, py] = ring[n - 1];
     return `l${x - px} ${y - py}`;
   }).join('') + 'z').join('');
-  return { province: names[i].province, canton: names[i].name, path };
+  return { province: names[i].province, canton: names[i].name, dpa: properties.dpa_canton, rural: (rural.get(properties.dpa_canton) ?? []).join(), path };
 });
 
 fs.writeFileSync('public/geo/cantones-dibujo.json', `${JSON.stringify({
