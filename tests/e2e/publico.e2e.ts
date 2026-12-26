@@ -208,7 +208,8 @@ test('PUB-08 · Mapa y sus capas', async ({ page, abrir }, info) => {
   const zona = page.locator('.leaflet-zona-pane path');
   const alerta = async (titulo: RegExp) => {
     const fila = page.getByRole('button', { name: titulo });
-    if (!await fila.count()) await page.getByRole('button', { name: /^Ver más/ }).click();
+    // Las más viejas quedan más abajo: se toca «Ver más» hasta llegar
+    while (!await fila.count()) await page.getByRole('button', { name: /^Ver más/ }).click();
     await fila.click();
   };
   await alerta(/Desbordamiento del río Burro/);
