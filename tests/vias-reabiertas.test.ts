@@ -66,7 +66,8 @@ describe('vías reabiertas', { timeout: 60_000 }, () => {
 
   it('los puntos clave las cuentan solo si hay', () => {
     const cerrada = { title: 'X', provinces: ['Manabí'], at: hace(1), state: { tone: 'danger', label: 'Cerrada' } } as Item;
-    assert.equal(new Map(roadPoints([cerrada], '', 2)).get('Reabiertas'), '2 en los últimos dos días');
-    assert.equal(new Map(roadPoints([cerrada], '')).has('Reabiertas'), false);
+    const reabiertas = (n: number) => roadPoints([cerrada], '', n).find(([label]) => label === 'Reabiertas')?.[1];
+    assert.equal(reabiertas(2), '2 en los últimos dos días');
+    assert.equal(reabiertas(0), undefined);
   });
 });
