@@ -22,7 +22,7 @@ Ocho registros nuevos de Esmeraldas, uno nuevo de Progreso y uno al día de Guay
 
 ## Esmeraldas, corte de la tarde
 
-Catorce registros nuevos de vías y alertas: nueve de El Universo (14:09, 16:31, 17:13 y 20:26) y cinco de Teleamazonas (15:56 y 20:19). También un albergue. Los comprueba `tests/esmeraldas-tarde-del-25.test.ts`.
+Catorce registros nuevos de vías y alertas: nueve de El Universo (14:09, 16:31, 17:13 y 20:26) y cinco de Teleamazonas (15:56 y 20:19). También dos albergues. Los comprueba `tests/esmeraldas-tarde-del-25.test.ts`.
 
 | Registro | Qué dice | Estado |
 |---|---|---|
@@ -41,10 +41,23 @@ Catorce registros nuevos de vías y alertas: nueve de El Universo (14:09, 16:31,
 | `v-72` | Deslizamiento en el recinto El Tigre, Tachina, con rescate en curso | `escalada` |
 | `v-73` | El mar entró a sectores bajos de Las Peñas, Eloy Alfaro | `vigente` |
 | `a-43` | Albergue en la Escuela Margarita Cortés, parroquia 5 de Agosto | `activo` |
+| `a-44` | Albergue en la Unidad Educativa 10 de Septiembre, parroquia Carlos Concha | `activo` |
 
 - **`v-60` y `v-51` pueden hablar del mismo corredor.** La nota no nombra Pines ni Colope, así que quedan separados. Al reabrir, hay que revisar los dos.
 - **Qué confirmar primero.** `v-60` y `v-61`: hay maquinaria trabajando y pueden abrirse el mismo día.
 - **`v-63` no da datos de las víctimas.** Solo la cifra que confirmó el COE Nacional la noche del 25. Puede cambiar.
 - **`v-65`.** La nota no dice si hay cortes de agua, y el registro lo aclara.
-- **Albergues.** El COE Nacional nombró uno, `a-43`. Va sin punto porque OpenStreetMap tiene dos escuelas con ese nombre, a unos 300 metros. Hay dos más, uno en Esmeraldas y otro en Atacames, sin nombre ni dirección: no se registran hasta saber dónde están.
+- **Albergues.** El COE Nacional nombró uno, `a-43`. Va sin punto porque OpenStreetMap tiene dos escuelas con ese nombre, a unos 300 metros. El boletín 61 nombró el segundo, `a-44`; va sin punto porque la escuela no está en OpenStreetMap. Falta el de Atacames, sin nombre ni dirección: no se registra hasta saber dónde está.
 - **`v-64` y `v-68` hablan de tramos vecinos.** Al reabrir, hay que revisar los dos.
+
+## Manabí, corte de la noche
+
+Los comprueba `tests/emergencias-del-25.test.ts`.
+
+| Registro | Qué dice | Estado |
+|---|---|---|
+| `v-74` | Portoviejo: el Municipio pide evacuar Miraflores Alto (calle Chimborazo) y La Libertad 2 | `escalada` |
+| `v-75` | E15 San Mateo – San Lorenzo, en Piedra Larga (Manta) | `cerrada_total` |
+
+- **`v-74`** sale de El Diario, a las 20:11. Expreso también publicó el llamado. La nota no dice a qué albergue ir.
+- **`v-75`** sale de El Telégrafo, con el reporte del Ministerio de Infraestructura. Las rutas alternas son las que publicó Panorama Ecuador.
