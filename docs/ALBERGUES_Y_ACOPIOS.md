@@ -27,3 +27,14 @@ Estos son los lugares de `server/elNino2026Seed.ts` que recopiló Polimétrica, 
 - Los datos son un corte: dicen lo que se publicó hasta el 22 de diciembre.
 - Pasadas 48 horas desde su fecha, la app los muestra con «Puede haber cambiado». Sale de la lista el lugar que no está activo, como el exgeriátrico de Manta, sin cupo desde el 21 de diciembre.
 - Para que un lugar vuelva a estar al día, el equipo lo confirma o lo actualiza desde «Actualizar un centro». Si alguien del equipo lo editó, una versión nueva del código no pisa ese cambio.
+
+## Albergues del informe oficial
+
+La Secretaría Nacional de Gestión de Riesgos publica casi a diario un informe de situación con la lista de alojamientos temporales. El del 25 de diciembre, 16:20 (N.º 166), cuenta 39 abiertos, con 675 familias y 2.043 personas.
+
+- **Los que faltaban.** Son 30 y están en `server/alberguesOficiales.ts` (`a-45` a `a-74`), con el día en que abrieron y cuántas personas acogían.
+- **Los que ya estaban.** `a-18`, `a-19`, `a-23`, `a-29`, `a-36`, `a-37` y `a-42` pasan a la cifra y la fecha del informe. Lo anterior queda en `earlier`.
+- **Sin punto.** El informe no trae direcciones. Solo tres tienen un edificio seguro en OpenStreetMap (`a-54`, `a-65` y `a-72`). Los demás salen en la lista con su parroquia, sin punto en el mapa.
+- **Qué no se carga.** Los cerrados y los que figuran como «implementados», que están listos pero no han abierto. Tampoco se cambia el exgeriátrico de Manta (`a-28`): el informe lo da por abierto, pero no dice si recuperó cupo.
+
+Con un informe nuevo se actualizan la fecha, el enlace y la tabla de ese archivo. El que ya no figure como abierto se quita de la tabla solo si el informe lo da por cerrado.
