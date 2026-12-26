@@ -22,7 +22,7 @@ Ocho registros nuevos de Esmeraldas, uno nuevo de Progreso y uno al día de Guay
 
 ## Esmeraldas, corte de la tarde
 
-Seis registros nuevos: cinco de El Universo (12:52 y 14:09) y uno de Teleamazonas (15:56). Los comprueba `tests/esmeraldas-tarde-del-25.test.ts`.
+Diez registros nuevos: nueve de El Universo (12:52, 14:09, 16:31 y 17:13) y uno de Teleamazonas (15:56). Los comprueba `tests/esmeraldas-tarde-del-25.test.ts`.
 
 | Registro | Qué dice | Estado |
 |---|---|---|
@@ -32,9 +32,14 @@ Seis registros nuevos: cinco de El Universo (12:52 y 14:09) y uno de Teleamazona
 | `v-63` | Deslizamientos con viviendas colapsadas y ocho fallecidos en la ciudad | `escalada` |
 | `v-64` | E15 en Súa – Tonchigüe – Same y en Tacusa – El Porvenir | `cerrada_total` |
 | `v-65` | Agua en la planta de agua potable | `en_monitoreo` |
+| `v-66` | Viaducto de La Propicia, paso solo en sentido norte-sur | `paso_parcial` |
+| `v-67` | Aluvión en Súa, con cinco desaparecidos y la parroquia incomunicada | `escalada` |
+| `v-68` | Accesos a Súa desde Atacames y Same, y el bypass | `cerrada_total` |
+| `v-69` | Cortes preventivos de luz en Atacames y en la ciudad de Esmeraldas | `vigente` |
 
 - **`v-60` y `v-51` pueden hablar del mismo corredor.** La nota no nombra Pines ni Colope, así que quedan separados. Al reabrir, hay que revisar los dos.
 - **Qué confirmar primero.** `v-60` y `v-61`: hay maquinaria trabajando y pueden abrirse el mismo día.
 - **`v-63` no da datos de las víctimas.** Solo la cifra que publicaron el ECU 911, los bomberos y la Policía. Puede cambiar.
 - **`v-65`.** La nota no dice si hay cortes de agua, y el registro lo aclara.
 - **Albergues.** El Gobierno anunció alojamientos y cocinas comunitarias, pero sin nombres ni direcciones. No se registran hasta saber dónde están.
+- **`v-64` y `v-68` hablan de tramos vecinos.** Al reabrir, hay que revisar los dos.
