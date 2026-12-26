@@ -449,6 +449,15 @@ test('PUB-11 · Enlaces directos y botón Atrás', async ({ page, abrir }) => {
   const titulo = (name: string) => expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
   const pie = page.getByRole('contentinfo');
   await abrir();
+  // El pie va por grupos, cada uno con su nombre
+  for (const [grupo, ...enlaces] of [
+    ['Personas y ayuda', 'Busco a una persona', 'Así estamos ayudando'],
+    ['Sobre la red', 'Quiénes somos', 'Datos para medios', 'Panel del equipo'],
+    ['Tus derechos', 'Tus datos y derechos', 'Privacidad', 'Términos de uso'],
+  ]) {
+    const lista = pie.getByRole('list', { name: grupo });
+    for (const enlace of enlaces) await expect(lista.getByText(enlace, { exact: true })).toBeVisible();
+  }
   await pie.getByRole('link', { name: 'Así estamos ayudando' }).click();
   await titulo('Así estamos ayudando');
   await page.getByRole('link', { name: 'Información', exact: true }).click();
