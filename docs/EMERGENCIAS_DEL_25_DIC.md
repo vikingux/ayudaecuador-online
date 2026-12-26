@@ -61,3 +61,12 @@ Los comprueba `tests/emergencias-del-25.test.ts`.
 
 - **`v-74`** sale de El Diario, a las 20:11. Expreso también publicó el llamado. La nota no dice a qué albergue ir.
 - **`v-75`** sale de El Telégrafo, con el reporte del Ministerio de Infraestructura. Las rutas alternas son las que publicó Panorama Ecuador.
+
+## Atacames, madrugada del 26
+
+| Registro | Qué dice | Estado |
+|---|---|---|
+| `v-76` | Ríos Atacames y Tigre desbordados, con vías de acceso inundadas | `vigente` |
+
+- **De quién es el dato.** ECU 911, publicado por Metro Ecuador el 26 a las 08:52. La nota no nombra las vías, y por eso no hay un registro de vía cerrada.
+- **`v-57` sigue aparte.** Nombra los barrios con agua del 25. Al bajar los ríos, hay que revisar los dos.
