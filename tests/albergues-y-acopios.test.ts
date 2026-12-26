@@ -101,7 +101,7 @@ describe('albergues y acopios de «Dónde hay ayuda»', { timeout: 60000 }, () =
     const cantones = await geo('cantones.geojson');
     const parroquias = new Map<string, Feature[]>();
     const conPunto = LUGARES.filter((r) => r.latitude !== undefined);
-    assert.equal(conPunto.length, 20);
+    assert.equal(conPunto.length, 23);
     for (const r of conPunto) {
       assert.ok(Number.isFinite(r.longitude) && r.location_precision && r.dpa_canton && r.dpa_parroquia, r.id);
       const p: [number, number] = [r.longitude!, r.latitude!];
