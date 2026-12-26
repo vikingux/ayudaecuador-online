@@ -21,6 +21,38 @@ function assertKey(key: string): void {
   }
 }
 
+/**
+ * Backend por defecto: disco. Con PRIVATE_FILES_BACKEND=s3 y las variables
+ * PRIVATE_FILES_S3_* completas, las mismas operaciones van al bucket. El
+ * cifrado es idéntico en ambos casos, así que los objetos son intercambiables.
+ */
+function pickBackend(): PrivateFiles {
+  if (process.env.PRIVATE_FILES_BACKEND?.trim() === 's3') {
+    // Import perezoso: quien usa disco no necesita AWS SDK instalado.
+    const load = () => import('./s3Storage.ts').then((m) => {
+      const options = m.s3OptionsFromEnv();
+      if (options === null) {
+        throw new Error(
+          'PRIVATE_FILES_BACKEND=s3 exige PRIVATE_FILES_S3_BUCKET, _ENDPOINT, _ACCESS_KEY y _SECRET_KEY.',
+        );
+      }
+      return m.createS3PrivateFiles(options);
+    });
+    // La primera operación espera la carga; las siguientes reutilizan la misma.
+    let backend: Promise<PrivateFiles> | null = null;
+    const ready = () => (backend ??= load());
+    return {
+      async put(key, body) { return (await ready()).put(key, body); },
+      async get(key) { return (await ready()).get(key); },
+      async list(prefix) { return (await ready()).list(prefix); },
+      async remove(key) { return (await ready()).remove(key); },
+      async hasRoom(bytes, share) { return (await ready()).hasRoom(bytes, share); },
+      async sealExisting() { return (await ready()).sealExisting(); },
+    };
+  }
+  return createPrivateFiles();
+}
+
 export function createPrivateFiles(root = path.resolve(process.env.UPLOADS_DIR?.trim() || 'data/uploads')): PrivateFiles {
   const resolve = (key: string) => {
     assertKey(key);
@@ -111,7 +143,7 @@ export function createPrivateFiles(root = path.resolve(process.env.UPLOADS_DIR?.
 }
 
 /** Una sola instancia: pedidos, fotos y muro comparten carpeta y tope. */
-export const privateFiles = createPrivateFiles();
+export const privateFiles = pickBackend();
 
 const MAX_PHOTO_BYTES = 1_300_000;
 
