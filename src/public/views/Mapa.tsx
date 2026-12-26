@@ -1,8 +1,9 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { CloudRain, House, Package, TrafficCone, TriangleAlert, Users, type LucideIcon } from 'lucide-react';
-import { byDistance, useLayers, type LayerId } from '../data';
+import { byDistance, reopenedRoads, useLayers, useReviewed, type LayerId } from '../data';
 import { LoadError, Skeleton } from '../design/ui';
 import { ItemList } from '../ItemList';
+import { ReopenedRoads } from '../ReopenedRoads';
 import { ReviewedStatus } from '../ReviewedStatus';
 import { useOnlineStatus } from '../../components/PWAInstallButton';
 import { MapPanel, useMapMode } from '../MapPanel';
@@ -55,6 +56,7 @@ function toList() {
 
 export default function Mapa({ near, initial, province, onProvince }: { near: Near; initial: Topic; province: string; onProvince: (p: string) => void }) {
   const layers = useLayers();
+  const reopenedAll = useReviewed().data?.reabiertas;
   const mapMode = useMapMode();
   const online = useOnlineStatus();
   const [topic, setTopic] = useState(initial);
@@ -78,8 +80,9 @@ export default function Mapa({ near, initial, province, onProvince }: { near: Ne
   );
   const hasPoints = !!sorted?.some((i) => i.point);
   const offMap = hasPoints ? sorted!.filter((i) => !i.point).length : 0;
-  const summary = { vias: roadPoints, alertas: alertPoints, albergues: shelterPoints }[active as string];
-  const points = summary && sorted?.length ? summary(sorted, province) : null;
+  const summary = ({ vias: roadPoints, alertas: alertPoints, albergues: shelterPoints } as Partial<Record<LayerId, typeof roadPoints>>)[active];
+  const reopened = active === 'vias' ? reopenedRoads(reopenedAll, layers.vias.items).filter((i) => !province || i.provinces.includes(province)) : [];
+  const points = summary && sorted?.length ? summary(sorted, province, reopened.length) : null;
   const hiddenClosed = active === 'vias' && hasPoints ? sorted!.filter((i) => !i.point && i.state?.tone === 'danger').length : 0;
   const notice = offMap > 0 && (
     <p className="pub-map__missing">
@@ -160,6 +163,7 @@ export default function Mapa({ near, initial, province, onProvince }: { near: Ne
             {spec.label}{province ? ` en ${province}` : near.at && hasPoints ? ' cerca de ti' : ''}
           </h2>
           {points && <KeyPoints points={points} />}
+          <ReopenedRoads items={reopened} />
           {!points && spec.note && !!sorted?.length && <p className="pub-item__meta pub-prose">{spec.note}</p>}
           {(active === 'albergues' || active === 'necesidades') && !!sorted?.length && !hasPoints && <p className="pub-item__meta pub-prose">{NO_POINT}</p>}
           {mode !== 'none' && hasPoints && (

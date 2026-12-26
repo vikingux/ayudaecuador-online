@@ -90,6 +90,13 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 - **Pasos:** en la portada, tocar «Lluvia». Abrir «Lluvia muy alta». Cambiar a «Mañana». Tocar un cantón en el mapa. Volver a todo el país y abrir «Donde se espera menos lluvia». Elegir Manabí. Pasar a «Vías» y tocar «Ver y compartir todo lo de Manabí».
 - **Resultado esperado:** la portada dice en una frase cuánta lluvia se espera hoy. En el teléfono el mapa del país sale en la primera mitad de la pantalla y debajo están los puntos clave y luego los cantones por nivel y provincia. Dice que es un pronóstico y no una alerta oficial. Al tocar el mapa o elegir una provincia, el mapa se acerca a ella y dice el nivel del cantón. La provincia se conserva en los otros temas.
 
+## PUB-27 · Saber qué vía ya se abrió
+
+- **Rol:** visitante
+- **Cubre:** `#vias`
+- **Pasos:** abrir «Vías». Tocar «Ya se puede pasar». Elegir Manabí.
+- **Resultado esperado:** los puntos clave dicen cuántas vías se reabrieron en los últimos dos días. Al tocar, sale el lugar, la hora y la fuente de la reapertura, o que la confirmó el equipo. No repite el título ni el texto del cierre. Avisa que puede volver a cerrarse. Con una provincia elegida salen solo las suyas. Si no hay ninguna, no aparece nada.
+
 ## PUB-09 · Contar que ayudé
 
 - **Rol:** visitante

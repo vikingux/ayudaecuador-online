@@ -525,6 +525,32 @@ test('PUB-25 · Ver dónde va a llover', async ({ page, abrir }, info) => {
   await expect(page.getByRole('list', { name: 'Resumen de Manabí' })).toBeVisible();
 });
 
+test('PUB-27 · Saber qué vía ya se abrió', async ({ page, abrir }) => {
+  const via = (id: string, province: string, lugar: string, extra = {}) => ({
+    id, category: 'via', operational_status: 'habilitada', curation_state: 'aprobado', title: `Vía cerrada: ${lugar}`, summary: 'No hay paso.',
+    city: '', province, address_or_ref: lugar, latitude: null, longitude: null, verification_tier: 'medio',
+    last_confirmed_at: new Date(Date.now() - 3_600_000).toISOString(), ttl_hours: 6, sources: [], ...extra,
+  });
+  await page.route('**/api/public/reviewed', async (r) => {
+    const body = await (await r.fetch()).json();
+    body.items.push(via('in_a', 'Manabí', 'Canoa – Jama', { sources: [{ url: 'https://example.org/abierta' }] }), via('in_b', 'Guayas', 'Naranjal – Balao'));
+    await r.fulfill({ json: body });
+  });
+  await abrir('vias');
+  await expect(page.getByRole('table', { name: 'Puntos clave' }).getByRole('row', { name: /^Reabiertas 2 en los últimos dos días$/ })).toBeVisible();
+  const abiertas = page.getByRole('list', { name: 'Vías reabiertas' });
+  await expect(abiertas).toBeHidden();
+  await page.getByText('Ya se puede pasar').click();
+  await expect(abiertas.getByRole('listitem')).toHaveCount(2);
+  await expect(abiertas.getByRole('listitem').filter({ hasText: 'Naranjal' })).toContainText('Lo confirmó el equipo.');
+  await expect(abiertas).not.toContainText('Vía cerrada');
+  await expect(page.getByText('Puede volver a cerrarse si sigue lloviendo.')).toBeVisible();
+
+  await page.getByLabel('Provincia', { exact: true }).selectOption('Manabí');
+  await expect(abiertas.getByRole('listitem')).toHaveCount(1);
+  await expect(abiertas.getByRole('link', { name: /^Ver la fuente/ })).toHaveAttribute('href', 'https://example.org/abierta');
+});
+
 test('PUB-12 · Información para todos', async ({ page, abrir }) => {
   await abrir('provincias');
   await expect(page.getByRole('list', { name: 'Resumen de Ecuador' })).toBeVisible();

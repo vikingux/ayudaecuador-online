@@ -17,12 +17,13 @@ function most(provinces: string[], top = 3): string {
 const latest = (items: Item[]): Item | undefined =>
   items.reduce<Item | undefined>((last, i) => (Date.parse(i.at) > (last ? Date.parse(last.at) : 0) ? i : last), undefined);
 
-export function roadPoints(items: Item[], province: string): KeyPoint[] {
+export function roadPoints(items: Item[], province: string, reopened = 0): KeyPoint[] {
   const closed = items.filter((i) => i.state?.tone === 'danger');
   const last = latest(closed.length ? closed : items);
   return [
     ['Cerradas', closed.length ? String(closed.length) : 'Ninguna registrada'],
     ['Con problemas', String(items.length - closed.length)],
+    ...(reopened ? [['Reabiertas', `${reopened} en los últimos dos días`] as KeyPoint] : []),
     ...(!province && closed.length ? [['Más cierres', most(closed.flatMap((i) => i.provinces))] as KeyPoint] : []),
     ...(last ? [['Último dato', `${last.title}. ${formatWhen(last.at)}`] as KeyPoint] : []),
     ['Antes de viajar', 'Confirma: una vía puede abrirse o cerrarse en cualquier momento'],

@@ -1,7 +1,10 @@
 import { HELP_TYPES } from '../types/centerHelp';
 import type { Item, Point } from './data';
 
-export type ReviewedData = Record<'centros' | 'albergues' | 'vias' | 'alertas' | 'necesidades', Item[]>;
+export type ReviewedData = Record<'centros' | 'albergues' | 'vias' | 'alertas' | 'necesidades', Item[]> & {
+  /** Vías reabiertas. No se guardan en el teléfono: una copia vieja diría que hay paso donde ya no. */
+  reabiertas?: Item[];
+};
 export interface ReviewedState {
   data: ReviewedData | null;
   failed: boolean;
