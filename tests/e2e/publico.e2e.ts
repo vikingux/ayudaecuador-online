@@ -525,6 +525,33 @@ test('PUB-25 · Ver dónde va a llover', async ({ page, abrir }, info) => {
   await expect(page.getByRole('list', { name: 'Resumen de Manabí' })).toBeVisible();
 });
 
+test('PUB-28 · Saber qué ha pasado, día por día', async ({ page, abrir }) => {
+  const hecho = (id: string, at: string, title: string, province: string, extra = {}) => ({ id, at, category: 'via', change: 'registro', title, province, source: { name: 'El Diario', url: 'https://example.org/nota' }, ...extra });
+  await page.route('**/api/public/history', (r) => r.fulfill({ json: { generated_at: new Date().toISOString(), events: [
+    hecho('c', '2026-12-25T16:00:00-05:00', 'Canoa – Jama', 'Manabí', { change: 'reabierta', source: null }),
+    hecho('b', '2026-12-25T10:00:00-05:00', 'Río desbordado en Cube', 'Esmeraldas', { category: 'alerta' }),
+    hecho('a', '2026-12-24T09:00:00-05:00', 'Vía cerrada: Canoa – Jama', 'Manabí'),
+  ] } }));
+  await abrir('vias');
+  await page.getByRole('link', { name: 'Qué ha pasado, día por día' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Día por día' })).toBeVisible();
+  const viernes = page.getByRole('region', { name: 'Viernes, 25 de diciembre' });
+  await expect(viernes.getByRole('listitem')).toHaveCount(2);
+  await expect(viernes.getByRole('listitem').first()).toContainText('Ya hay paso: Canoa – Jama');
+  await expect(viernes.getByRole('listitem').first()).toContainText('Lo confirmó el equipo.');
+  const jueves = page.getByRole('region', { name: 'Jueves, 24 de diciembre' });
+  await expect(jueves).toBeHidden();
+  await page.getByRole('button', { name: 'Ver el día anterior' }).click();
+  await expect(jueves.getByRole('link', { name: /^El Diario/ })).toHaveAttribute('href', 'https://example.org/nota');
+
+  await page.getByLabel('Provincia', { exact: true }).selectOption('Manabí');
+  await expect(page.getByRole('heading', { level: 1, name: 'Día por día: Manabí' })).toBeVisible();
+  await expect(page.getByText('Río desbordado en Cube')).toBeHidden();
+  await expect(jueves).toBeVisible();
+  await page.getByLabel('Provincia', { exact: true }).selectOption('Loja');
+  await expect(page.getByText('Eso no significa que no haya pasado nada.')).toBeVisible();
+});
+
 test('PUB-12 · Información para todos', async ({ page, abrir }) => {
   await abrir('provincias');
   await expect(page.getByRole('list', { name: 'Resumen de Ecuador' })).toBeVisible();
