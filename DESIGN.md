@@ -67,6 +67,7 @@ En `src/public/design/ui.tsx`:
 - `Button`, `ButtonLink`: `primary` (uno por pantalla), `quiet`, `danger` (solo 911), `inverse` (sobre rojo).
 - `Call911`: siempre visible en la cabecera.
 - Menú (`.pub-bar` en `PublicApp.tsx`): en el teléfono va fijo abajo y tiene dos lados: «Ayuda» (pedir, donar, reportar) e «Información» (`#mapa` y sus temas). A «Tu provincia» se llega desde Información. No sale en los formularios. Desde 64 rem lo reemplaza el de arriba.
+- Pie (`.pub-footer` en `PublicApp.tsx`): sus enlaces van en tres grupos con nombre: «Personas y ayuda», «Sobre la red» y «Tus derechos». Un enlace nuevo entra en uno de ellos, nunca suelto. El tema de la pantalla es un ajuste y va aparte, en la última línea.
 - `Field`, `ChoiceGroup`, `FieldError`: etiqueta visible, ayuda debajo y error junto al campo, con palabras.
 - `PhotoPicker`: cámara o galería, hasta 3 fotos. Se reducen en el teléfono antes de enviar.
 - `Notice`: `danger`, `alarm`, `warn`, `success`, `info`. Como mucho uno a la vista.

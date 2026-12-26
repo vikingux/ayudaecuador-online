@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, HandHeart, Map as MapIcon, WifiOff } from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowLeft, HandHeart, Map as MapIcon, Moon, Sun, WifiOff } from 'lucide-react';
 import { useOnlineStatus } from '../components/PWAInstallButton';
 import { useUiPreferences } from '../context/UiPreferencesContext';
 import './design/tokens.css';
@@ -76,6 +76,15 @@ function useNear(): Near {
     },
     clear: () => setState({ at: null, busy: false, error: null }),
   };
+}
+
+function FooterGroup({ id, name, children }: { id: string; name: string; children: ReactNode }) {
+  return (
+    <div>
+      <p className="pub-footer__name" id={id}>{name}</p>
+      <ul aria-labelledby={id}>{children}</ul>
+    </div>
+  );
 }
 
 export default function PublicApp({ view, packet }: { view: PublicView; packet?: string }) {
@@ -160,21 +169,30 @@ export default function PublicApp({ view, packet }: { view: PublicView; packet?:
 
         <footer className="pub-footer">
           <div className="pub-wrap pub-footer__in">
-            <nav aria-label="Más opciones">
-              <a className="pub-link" href="#personas">Busco a una persona</a>
-              <a className="pub-link" href="#datos">Datos para medios</a>
-              <a className="pub-link" href="#muro">Así estamos ayudando</a>
-              {serverKey && <a className="pub-link" href="#relevo">Llevar pedidos desde zonas sin señal</a>}
-              <a className="pub-link" href="#quienes-somos">Quiénes somos</a>
-              <a className="pub-link" href="#terminos">Términos de uso</a>
-              <a className="pub-link" href="#privacidad">Privacidad</a>
-              <button type="button" className="pub-link" onClick={() => setPrivacy(true)}>Tus datos y derechos</button>
-              <a className="pub-link" href="#panel">Panel del equipo</a>
+            <nav className="pub-footer__groups" aria-label="Más opciones">
+              <FooterGroup id="pie-ayuda" name="Personas y ayuda">
+                <li><a className="pub-link" href="#personas">Busco a una persona</a></li>
+                <li><a className="pub-link" href="#muro">Así estamos ayudando</a></li>
+                {serverKey && <li><a className="pub-link" href="#relevo">Llevar pedidos desde zonas sin señal</a></li>}
+              </FooterGroup>
+              <FooterGroup id="pie-red" name="Sobre la red">
+                <li><a className="pub-link" href="#quienes-somos">Quiénes somos</a></li>
+                <li><a className="pub-link" href="#datos">Datos para medios</a></li>
+                <li><a className="pub-link" href="#panel">Panel del equipo</a></li>
+              </FooterGroup>
+              <FooterGroup id="pie-derechos" name="Tus derechos">
+                <li><button type="button" className="pub-link" onClick={() => setPrivacy(true)}>Tus datos y derechos</button></li>
+                <li><a className="pub-link" href="#privacidad">Privacidad</a></li>
+                <li><a className="pub-link" href="#terminos">Términos de uso</a></li>
+              </FooterGroup>
+            </nav>
+            <div className="pub-footer__end">
+              <p className="pub-soft">Red ciudadana. No reemplaza al ECU 911.</p>
               <button type="button" className="pub-link" onClick={() => updatePref('theme', dark ? 'paper' : 'dark')}>
+                {dark ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
                 {dark ? 'Pantalla clara' : 'Pantalla oscura'}
               </button>
-            </nav>
-            <p className="pub-soft">Red ciudadana. No reemplaza al ECU 911.</p>
+            </div>
           </div>
         </footer>
         {!writing && (
