@@ -539,6 +539,18 @@ export const EL_NINO_2026_RECORDS: CuratedTimelineRecord[] = [
     source_name: 'El Universo', source_uri: 'https://www.eluniverso.com/comunidad/ecuador/ministro-luque-confirma-que-17-personas-fallecieron-tras-deslizamientos-en-esmeraldas-nota/',
     published_at: '2026-12-25T20:26:12-05:00', is_public: true,
   },
+  {
+    id: 'a-44', category: 'albergue', title: 'Albergue en la Unidad Educativa 10 de Septiembre (Carlos Concha)',
+    summary: 'Albergue temporal activado por el COE Nacional para las familias afectadas por las lluvias en Esmeraldas.',
+    province: 'Esmeraldas', city: 'Coronel Carlos Concha Torres', address_or_ref: 'Unidad Educativa 10 de Septiembre, parroquia Carlos Concha',
+    public_contact: null, operating_hours: null, items_or_capacity: null,
+    confidence: 'alta', verification_status: 'reportado_medio', needs_verification: false,
+    verification_note: 'Sin punto en el mapa: la escuela no está en OpenStreetMap.', alternate_route: null, operational_status: 'activo',
+    location_precision: 'ciudad', dpa_canton: '0801', dpa_parroquia: '080153',
+    help_types: ['techo'],
+    source_name: 'El Hoy', source_uri: 'https://www.elhoy.com/sociedad/el-coe-nacional-alerta-aluvion-esmeraldas-intensas-lluvias-n5330887',
+    published_at: '2026-12-25T23:23:00-05:00', is_public: true,
+  },
 
   // ── Necesidades ───────────────────────────────────────────────────────
   {
@@ -1403,6 +1415,30 @@ export const EL_NINO_2026_RECORDS: CuratedTimelineRecord[] = [
     verification_note: null, alternate_route: null, operational_status: 'vigente',
     source_name: 'Teleamazonas', source_uri: 'https://www.teleamazonas.com/actualidad/noticias/ecuador/inocar-mareas-altas-inundaciones-costa-galapagos-navidad-136862/',
     published_at: '2026-12-24T10:11:47-05:00', is_public: true,
+  },
+
+  // Manabí, noche del 25 de diciembre.
+  {
+    id: 'v-74', category: 'alerta', title: 'Portoviejo: piden evacuar Miraflores Alto y La Libertad 2',
+    summary: 'El Municipio pidió a las familias de la calle Chimborazo, en Miraflores Alto, y de La Libertad 2 salir de inmediato de sus casas por alto riesgo de deslizamiento. No esperes a que se mueva la tierra. En una emergencia, llama al 911.',
+    province: 'Manabí', city: 'Portoviejo', address_or_ref: 'Miraflores Alto (calle Chimborazo) y La Libertad 2',
+    public_contact: null, operating_hours: null, items_or_capacity: '2 sectores',
+    confidence: 'alta', verification_status: 'reportado_medio', needs_verification: false,
+    verification_note: null, alternate_route: null, operational_status: 'escalada',
+    location_precision: 'ciudad', dpa_canton: '1301',
+    source_name: 'El Diario', source_uri: 'https://www.eldiario.ec/portoviejo/municipio-de-portoviejo-pide-evacuacion-urgente-de-dos-sectores-por-alto-riesgo-de-deslizamientos-25122026/',
+    published_at: '2026-12-25T20:11:00-05:00', is_public: true,
+  },
+  {
+    id: 'v-75', category: 'via', title: 'Vía cerrada: E15 San Mateo – San Lorenzo, Manta',
+    summary: 'No hay paso en Piedra Larga por material sobre la calzada. Lo informó el Ministerio de Infraestructura el 25 de diciembre, sin hora de reapertura.',
+    province: 'Manabí', city: 'Manta', address_or_ref: 'E15 San Mateo – San Lorenzo, sector Piedra Larga',
+    public_contact: null, operating_hours: null, items_or_capacity: 'Cerrada',
+    confidence: 'alta', verification_status: 'reportado_medio', needs_verification: false,
+    verification_note: null, alternate_route: 'Manta – El Aromo; Manta – Colisa', operational_status: 'cerrada_total',
+    location_precision: 'ciudad', dpa_canton: '1308', route_ref: 'E15',
+    source_name: 'El Telégrafo', source_uri: 'https://www.eltelegrafo.com.ec/noticias/nacionales/210/lluvias-afectan-la-conectividad-vial-en-esmeraldas-manabi-y-azuay',
+    published_at: '2026-12-25T16:44:36-05:00', is_public: true,
   },
 
   // Esmeraldas, 25 de diciembre: cierres de la E15, ríos desbordados y barrios inundados.
