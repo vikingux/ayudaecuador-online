@@ -46,6 +46,19 @@ function Legend() {
   );
 }
 
+function AlertLegend() {
+  return (
+    <div>
+      <ul className="pub-raincolors pub-raincolors--start" aria-label="Qué significa cada color">
+        <li><span className="pub-rain__key pub-rain--muy_alto" aria-hidden="true" /> 3 alertas o más</li>
+        <li><span className="pub-rain__key pub-rain--alto" aria-hidden="true" /> 1 o 2 alertas</li>
+        <li><span className="pub-rain__key pub-rain--medio" aria-hidden="true" /> Alerta para toda la provincia</li>
+      </ul>
+      <p className="pub-item__meta">El color dice cuántas alertas hay, no qué tan graves son. Sin color también puede haber riesgo.</p>
+    </div>
+  );
+}
+
 /** Con un botón y no un enlace: el # ya dice en qué página está. */
 function toList() {
   const list = document.getElementById('mapa-lista');
@@ -77,6 +90,7 @@ export default function Mapa({ near, initial, province, onProvince }: { near: Ne
     [all, province, near.at]
   );
   const hasPoints = !!sorted?.some((i) => i.point);
+  const zoned = !!sorted?.some((i) => i.zone || i.area);
   const offMap = hasPoints ? sorted!.filter((i) => !i.point).length : 0;
   const summary = { vias: roadPoints, alertas: alertPoints, albergues: shelterPoints }[active as string];
   const points = summary && sorted?.length ? summary(sorted, province) : null;
@@ -101,8 +115,9 @@ export default function Mapa({ near, initial, province, onProvince }: { near: Ne
       onSelect={setSelected}
       label={`Mapa: ${spec.label.toLowerCase()}`}
       primaryAction
+      always
       startOpen={!resolveDataSaverActive()}
-      legend={active === 'vias' && hasPoints ? <Legend /> : undefined}
+      legend={active === 'vias' && hasPoints ? <Legend /> : active === 'alertas' && zoned ? <AlertLegend /> : undefined}
       notice={notice}
     />
   );
@@ -167,8 +182,8 @@ export default function Mapa({ near, initial, province, onProvince }: { near: Ne
               {active === 'vias' ? 'La línea marca el tramo que nombra la fuente, no el punto exacto del daño.' : 'Al llegar, confirma con la dirección escrita.'}
             </p>
           )}
-          {mode !== 'none' && active === 'alertas' && sorted?.some((i) => i.zone || i.area) && <p className="pub-item__meta">Elige una alerta para ver su zona en el mapa.</p>}
-          {mode !== 'none' && province && <p className="pub-item__meta">Toca el mapa para saber en qué cantón y parroquia está un lugar.</p>}
+          {mode !== 'none' && active === 'alertas' && zoned && <p className="pub-item__meta">Toca un cantón pintado para ver sus alertas, o elige una de la lista para ver su zona.</p>}
+          {mode !== 'none' && province && !zoned && <p className="pub-item__meta">Toca el mapa para saber en qué cantón y parroquia está un lugar.</p>}
           {near.at && hasPoints && <p className="pub-item__meta">Distancia en línea recta. Por carretera puede ser más.</p>}
           {near.at && !hasPoints && !!sorted?.length && <p className="pub-item__meta">No podemos ordenarlos por cercanía. Elige tu provincia.</p>}
         </div>

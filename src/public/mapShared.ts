@@ -1,5 +1,5 @@
 import { ROAD_STRETCHES } from '../data/roadStretches';
-import type { Area, Point, Zone } from './data';
+import type { Area, Item, Point, Zone } from './data';
 import type { Route } from './routes';
 
 export interface MapPoint extends Point { id: string; title: string; kind: 'center' | 'closed' | 'trouble'; stretch?: string }
@@ -14,6 +14,8 @@ export interface PublicMapProps {
   zone?: Zone;
   /** Contornos propios de la alerta elegida: se pintan según su severidad y se encuadran. */
   area?: Area[];
+  /** Alertas que se pintan por cantón mientras no hay una elegida. */
+  alerts?: Item[];
   /** Troncal de la vía elegida: se dibuja tenue, debajo de su punto o su tramo. */
   route?: Route;
   selected?: string | null;
@@ -21,7 +23,8 @@ export interface PublicMapProps {
   wheelZoom: boolean;
 }
 
-export const COUNTRY = { lat: -1.45, lng: -78.9 };
+/** El Ecuador continental, de Loja a Carchi. */
+export const COUNTRY: [[number, number], [number, number]] = [[-5.02, -81.1], [1.48, -75.2]];
 /** Nivel de calle: se leen los nombres y se ve la cuadra. */
 export const STREET_ZOOM = 16;
 export const LINE = { closed: '#c4161c', trouble: '#c26700', center: '#0a4a9e' };
