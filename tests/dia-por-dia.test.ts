@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { buildHistory } from '../server/publicHistory.ts';
-import { byDay, readHistory } from '../src/public/history.ts';
+import { byDay, lookOf, readHistory } from '../src/public/history.ts';
 import { jsonFetch, startTestServer } from './helpers.ts';
 
 type Item = Parameters<typeof buildHistory>[0][number];
@@ -50,6 +50,14 @@ describe('cronología pública', { timeout: 60_000 }, () => {
     const dias = byDay(events, 'Manabí');
     assert.deepEqual(dias.map((d) => [d.day, d.events.map((x) => [x.hour, x.province])]), [['Viernes, 25 de diciembre', [['23:30', 'Manabí'], ['07:00', 'Todo el país']]]]);
     assert.throws(() => readHistory({}));
+  });
+
+  it('pinta de rojo solo lo cerrado, y de verde lo que terminó', () => {
+    const look = (title: string, category: 'via' | 'alerta' = 'via', change: 'registro' | 'reabierta' = 'registro') => lookOf({ title, category, change });
+    for (const t of ['Vía cerrada: Canoa', 'Puente Gemelo cerrado', 'Cierre temporal: Guaranda', 'Sin paso por tierra a El Bálsamo']) assert.equal(look(t), 'cerrada', t);
+    for (const t of ['Baños – Puyo: paso parcial', 'Socavón en Vuelta Larga']) assert.equal(look(t), 'problema', t);
+    assert.equal(look('Río desbordado', 'alerta'), 'alerta');
+    assert.equal(look('Canoa – Jama', 'via', 'reabierta'), 'bien');
   });
 
   it('el servidor la publica en orden, con fuentes y sin cuentas de personas', async () => {
