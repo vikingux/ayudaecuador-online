@@ -182,6 +182,32 @@
       "source_name": "Teleamazonas",
       "source_uri": "https://www.teleamazonas.com/actualidad/noticias/ecuador/inundaciones-deslizamientos-menores-atrapados-nuevas-emergencias-esmeraldas-136931/",
       "published_at": "2026-12-25T20:19:08-05:00"
+    },
+    {
+      "id": "portoviejo-evacuar-dos-sectores",
+      "category": "alerta",
+      "operational_status": "escalada",
+      "title": "Portoviejo: piden evacuar Miraflores Alto y La Libertad 2",
+      "summary": "El Municipio pidió a las familias de la calle Chimborazo, en Miraflores Alto, y de La Libertad 2 salir de inmediato de sus casas por alto riesgo de deslizamiento. No esperes a que se mueva la tierra. En una emergencia, llama al 911.",
+      "province": "Manabí",
+      "city": "Portoviejo",
+      "address_or_ref": "Miraflores Alto (calle Chimborazo) y La Libertad 2",
+      "source_name": "El Diario",
+      "source_uri": "https://www.eldiario.ec/portoviejo/municipio-de-portoviejo-pide-evacuacion-urgente-de-dos-sectores-por-alto-riesgo-de-deslizamientos-25122026/",
+      "published_at": "2026-12-25T20:11:00-05:00"
+    },
+    {
+      "id": "manta-e15-piedra-larga",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "title": "Vía cerrada: E15 San Mateo – San Lorenzo, Manta",
+      "summary": "No hay paso en Piedra Larga por material sobre la calzada. Lo informó el Ministerio de Infraestructura el 25 de diciembre, sin hora de reapertura.",
+      "province": "Manabí",
+      "city": "Manta",
+      "address_or_ref": "E15 San Mateo – San Lorenzo, sector Piedra Larga",
+      "source_name": "El Telégrafo",
+      "source_uri": "https://www.eltelegrafo.com.ec/noticias/nacionales/210/lluvias-afectan-la-conectividad-vial-en-esmeraldas-manabi-y-azuay",
+      "published_at": "2026-12-25T16:44:36-05:00"
     }
   ]
 }
