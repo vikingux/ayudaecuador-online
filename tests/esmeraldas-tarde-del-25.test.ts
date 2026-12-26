@@ -6,11 +6,14 @@ import { EL_NINO_2026_RECORDS } from '../server/elNino2026Seed.ts';
 import { PROVINCES, readBoundaries, readZone } from '../src/public/boundaries.ts';
 import { jsonFetch, startTestServer } from './helpers.ts';
 
-/** Estado de cada registro y el cantón donde ocurre, según El Universo del 25 de diciembre a las 14:09. */
-const ESPERADO: Record<string, [estado: string, canton: string]> = {
-  'v-60': ['cerrada_total', '0801'],
-  'v-61': ['cerrada_total', '0801'],
-  'v-62': ['vigente', '0804'],
+/** Estado, cantón, medio y hora de la nota de cada registro. */
+const ESPERADO: Record<string, [estado: string, canton: string, medio: string, hora: string]> = {
+  'v-60': ['cerrada_total', '0801', 'El Universo', '14:09'],
+  'v-61': ['cerrada_total', '0801', 'El Universo', '14:09'],
+  'v-62': ['vigente', '0804', 'El Universo', '14:09'],
+  'v-63': ['escalada', '0801', 'El Universo', '12:52'],
+  'v-64': ['cerrada_total', '0806', 'El Universo', '12:52'],
+  'v-65': ['en_monitoreo', '0801', 'Teleamazonas', '15:56'],
 };
 const registros = new Map(EL_NINO_2026_RECORDS.map((r) => [r.id, r]));
 const mapa = path.resolve(import.meta.dirname, '../public/geo/parroquias', `${PROVINCES.Esmeraldas.code}.geojson`);
@@ -22,16 +25,23 @@ describe('cierres de Esmeraldas, tarde del 25 de diciembre', { timeout: 60000 },
     try {
       const { body } = await jsonFetch(`${server.baseUrl}/api/v1/intake?curation_state=aprobado`);
       const publicos = new Map((body.items as any[]).map((i) => [i.id, i]));
-      for (const [id, [estado]] of Object.entries(ESPERADO)) {
+      for (const [id, [estado, , medio, hora]] of Object.entries(ESPERADO)) {
         const item = publicos.get(`in_seed_${id}`);
         assert.equal(item?.operational_status, estado, id);
         assert.equal(item.latitude, null, id);
-        assert.equal(registros.get(id)!.source_name, 'El Universo', id);
-        assert.match(registros.get(id)!.published_at, /^2026-12-25T14:09/, id);
+        assert.equal(registros.get(id)!.source_name, medio, id);
+        assert.ok(registros.get(id)!.published_at.startsWith(`2026-12-25T${hora}`), id);
       }
     } finally {
       await server.stop();
     }
+  });
+
+  it('la alerta por deslizamientos orienta a la gente y no identifica a nadie', () => {
+    const { summary, address_or_ref: lugar } = registros.get('v-63')!;
+    assert.match(summary, /911/);
+    assert.doesNotMatch(summary, /niñ|menor|familia/i);
+    assert.equal(lugar, null);
   });
 
   it('el mapa pinta el cantón del reporte, y en Quinindé solo la parroquia Cube', () => {

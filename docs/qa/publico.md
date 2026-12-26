@@ -55,6 +55,13 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 - **Pasos:** abrir cada dirección. Cambiar de tema y filtrar por provincia. En el celular, ocultar el mapa y volver a entrar con el ahorro de datos activo. Con una provincia elegida, tocar el mapa. Volver a «Todo el país». En «Alertas», elegir una.
 - **Resultado esperado:** cada dirección abre con su tema marcado; lo que se necesita va aparte, con los centros, y `#mapa` abre en las vías. En el celular el mapa ya sale abierto en la primera pantalla; con el ahorro de datos espera un toque en «Ver mapa». En las vías, la leyenda dice qué es cada punto. Debajo del mapa, una tabla de puntos clave dice cuántas están cerradas, cuántas con problemas y cuál es el último dato. Encima del mapa dice cuántos lugares no salen en él y cuántas de esas vías están cerradas; «Mira la lista» baja a la lista. La lista cambia con la capa. El mapa es de OpenStreetMap. Al elegir una provincia, el mapa se acerca y dibuja sus cantones, y al tocarlo dice el cantón y la parroquia. En «Todo el país» no hay límites. Solo se descarga la provincia elegida. Al elegir una alerta, su zona se pinta y el mapa dice qué cantón o provincia es.
 
+## PUB-26 · El mapa se encuadra aunque tarde en tener tamaño
+
+- **Rol:** visitante
+- **Cubre:** `#vias`
+- **Pasos:** abrir «Vías afectadas» en un teléfono lento, donde el mapa se crea antes de tener su tamaño.
+- **Resultado esperado:** el mapa muestra los puntos. No queda en gris ni en una calle cualquiera.
+
 ## PUB-19 · Ver la zona de una alerta del registro
 
 - **Rol:** visitante
@@ -114,8 +121,8 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 
 - **Rol:** visitante
 - **Cubre:** `#provincias`, `#datos`, `#quienes-somos`
-- **Pasos:** elegir una provincia en «Tu provincia», abrir la lista de cantones expuestos a El Niño y, en el celular, pulsar «Ver en el mapa». En «Datos», descargar la hoja. Abrir «Quiénes somos».
-- **Resultado esperado:** la provincia elegida cambia el resumen y muestra sus cantones y parroquias expuestos, según la Secretaría de Gestión de Riesgos. En el celular las alertas salen antes que el mapa, y el enlace lleva a él. Se descarga un CSV con filas. Las tres páginas abren.
+- **Pasos:** elegir Esmeraldas en «Tu provincia» y revisar sus vías. Elegir otra provincia, abrir la lista de cantones expuestos a El Niño y, en el celular, pulsar «Ver en el mapa». En «Datos», descargar la hoja. Abrir «Quiénes somos».
+- **Resultado esperado:** en Esmeraldas salen las mismas vías y alertas que en el mapa, también las que no tienen un punto, y debajo del mapa dice cuántas faltan en él. La provincia elegida cambia el resumen y muestra sus cantones y parroquias expuestos, según la Secretaría de Gestión de Riesgos. En el celular las alertas salen antes que el mapa, y el enlace lleva a él. Se descarga un CSV con filas. Las tres páginas abren.
 
 ## PUB-13 · Pedir mis datos personales
 

@@ -230,6 +230,25 @@ test('PUB-08 · Mapa y sus capas', async ({ page, abrir }, info) => {
   }
 });
 
+test('PUB-26 · El mapa se encuadra aunque tarde en tener tamaño', async ({ page, abrir }) => {
+  await abrir();
+  // Como en un teléfono lento: el mapa se crea antes de tener dónde dibujarse
+  const tapado = await page.addStyleTag({ content: '.pub-map__canvas { display: none !important; }' });
+  await page.evaluate(() => { window.location.hash = 'vias'; });
+  await expect(page.locator('.leaflet-container')).toBeAttached();
+  await expect(page.getByRole('region', { name: 'Vías afectadas' }).getByRole('listitem').first()).toBeVisible();
+  await tapado.evaluate((estilo) => (estilo as HTMLStyleElement).remove());
+
+  const dentro = () => page.evaluate(() => {
+    const mapa = document.querySelector('.leaflet-container')!.getBoundingClientRect();
+    return [...document.querySelectorAll('.leaflet-marker-icon')].filter((punto) => {
+      const p = punto.getBoundingClientRect();
+      return p.right > mapa.left && p.left < mapa.right && p.bottom > mapa.top && p.top < mapa.bottom;
+    }).length;
+  });
+  await expect.poll(dentro, { message: 'los puntos quedan dentro del mapa' }).toBeGreaterThan(2);
+});
+
 test('PUB-19 · Ver la zona de una alerta del registro', async ({ page, abrir }) => {
   const pedidas: string[] = [];
   page.on('request', (r) => { if (r.url().includes('/geo/parroquias/')) pedidas.push(r.url().split('/').at(-1)!); });
@@ -537,6 +556,12 @@ test('PUB-12 · Información para todos', async ({ page, abrir }) => {
   await expect(page.getByRole('list', { name: 'Resumen de Ecuador' })).toBeVisible();
   await page.getByLabel('Provincia', { exact: true }).selectOption('Manabí');
   await expect(page.getByRole('list', { name: 'Resumen de Manabí' })).toBeVisible();
+  // Las vías y alertas que revisó el equipo también cuentan, aunque no tengan un punto en el mapa
+  await page.getByLabel('Provincia', { exact: true }).selectOption('Esmeraldas');
+  await expect(page.locator('#vias').getByRole('heading', { name: /Camarones/ }).first()).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Resumen de Esmeraldas' }).getByText(/^\d+ vías afectadas$/)).toBeVisible();
+  await expect(page.getByText(/no salen? en este mapa porque la fuente no da el lugar exacto/)).toBeVisible();
+  await page.getByLabel('Provincia', { exact: true }).selectOption('Manabí');
   // La lista oficial de zonas expuestas dice también a qué parroquias se refiere
   await expect(page.getByRole('heading', { name: 'Zonas expuestas a El Niño en Manabí' })).toBeVisible();
   await page.getByText('Ver los 22 cantones y sus parroquias').click();
@@ -739,7 +764,11 @@ test('PUB-18 · Ver la carretera de una vía', async ({ page, abrir }) => {
   const elegir = async () => {
     await page.getByLabel('Provincia', { exact: true }).selectOption('Esmeraldas');
     const lista = page.getByRole('region', { name: 'Vías afectadas en Esmeraldas' });
-    await lista.getByRole('button', { name: /Esmeraldas.+Quinindé \(E20\)/ }).click();
+    // Los cierres van primero: con muchos, esta vía queda más abajo
+    const fila = lista.getByRole('button', { name: /Esmeraldas.+Quinindé \(E20\)/ });
+    await expect(lista.getByRole('listitem').first()).toBeVisible();
+    while (!await fila.count()) await lista.getByRole('button', { name: /^Ver más/ }).click();
+    await fila.click();
     await expect(lista.locator('p', { hasText: 'Carretera:' })).toHaveText('Carretera: E20');
     await expect(page.locator('.leaflet-container')).toBeVisible();
   };

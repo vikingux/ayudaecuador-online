@@ -69,7 +69,7 @@ describe('troncales con número en el mapa', { timeout: 60000 }, () => {
   });
 
   it('cada vía con troncal la nombra en su texto y la encuentra en su provincia', () => {
-    assert.deepEqual(CON_TRONCAL.map((r) => `${r.id} ${r.route_ref}`), ['v-05 E15', 'v-13 E15', 'v-15 E582', 'v-22 E20', 'v-43 E15', 'v-50 E15', 'v-51 E15', 'v-52 E15', 'v-53 E15', 'v-55 E15']);
+    assert.deepEqual(CON_TRONCAL.map((r) => `${r.id} ${r.route_ref}`), ['v-05 E15', 'v-13 E15', 'v-15 E582', 'v-22 E20', 'v-43 E15', 'v-50 E15', 'v-51 E15', 'v-52 E15', 'v-53 E15', 'v-55 E15', 'v-64 E15']);
     for (const r of CON_TRONCAL) {
       assert.equal(r.category, 'via', r.id);
       assert.match(`${r.title} ${r.address_or_ref}`, new RegExp(`\\b${r.route_ref}\\b`), `${r.id}: la fuente no nombra ${r.route_ref}`);
@@ -100,7 +100,7 @@ describe('troncales con número en el mapa', { timeout: 60000 }, () => {
       // La lista pública lee los registros revisados: cada vía con troncal llega con su número.
       const lista = (await jsonFetch(`${server.baseUrl}/api/public/reviewed`)).body.items as any[];
       const numeros = Object.fromEntries(lista.filter((i) => i.route_ref).map((i) => [i.id, i.route_ref]));
-      assert.deepEqual(numeros, { 'in_seed_v-05': 'E15', 'in_seed_v-15': 'E582', 'in_seed_v-22': 'E20', 'in_seed_v-43': 'E15', 'in_seed_v-50': 'E15', 'in_seed_v-51': 'E15', 'in_seed_v-52': 'E15', 'in_seed_v-53': 'E15', 'in_seed_v-55': 'E15' });
+      assert.deepEqual(numeros, { 'in_seed_v-05': 'E15', 'in_seed_v-15': 'E582', 'in_seed_v-22': 'E20', 'in_seed_v-43': 'E15', 'in_seed_v-50': 'E15', 'in_seed_v-51': 'E15', 'in_seed_v-52': 'E15', 'in_seed_v-53': 'E15', 'in_seed_v-55': 'E15', 'in_seed_v-64': 'E15' });
     } finally {
       await server.stop();
       await fsp.rm(dir, { recursive: true, force: true });

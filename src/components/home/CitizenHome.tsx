@@ -94,6 +94,7 @@ export default function CitizenHome({
   const alertLevels = useMemo(() => {
     const levels = new Map<string, EmergencyAlertLevel>();
     for (const alert of alerts.items) {
+      if (!alert.level) continue;
       for (const name of alert.provinces) {
         const key = normalizeText(name);
         const current = levels.get(key);
@@ -110,9 +111,13 @@ export default function CitizenHome({
     [openCenters]
   );
   const mapRoads = useMemo(
-    () => roads.items.map((r) => ({ id: r.id, latitude: r.latitude, longitude: r.longitude })),
+    () => roads.items.flatMap(({ id, latitude, longitude }) =>
+      latitude === null || longitude === null ? [] : [{ id, latitude, longitude }]),
     [roads.items]
   );
+
+  /** Vías de la lista que el mapa no puede mostrar: quien no ve la suya podría creer que está libre. */
+  const unplaced = visibleRoads.filter((r) => r.latitude === null || r.longitude === null).length;
 
   const centersByProvince = useMemo(() => {
     const counts = new Map<string, number>();
@@ -163,7 +168,7 @@ export default function CitizenHome({
     { href: '#puntos', id: 'puntos', feed: null, value: listed.length, one: 'punto de donación', many: 'puntos de donación' },
   ].map(({ feed, ...item }) => ({
     ...item,
-    waiting: feed?.status === 'loading' && feed.items.length === 0,
+    waiting: feed?.status === 'loading',
     missing: feed?.status === 'error' && feed.items.length === 0,
   }));
   const showPoints = Boolean(province || position);
@@ -289,6 +294,12 @@ export default function CitizenHome({
           onSelectProvince={selectProvince}
           summary={`Mapa de Ecuador con ${mapPoints.length} puntos de donación y ${mapRoads.length} vías o puentes afectados. Usa la lista de provincias para filtrar.`}
         />
+        {unplaced > 0 && (
+          <p className="pub-hint">
+            {unplaced} {plural(unplaced, 'vía afectada no sale', 'vías afectadas no salen')} en este mapa porque la fuente no da el lugar exacto.{' '}
+            <button type="button" className="pub-link" onClick={() => goToSection('vias')}>Mira la lista</button>
+          </p>
+        )}
       </section>
 
       <section id="puntos" tabIndex={-1} aria-labelledby="puntos-title" className="scroll-mt-20 outline-none">
@@ -349,7 +360,8 @@ export default function CitizenHome({
           centers={filterByProvince(openCenters, province)}
           roads={roads.status === 'error' && roads.items.length === 0 ? null : visibleRoads}
           alerts={alerts.status === 'error' && alerts.items.length === 0 ? null : visibleAlerts}
-          loading={[roads, alerts].some((feed) => feed.status === 'loading' && feed.items.length === 0)}
+          partial={{ roads: roads.status === 'error', alerts: alerts.status === 'error' }}
+          loading={[roads, alerts].some((feed) => feed.status === 'loading')}
         />
       )}
     </div>

@@ -115,6 +115,8 @@ export interface Item {
   action?: { label: string; href: string };
   /** Lo general que recibe un centro oficial, mientras el propio centro no diga otra cosa. */
   accepts?: string[];
+  /** Nadie lo ha confirmado todavía. */
+  unconfirmed?: boolean;
   /** El centro tiene pedidos abiertos: 0 es lo más urgente. */
   asks?: number;
   /** Un pedido de cosas que se pueden llevar a un centro. */
@@ -473,6 +475,7 @@ export function readReviewed(body: any): ReviewedData {
       provinces: i.province ? [i.province] : [],
       point: Number.isFinite(i.latitude) && Number.isFinite(i.longitude) && i.latitude !== null ? { lat: i.latitude, lng: i.longitude } : null,
       state: i.verification_tier === 'por_confirmar' ? UNCONFIRMED : undefined,
+      ...(i.verification_tier === 'por_confirmar' ? { unconfirmed: true } : {}),
       text: i.summary ?? '',
       facts: [],
       at,
