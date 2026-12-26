@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
-import { CircleCheck, Route, TriangleAlert } from 'lucide-react';
+import { Check, TrafficCone, TriangleAlert, X } from 'lucide-react';
 import { ECUADOR_PROVINCES } from '../../types/sitedeck';
-import { byDay, readHistory } from '../history';
+import { byDay, lookOf, readHistory } from '../history';
 import { useApi } from '../data';
 import { Button, LoadError, OutLink, Skeleton } from '../design/ui';
 import { PlaceFilter } from '../PlaceFilter';
 import type { Near } from '../PublicApp';
 
+const ICON = { cerrada: X, problema: TrafficCone, alerta: TriangleAlert, bien: Check };
 const WORD = { reabierta: 'Ya hay paso', terminada: 'Terminó la alerta' } as const;
 
 /** Qué ha pasado con las vías y las alertas, por día y por provincia. */
@@ -32,12 +33,13 @@ export default function DiaPorDia({ near, province, onProvince }: { near: Near; 
           <h2 className="pub-h2">{d.day}</h2>
           <ol className="pub-dia">
             {d.events.map((e) => {
-              const Icon = e.change !== 'registro' ? CircleCheck : e.category === 'via' ? Route : TriangleAlert;
+              const look = lookOf(e);
+              const Icon = ICON[look];
               return (
-                <li key={e.id} className={e.change === 'registro' ? undefined : 'pub-dia--bien'}>
-                  <time dateTime={e.at}>{e.hour}</time>
-                  <Icon size={20} strokeWidth={2.25} aria-hidden="true" />
+                <li key={e.id}>
+                  <span className={`pub-dia__dot pub-dia__dot--${look}`} aria-hidden="true"><Icon size={20} strokeWidth={2.5} /></span>
                   <div>
+                    <time dateTime={e.at}>{e.hour}</time>
                     <strong>{e.change === 'registro' ? e.title : `${WORD[e.change]}: ${e.title}`}</strong>
                     <span className="pub-item__meta">
                       {!province && !e.title.includes(e.province) && `${e.province}. `}

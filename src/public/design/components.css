@@ -162,14 +162,21 @@ h3 + .pub-item__detail { padding-top: var(--pub-s2); }
 .pub-key th, .pub-key td { padding: var(--pub-s3) 0; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 .pub-key th { width: 38%; position: relative; padding-left: 1rem; padding-right: var(--pub-s3); font-weight: 750; }
 .pub-key th::before { content: ''; position: absolute; left: 2px; top: calc(var(--pub-s3) + 0.425em); width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--pub-yellow); outline: 1.5px solid var(--pub-ink); }
+/* Día por día: una línea que baja con un punto por hecho. El color repite lo que dice el icono y el título. */
 .pub-dias { max-width: 44rem; }
-.pub-dia { margin-top: var(--pub-s2); }
-.pub-dia li { display: grid; grid-template-columns: 3.1rem 1.25rem 1fr; gap: var(--pub-s2); padding-block: var(--pub-s3); border-top: 1px solid var(--pub-line); line-height: 1.35; }
-.pub-dia time { color: var(--pub-ink-2); font-variant-numeric: tabular-nums; }
-.pub-dia li > svg { margin-top: 0.1em; color: var(--pub-ink-2); }
-.pub-dia .pub-dia--bien > svg { color: var(--pub-success); }
+.pub-dias h2 { position: sticky; top: var(--pub-header); z-index: 2; padding-block: var(--pub-s2); background: var(--pub-ground); }
+.pub-dia { position: relative; padding-top: var(--pub-s2); }
+.pub-dia::before { content: ''; position: absolute; left: calc(1.25rem - 1.5px); top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--pub-line); }
+.pub-dia li { position: relative; display: grid; grid-template-columns: 2.5rem 1fr; gap: var(--pub-s3); padding-bottom: var(--pub-s5); line-height: 1.35; }
+.pub-dia__dot { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 3px solid var(--pub-ground); border-radius: 50%; }
+.pub-dia__dot--cerrada { background: var(--pub-danger-fill); color: #fff; }
+.pub-dia__dot--problema { background: #f08c00; color: #0e1726; }
+.pub-dia__dot--alerta { background: var(--pub-yellow); color: var(--pub-on-yellow); }
+.pub-dia__dot--bien { background: #0b6638; color: #fff; }
+.pub-dia time { display: block; color: var(--pub-ink-2); font-size: var(--pub-t-meta); font-weight: 700; font-variant-numeric: tabular-nums; }
+.pub-dia strong { display: block; }
 .pub-dia .pub-item__meta { display: block; margin-top: 0.15rem; }
-/* El área para tocar sigue siendo de 48 px, sin separar las filas */
+/* El área para tocar sigue siendo de 48 px, sin separar los hechos */
 .pub-dia .pub-link { margin-block: -0.7rem; }
 .pub-topics { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-bottom: 1px solid var(--pub-line); }
 .pub-topic { position: relative; display: grid; justify-items: center; align-content: center; gap: 0.25rem; min-height: 4.25rem; padding: 0.4rem 0.125rem; border-bottom: 4px solid transparent; color: var(--pub-ink-2); font-size: min(var(--pub-t-meta), 4.1vw); font-weight: 600; line-height: 1.15; text-align: center; cursor: pointer; }
