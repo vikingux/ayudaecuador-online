@@ -61,6 +61,11 @@ describe('lista de «Dónde hay ayuda»', () => {
     assert.deepEqual(ids(pickHelp(items, ['salud'], 'Manabí', null)), []);
   });
 
+  it('sin ubicación, un centro que entrega ayuda va antes que los albergues, aunque haya muchos', () => {
+    const muchos = Array.from({ length: 30 }, (_, n) => shelter({ id: `a-${n}` }));
+    assert.equal(pickHelp([...muchos, ...read(place({ slug: 'agua' }))], [], '', null)[0].id, 'agua');
+  });
+
   it('primero lo más cercano; lo que nadie ha confirmado queda al final y lo avisa', () => {
     const near = { lat: -0.95, lng: -80.72 };
     const items = [

@@ -40,7 +40,8 @@ export function pickHelp(items: Item[], want: HelpType[], province: string, from
   // Un albergue puede quedar viejo con la página abierta: su aviso se calcula cada vez.
   const found = items.map((i) => (i.dated ? asShelter(i) : i)).filter((i) =>
     (!want.length || i.gives!.some((t) => want.includes(t))) && (!province || i.provinces.includes(province)) && !hidden(i));
-  const sorted = from ? byDistance(found, from) : found;
+  // Sin ubicación, primero los centros que confirman cada día qué entregan: con muchos albergues quedaban tras «Ver más»
+  const sorted = from ? byDistance(found, from) : [...found.filter((i) => !i.dated), ...found.filter((i) => i.dated)];
   return [...sorted.filter((i) => !isOld(i)), ...sorted.filter(isOld)];
 }
 
