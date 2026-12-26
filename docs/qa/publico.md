@@ -107,8 +107,8 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 ## PUB-11 · Enlaces directos y botón Atrás
 
 - **Rol:** visitante
-- **Pasos:** abrir directamente cada dirección pública. Pasar por tres páginas y volver con el botón Atrás.
-- **Resultado esperado:** cada dirección muestra su título en la página y en la pestaña. Atrás y Adelante recorren las páginas en orden.
+- **Pasos:** abrir directamente cada dirección pública. Pasar por tres páginas y volver con el botón Atrás. Mirar el pie de página.
+- **Resultado esperado:** cada dirección muestra su título en la página y en la pestaña. Atrás y Adelante recorren las páginas en orden. El pie agrupa sus enlaces en «Personas y ayuda», «Sobre la red» y «Tus derechos».
 
 ## PUB-12 · Información para todos
 
