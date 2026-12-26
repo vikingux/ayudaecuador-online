@@ -161,7 +161,14 @@ h3 + .pub-item__detail { padding-top: var(--pub-s2); }
 .pub-key tr:last-child { border-bottom: 1px solid var(--pub-line); }
 .pub-key th, .pub-key td { padding: var(--pub-s3) 0; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 .pub-key th { width: 38%; position: relative; padding-left: 1rem; padding-right: var(--pub-s3); font-weight: 750; }
-.pub-key th::before { content: ''; position: absolute; left: 2px; top: calc(var(--pub-s3) + 0.425em); width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--pub-yellow); outline: 1.5px solid var(--pub-ink); }
+.pub-key th::before { content: ''; position: absolute; left: 2px; top: calc(var(--pub-s3) + 0.425em); width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--pub-key, var(--pub-yellow)); outline: 1.5px solid var(--pub-ink); }
+/* En la lluvia, la marca es la misma de la leyenda del mapa */
+.pub-key .pub-key--muy_alto { --pub-key: var(--pub-rain-top); }
+.pub-key .pub-key--alto { --pub-key: var(--pub-rain-high); }
+.pub-key .pub-key--medio { --pub-key: var(--pub-rain-mid); }
+.pub-key .pub-key--bajo { --pub-key: var(--pub-rain-low); }
+.pub-key .pub-key--neutro { --pub-key: var(--pub-ink); }
+.pub-key :is(.pub-key--muy_alto, .pub-key--alto, .pub-key--medio, .pub-key--bajo)::before { left: 0; top: calc(var(--pub-s3) + 0.3em); width: 0.7rem; height: 0.7rem; border-radius: 0.2rem; }
 .pub-topics { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-bottom: 1px solid var(--pub-line); }
 .pub-topic { position: relative; display: grid; justify-items: center; align-content: center; gap: 0.25rem; min-height: 4.25rem; padding: 0.4rem 0.125rem; border-bottom: 4px solid transparent; color: var(--pub-ink-2); font-size: min(var(--pub-t-meta), 4.1vw); font-weight: 600; line-height: 1.15; text-align: center; cursor: pointer; }
 .pub-topic:hover { color: var(--pub-ink); background: var(--pub-sunken); }
