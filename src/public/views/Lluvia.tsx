@@ -8,6 +8,7 @@ import { formatWhen, useRain, type RainDay } from '../data';
 import { Button, OutLink, Skeleton } from '../design/ui';
 import { rainPoints } from '../keyPoints';
 import { KeyPoints } from '../KeyPointsTable';
+import { rainParts } from '../rainParts';
 
 type Canton = RainDay['cantons'][number];
 interface Drawing { viewBox: { width: number; height: number }; cantons: { province: string; canton: string; path: string }[] }
@@ -84,6 +85,28 @@ function Places({ cantons, province }: { cantons: Canton[]; province: string }) 
   );
 }
 
+/** Cuándo se espera más lluvia. Las barras comparan las partes del día entre sí; lo mismo lo dice el título. */
+function When({ day, place, canton }: { day: RainDay; place: string; canton?: string }) {
+  const found = rainParts(day, Date.now(), canton);
+  if (!found) return null;
+  const max = Math.max(...found.parts.map((p) => p.mm));
+  return (
+    <section className="pub-when" aria-labelledby="lluvia-cuando">
+      <h3 className="pub-item__title" id="lluvia-cuando">{found.summary}</h3>
+      <p className="pub-item__meta">{place}. Hora aproximada.</p>
+      <ul>
+        {found.parts.map((p) => (
+          <li key={p.name} className={p.strong ? 'pub-when--strong' : undefined}>
+            <strong>{p.name}</strong>
+            <span className="pub-when__bar" aria-hidden="true"><i style={{ width: `${Math.max(2, (p.mm / max) * 100)}%` }} /></span>
+            <span className="pub-item__meta">{p.hours}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** Dónde se espera lluvia: el mapa arriba, la respuesta en una frase y los lugares debajo. */
 export default function Lluvia({ province, onProvince, side, onOpenAlerts }: { province: string; onProvince: (p: string) => void; side: boolean; onOpenAlerts: () => void }) {
   const rain = useRain(province);
@@ -107,6 +130,8 @@ export default function Lluvia({ province, onProvince, side, onOpenAlerts }: { p
   const by = (level: RainLevel) => day.cantons.filter((c) => c.level === level).sort((a, b) => a.canton.localeCompare(b.canton, 'es'));
   const less = day.cantons.filter((c) => c.level === null).sort((a, b) => a.canton.localeCompare(b.canton, 'es'));
   const picked = day.cantons.find((c) => key(c) === chosen);
+
+  const pickedWhen = picked && rainParts(day, Date.now(), picked.canton)?.summary;
 
   const map = (
     <div className="pub-split__map pub-stack pub-rainmap">
@@ -139,7 +164,7 @@ export default function Lluvia({ province, onProvince, side, onOpenAlerts }: { p
       </ul>
       <p className="pub-item__meta" role="status">
         {picked && province
-          ? <><strong>{picked.canton}:</strong> {picked.level ? LEVEL_LABEL[picked.level].toLowerCase() : 'menos lluvia que el nivel medio'}.</>
+          ? <><strong>{picked.canton}:</strong> {picked.level ? LEVEL_LABEL[picked.level].toLowerCase() : 'menos lluvia que el nivel medio'}.{pickedWhen && ` ${pickedWhen}.`}</>
           : province ? 'Toca un cantón para ver su nivel.' : 'Toca el mapa para acercarte a una provincia.'}
       </p>
       {province && <div><Button variant="quiet" compact icon={ZoomOut} onClick={() => onProvince('')}>Ver todo el país</Button></div>}
@@ -155,6 +180,7 @@ export default function Lluvia({ province, onProvince, side, onOpenAlerts }: { p
           <p className="pub-item__meta">{label}, {dayName(day.date)}</p>
         </div>
         <KeyPoints points={rainPoints(rain.days, at, province)} />
+        {province && <When day={day} place={picked?.canton ?? province} canton={picked?.canton} />}
         {rain.alerts.length > 0 && (
           <p className="pub-rainalert">
             <TriangleAlert size={22} strokeWidth={2.25} aria-hidden="true" />
