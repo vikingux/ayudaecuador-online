@@ -19,9 +19,10 @@ const ESPERADO: Record<string, [estado: string, canton: string]> = {
   'v-59': ['en_evaluacion', '0901'],
   'v-74': ['escalada', '1301'],
   'v-75': ['cerrada_total', '1308'],
+  'v-76': ['vigente', '0806'],
 };
 const registros = new Map(EL_NINO_2026_RECORDS.map((r) => [r.id, r]));
-const MEDIO: Record<string, string> = { 'v-59': 'El Universo', 'v-74': 'El Diario', 'v-75': 'El Telégrafo' };
+const MEDIO: Record<string, string> = { 'v-59': 'El Universo', 'v-74': 'El Diario', 'v-75': 'El Telégrafo', 'v-76': 'Metro Ecuador' };
 const parroquias = (province: string) => {
   const mapa = path.resolve(import.meta.dirname, '../public/geo/parroquias', `${PROVINCES[province].code}.geojson`);
   return readBoundaries(JSON.parse(fs.readFileSync(mapa, 'utf8')).features).parishes;
@@ -63,6 +64,14 @@ describe('emergencias del 25 de diciembre', { timeout: 60000 }, () => {
     for (const sector of [/Miraflores Alto/, /La Libertad 2/]) for (const texto of [title, summary, lugar!]) assert.match(texto, sector);
     assert.match(summary, /calle Chimborazo/);
     assert.match(summary, /911/);
+  });
+
+  it('el desbordamiento del 26 en Atacames no borra el del 25', () => {
+    const [antes, ahora] = ['v-57', 'v-76'].map((id) => registros.get(id)!);
+    assert.ok(antes.published_at < ahora.published_at);
+    assert.match(antes.summary, /18 de Febrero/);
+    assert.match(ahora.summary, /madrugada del 26 de diciembre/);
+    assert.match(ahora.summary, /confirma antes de salir/);
   });
 
   it('Guayaquil queda al día y conserva el aviso anterior', () => {
