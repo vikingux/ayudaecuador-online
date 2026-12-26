@@ -24,7 +24,7 @@ export interface PublicMapProps {
 export const COUNTRY = { lat: -1.45, lng: -78.9 };
 /** Nivel de calle: se leen los nombres y se ve la cuadra. */
 export const STREET_ZOOM = 16;
-export const LINE = { closed: '#c4161c', trouble: '#7a4b00', center: '#0a4a9e' };
+export const LINE = { closed: '#c4161c', trouble: '#c26700', center: '#0a4a9e' };
 const MERGE_PX = 40;
 
 export const stretchOf = (p: MapPoint) => (p.stretch ? ROAD_STRETCHES[p.stretch] : undefined);

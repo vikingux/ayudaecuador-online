@@ -128,6 +128,8 @@ test.describe('borradores privados en este navegador', () => {
     await guardar.click();
     await expect(borrador(page)).toContainText('Tienes un borrador guardado');
     await borrador(page).getByRole('button', { name: 'Continuar borrador' }).click();
+    // Abrir el borrador toma un momento: si se escribe antes, el texto guardado tapa el nuevo
+    await expect(page.getByLabel('Cuéntanos más (opcional)')).toHaveValue(PRIVADO.detalle);
     await page.getByLabel('Cuéntanos más (opcional)').fill('Borrador incompleto corregido');
     await guardar.click();
     await expect(borrador(page)).toContainText('Tienes un borrador guardado');

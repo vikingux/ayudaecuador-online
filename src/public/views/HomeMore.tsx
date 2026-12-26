@@ -1,29 +1,60 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
-import { formatWhen, GENERAL_GOODS, isOld, useAsking, useSituation, type Item, type Layer } from '../data';
+import { ChevronRight, CloudRain, House, TrafficCone, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { formatWhen, GENERAL_GOODS, isOld, useAsking, useRain, useSituation, type Item, type Layer } from '../data';
 import { ItemList } from '../ItemList';
 import { useWall, WallPosts } from '../WallPosts';
-import { ButtonLink, Call911, LoadError, Skeleton } from '../design/ui';
+import { ButtonLink, LoadError, Skeleton } from '../design/ui';
 
 const newest = (items: Item[]) => items.reduce((last, i) => (i.at > last ? i.at : last), '');
+const GOODS = GENERAL_GOODS.join(', ').toLowerCase();
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 function NewsRow({
-  to, name, layer, empty, say,
-}: { to: string; name: string; layer: Layer; empty: string; say: (items: Item[]) => string }) {
+  to, name, icon: Icon, layer, empty, say,
+}: { to: string; name: string; icon: LucideIcon; layer: Layer; empty: string; say: (items: Item[]) => string }) {
   const { items } = layer;
   const saved = to === 'albergues' && layer.fromCache;
   if (!items) return <li>{layer.failed ? <LoadError what={name.toLowerCase()} onRetry={layer.retry} /> : <Skeleton rows={1} />}</li>;
   return (
     <li>
-      <a className="pub-news__row" href={`#${to}`}>
-        <h3 className="pub-news__name">{name}</h3>
-        <p>{items?.length ? say(items) : saved ? 'La copia disponible no tiene albergues registrados. Puede haber registros nuevos.' : empty}</p>
-        {to === 'albergues' && (saved || items?.some(isOld)) && <p className="pub-item__meta">Los datos pueden haber cambiado. Confirma antes de ir.</p>}
-        {layer.savedAt && <p className="pub-item__meta">Última descarga: {formatWhen(layer.savedAt)}</p>}
-        {layer.storageFailed && <p className="pub-state pub-state--warn">No pudimos guardar una copia en este dispositivo.</p>}
-        {!!items?.length && <p className="pub-item__meta">Último dato: {formatWhen(newest(items)).toLowerCase()}</p>}
-        <ArrowRight size={24} strokeWidth={2.5} aria-hidden="true" />
+      <a className="pub-now" href={`#${to}`}>
+        <Icon className={items.length && to !== 'albergues' ? 'pub-now__sign pub-now__sign--on' : 'pub-now__sign'} size={26} strokeWidth={2.25} aria-hidden="true" />
+        <div>
+          <h3 className="pub-news__name">{name}</h3>
+          <p>{items?.length ? say(items) : saved ? 'La copia disponible no tiene albergues registrados. Puede haber registros nuevos.' : empty}</p>
+          {to === 'albergues' && (saved || items?.some(isOld)) && <p className="pub-item__meta">Los datos pueden haber cambiado. Confirma antes de ir.</p>}
+          {saved && layer.savedAt && <p className="pub-item__meta">Última descarga: {formatWhen(layer.savedAt)}</p>}
+          {layer.storageFailed && <p className="pub-state pub-state--warn">No pudimos guardar una copia en este dispositivo.</p>}
+          {!!items?.length && <p className="pub-item__meta">Último dato: {formatWhen(newest(items)).toLowerCase()}</p>}
+        </div>
+        <ChevronRight size={22} strokeWidth={2.25} aria-hidden="true" />
+      </a>
+    </li>
+  );
+}
+
+/** Hoy, en una frase. Si no hay un pronóstico al día, la fila igual lleva a la página. */
+function RainRow() {
+  const rain = useRain('');
+  const cantons = rain?.days[0].cantons ?? [];
+  const strong = cantons.filter((c) => c.level === 'muy_alto').length;
+  const high = cantons.filter((c) => c.level === 'alto').length;
+  if (rain === undefined) return <li><Skeleton rows={1} /></li>;
+  return (
+    <li>
+      <a className="pub-now" href="#lluvia">
+        <CloudRain className={strong ? 'pub-now__sign pub-now__sign--on' : 'pub-now__sign'} size={26} strokeWidth={2.25} aria-hidden="true" />
+        <div>
+          <h3 className="pub-news__name">Lluvia</h3>
+          <p>
+            {!rain ? 'No tenemos un pronóstico al día.'
+              : strong ? `Hoy se espera lluvia muy alta en ${count(strong, 'cantón', 'cantones')}.`
+                : high ? `Hoy se espera lluvia alta en ${count(high, 'cantón', 'cantones')}.`
+                  : 'Hoy no se espera lluvia alta. Eso no significa que no haya peligro.'}
+          </p>
+          {rain && <p className="pub-item__meta">Pronóstico, no alerta oficial. Mira el mapa.</p>}
+        </div>
+        <ChevronRight size={22} strokeWidth={2.25} aria-hidden="true" />
       </a>
     </li>
   );
@@ -32,17 +63,20 @@ function NewsRow({
 function News() {
   const { vias, albergues, alertas } = useSituation();
   return (
-    <ul className="pub-news">
+    <ul className="pub-nows">
       <NewsRow
         to="alertas"
         name="Alertas"
+        icon={TriangleAlert}
         layer={alertas}
         empty="No tenemos alertas registradas."
         say={([first, ...rest]) => `${first.title}.${rest.length ? ` Hay ${count(rest.length, 'aviso', 'avisos')} más.` : ''}`}
       />
+      <RainRow />
       <NewsRow
         to="vias"
         name="Vías"
+        icon={TrafficCone}
         layer={vias}
         empty="No tenemos vías cerradas registradas. Confirma antes de viajar."
         say={(items) => {
@@ -54,6 +88,7 @@ function News() {
       <NewsRow
         to="albergues"
         name="Albergues"
+        icon={House}
         layer={albergues}
         empty="No tenemos albergues confirmados."
         say={(items) => (items.length === 1
@@ -97,9 +132,9 @@ function Asking() {
   );
 }
 
-/** Lo que sigue a la primera pantalla. La situación se descarga solo si la persona baja hasta ahí. */
-export default function HomeMore() {
-  const news = useRef<HTMLElement>(null);
+/** Avisa cuando algo está por entrar en la pantalla, para no descargar lo que nadie va a ver. */
+function useNearScreen<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
   const [near, setNear] = useState(false);
   useEffect(() => {
     const watch = new IntersectionObserver(([entry]) => {
@@ -107,64 +142,45 @@ export default function HomeMore() {
       setNear(true);
       watch.disconnect();
     }, { rootMargin: '200px' });
-    watch.observe(news.current!);
+    watch.observe(ref.current!);
     return () => watch.disconnect();
   }, []);
+  return [ref, near] as const;
+}
 
+/** Lo último de alertas, vías y albergues. */
+export function Situation() {
+  const [ref, near] = useNearScreen<HTMLElement>();
   return (
-    <div className="pub-more">
+    <section className="pub-home__now" aria-labelledby="mas-situacion" ref={ref}>
+      <h2 className="pub-h2" id="mas-situacion">Qué está pasando</h2>
+      {near ? <News /> : <Skeleton rows={3} />}
+      <p className="pub-soft">Lo publicaron instituciones y medios. Puede cambiar en cualquier momento.</p>
+    </section>
+  );
+}
+
+/** Lo que conviene saber antes de pedir o donar, y lo que publican los centros y el equipo. */
+export default function HomeMore() {
+  const [ref, near] = useNearScreen<HTMLDivElement>();
+  return (
+    <div className="pub-more" ref={ref}>
       <Asking />
-      <section aria-labelledby="mas-donar">
-        <div className="pub-stack">
-          <h2 className="pub-h1--section" id="mas-donar">Dona lo que sí reciben</h2>
-          <p className="pub-prose">Esto aceptan casi todos los centros oficiales. Mira la dirección y el horario antes de salir. Aquí no recibimos dinero.</p>
+      <section className="pub-know" aria-label="Antes de empezar">
+        <div>
+          <h2 className="pub-h2">Si hay peligro ahora</h2>
+          <p>Llama primero al 911. Esta página no les avisa.</p>
         </div>
-        <div className="pub-stack pub-stack--loose">
-          <ul className="pub-bullets">
-            {GENERAL_GOODS.map((a) => <li key={a}><Check size={22} strokeWidth={2.75} aria-hidden="true" /> {a}</li>)}
-          </ul>
-          <div><ButtonLink href="#donar">Ver dónde donar</ButtonLink></div>
+        <div>
+          <h2 className="pub-h2">Si pides ayuda</h2>
+          <p>Te damos un código y una persona lee tu pedido. Puede llamarte. No sabemos cuánto va a tardar y no podemos asegurarte que llegue ayuda.</p>
         </div>
-      </section>
-
-      <section className="pub-band pub-band--soft" aria-labelledby="mas-situacion" ref={news}>
-        <div className="pub-stack">
-          <h2 className="pub-h1--section" id="mas-situacion">Cómo está la situación</h2>
-          <p className="pub-prose">Es lo que publicaron instituciones y medios. Puede cambiar en cualquier momento.</p>
-        </div>
-        <div className="pub-stack pub-stack--loose">
-          {near ? <News /> : <Skeleton rows={3} />}
-          <div><ButtonLink variant="quiet" href="#provincias">Ver mi provincia</ButtonLink></div>
+        <div>
+          <h2 className="pub-h2">Si vas a donar</h2>
+          <p>Casi todos los centros reciben: {GOODS}. Aquí no recibimos dinero.</p>
         </div>
       </section>
-
       {near && <WallPreview />}
-
-      <section className="pub-how" aria-labelledby="mas-como">
-        <h2 className="pub-h1--section" id="mas-como">Qué pasa cuando pides ayuda</h2>
-        <ol className="pub-steps">
-          <li>
-            <h3>Nos dices qué necesitas</h3>
-            <p>Dónde estás y un teléfono. Si puedes, una foto. No hace falta registrarse.</p>
-          </li>
-          <li>
-            <h3>Te damos un código</h3>
-            <p>Tu pedido queda guardado. Es privado: solo lo ve el equipo de coordinación.</p>
-          </li>
-          <li>
-            <h3>Una persona lo lee</h3>
-            <p>Puede llamarte al número que dejaste. No sabemos cuánto va a tardar y no podemos asegurarte que llegue ayuda.</p>
-          </li>
-        </ol>
-      </section>
-
-      <section className="pub-band pub-band--danger" aria-labelledby="mas-peligro">
-        <h2 className="pub-h1--section" id="mas-peligro">¿Hay peligro ahora?</h2>
-        <div className="pub-stack">
-          <p className="pub-prose">Para un rescate, un incendio o una emergencia médica, llama primero al 911. Esta página no les avisa.</p>
-          <div><Call911 variant="inverse" /></div>
-        </div>
-      </section>
     </div>
   );
 }

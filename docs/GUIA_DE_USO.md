@@ -13,12 +13,13 @@ Qué puede hacer cada persona y dónde está en la app. Para temas técnicos, le
 | Saber a dónde ir por agua, comida, salud o un lugar donde dormir | **Dónde hay ayuda**. También sale al elegir qué necesitas en **Necesito ayuda** |
 | Saber qué llevar y a dónde | **Quiero donar**. En la portada, **Lo que piden los centros** |
 | Avisar de una vía cerrada, una inundación o un daño | **Reportar** |
-| Ver vías, albergues, alertas y centros | **Ver el mapa de la emergencia** |
+| Ver vías, albergues, alertas y centros | **Mapa**, en el menú |
+| Saber qué pasa en mi provincia | **Tu provincia**, en el menú |
 | Buscar a una persona o mascota | **Busco a una persona**, al final de la página |
 | Contar que ayudé, con una foto | **Contar que ayudé** |
 | Pedir ayuda sin señal | **Necesito ayuda** → **¿Sin señal? Otra persona puede llevar tu pedido** |
 | Sacar pedidos de una zona sin señal | **Llevar pedidos desde zonas sin señal**, al final de la página |
-| Registrar un centro de acopio | **Panel de información** → Centros y mapa → **Registrar un centro** |
+| Registrar un centro de acopio | **Panel del equipo**, al final de la página → Centros y mapa → **Registrar un centro** |
 
 - Los pedidos de ayuda son privados: solo los ven coordinación y administración.
 - El código del pedido sirve para identificarlo si hablas con el equipo. Guarda la clave privada por separado y nunca la compartas.

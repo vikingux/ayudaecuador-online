@@ -22,8 +22,8 @@ for (const rol of ['visitante', 'super_admin'] as const) {
         await abrir(hash);
         await page.waitForLoadState('networkidle');
         if (CON_MAPA.includes(hash)) {
-          // En el celular se abre primero la lista.
-          if (page.viewportSize()!.width < 1024) await page.getByRole('button', { name: /^(Ver mapa|Mapa)$/ }).click();
+          // En el celular, el mapa de la emergencia ya sale abierto; en los demás se abre primero la lista.
+          if (page.viewportSize()!.width < 1024 && hash !== 'mapa') await page.getByRole('button', { name: /^(Ver mapa|Mapa)$/ }).click();
           await expect(page.locator('.leaflet-marker-icon').first()).toBeVisible();
         }
         expect(await sinNombre(page), `controles sin nombre en #${hash}`).toEqual([]);

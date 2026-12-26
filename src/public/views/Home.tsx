@@ -1,36 +1,30 @@
-import { ArrowRight, Camera, ChartColumn, ClipboardCheck, LifeBuoy, Map as MapIcon, MapPin, Package, type LucideIcon } from 'lucide-react';
-import { useMapMode } from '../MapPanel';
-import HomeMore from './HomeMore';
+import { Camera, ChevronRight, LifeBuoy, Package, type LucideIcon } from 'lucide-react';
+import HomeMore, { Situation } from './HomeMore';
 
 function Sign({ to, icon: Icon, name, sub }: { to: string; icon: LucideIcon; name: string; sub: string }) {
-  const big = to === 'ayuda';
   return (
     <a className={`pub-sign pub-sign--${to}`} href={`#${to}`}>
-      <Icon size={big ? 52 : 36} strokeWidth={2} aria-hidden="true" />
+      <Icon size={to === 'ayuda' ? 44 : 28} strokeWidth={2} aria-hidden="true" />
       <span>
         <span className="pub-sign__name">{name}</span>
         <span className="pub-sign__sub">{sub}</span>
       </span>
-      <ArrowRight className="pub-sign__go" size={big ? 36 : 28} strokeWidth={2.75} aria-hidden="true" />
     </a>
   );
 }
 
-function Entry({ to, icon: Icon, name, sub }: { to: string; icon: LucideIcon; name: string; sub: string }) {
+function Door({ to, name }: { to: string; name: string }) {
   return (
-    <a className="pub-entry" href={`#${to}`}>
-      <Icon size={28} strokeWidth={2} aria-hidden="true" />
-      <span>
-        <span className="pub-entry__name">{name}</span>
-        <span className="pub-entry__sub">{sub}</span>
-      </span>
-      <ArrowRight className="pub-sign__go" size={24} strokeWidth={2.5} aria-hidden="true" />
-    </a>
+    <li>
+      <a className="pub-door" href={`#${to}`}>
+        {name}
+        <ChevronRight size={22} strokeWidth={2.25} aria-hidden="true" />
+      </a>
+    </li>
   );
 }
 
 export default function Home() {
-  const hasMap = useMapMode() !== 'none';
   return (
     <>
       <div className="pub-home">
@@ -41,14 +35,13 @@ export default function Home() {
         <nav className="pub-signs" aria-label="Qué quieres hacer">
           <Sign to="ayuda" icon={LifeBuoy} name="Necesito ayuda" sub="Agua, comida, medicinas o techo" />
           <Sign to="donar" icon={Package} name="Quiero donar" sub="Dónde y qué llevar" />
-          <Sign to="reportar" icon={Camera} name="Reportar" sub="Una vía, una inundación, un daño" />
+          <Sign to="reportar" icon={Camera} name="Reportar" sub="Una vía, un daño" />
         </nav>
-        <div className="pub-entries">
-          <Entry to="seguimiento" icon={ClipboardCheck} name="Consultar mi pedido" sub="Usa tu código y tu clave privada" />
-          <Entry to="donde-hay-ayuda" icon={MapPin} name="Dónde hay ayuda" sub="Lugares con agua, comida, salud o techo" />
-          <Entry to="mapa" icon={MapIcon} name={hasMap ? 'Ver el mapa de la emergencia' : 'Ver la lista de la emergencia'} sub="Vías cerradas, albergues, alertas y centros" />
-          <Entry to="panel" icon={ChartColumn} name="Panel de información" sub="Revisa los datos, sus fuentes y lo que se ha verificado" />
-        </div>
+        <ul className="pub-doors">
+          <Door to="donde-hay-ayuda" name="Dónde hay ayuda" />
+          <Door to="seguimiento" name="Consultar mi pedido" />
+        </ul>
+        <Situation />
       </div>
       <HomeMore />
     </>

@@ -1,13 +1,19 @@
 import { Component, lazy, Suspense, useSyncExternalStore, type ReactNode } from 'react';
+import { isAppPath, isPanelHash } from './lib/appRoutes';
 import { RELAY_HASH } from './lib/relayPacket';
+import NotFound from './public/NotFound';
 import PublicApp, { PUBLIC_VIEWS, type PublicView } from './public/PublicApp';
 
 const AdminApp = lazy(() => import('./AdminApp'));
 
-const readHash = () => window.location.hash.replace(/^#/, '');
-const onHash = (fn: () => void) => {
+const readLocation = () => `${window.location.pathname}#${window.location.hash.replace(/^#/, '')}`;
+const onLocation = (fn: () => void) => {
   window.addEventListener('hashchange', fn);
-  return () => window.removeEventListener('hashchange', fn);
+  window.addEventListener('popstate', fn);
+  return () => {
+    window.removeEventListener('hashchange', fn);
+    window.removeEventListener('popstate', fn);
+  };
 };
 
 /** Si el panel no se puede descargar (sin red), se explica en vez de dejar la pantalla en blanco. */
@@ -33,12 +39,14 @@ class PanelBoundary extends Component<{ children: ReactNode }, { failed: boolean
   }
 }
 
-/** Lo que está en PUBLIC_VIEWS (#ayuda, #donar, #mapa, #terminos, #privacidad…) es público. Todo lo demás (QR, enlaces viejos, #panel) abre el panel. */
+/** Lo que está en PUBLIC_VIEWS (#ayuda, #donar, #mapa, #terminos, #privacidad…) es público. El resto solo abre el panel si es una dirección suya conocida. */
 export default function Root() {
-  const hash = useSyncExternalStore(onHash, readHash);
-  if (hash in PUBLIC_VIEWS) return <PublicApp view={hash as PublicView} />;
+  const [path, hash] = useSyncExternalStore(onLocation, readLocation).split('#');
+  if (!isAppPath(path)) return <NotFound />;
+  if (Object.hasOwn(PUBLIC_VIEWS, hash)) return <PublicApp view={hash as PublicView} />;
   // El código de un pedido que alguien pide llevar: #relevo-123…
   if (hash.startsWith(RELAY_HASH)) return <PublicApp view="relevo" packet={hash.slice(RELAY_HASH.length)} />;
+  if (!isPanelHash(hash)) return <NotFound />;
   return (
     <PanelBoundary>
       <Suspense fallback={<div className="pub"><p className="pub-wrap pub-main" role="status">Cargando…</p></div>}>

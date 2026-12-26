@@ -1,28 +1,32 @@
-import { CloudRain, TriangleAlert } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { TriangleAlert } from 'lucide-react';
 import { INAMHI_TABLE, RAIN_CUTS, RAIN_LEVELS, type RainCuts, type RainLevel } from '../../data/rainLevels';
+import { loadBoundaries, type Boundaries } from '../../public/boundaries';
 import { formatWhen, useRain, type RainDay } from '../../public/data';
 import { Notice, OutLink } from '../../public/design/ui';
 import { More } from '../ui/admin';
+import RainMap, { rainColor } from './RainMap';
 
-const LEVEL_LABEL: Record<RainLevel, string> = { muy_alto: 'Lluvia muy alta', alto: 'Lluvia alta', medio: 'Lluvia media' };
+export const LEVEL_LABEL: Record<RainLevel, string> = { muy_alto: 'Lluvia muy alta', alto: 'Lluvia alta', medio: 'Lluvia media' };
 
 const dayFmt = new Intl.DateTimeFormat('es-EC', { timeZone: 'America/Guayaquil', weekday: 'long', day: 'numeric', month: 'long' });
-const dayName = (date: string) => dayFmt.format(new Date(`${date}T12:00:00-05:00`)).replace(',', '');
+export const dayName = (date: string) => dayFmt.format(new Date(`${date}T12:00:00-05:00`)).replace(',', '');
 
 /** El rango del nivel y no los milímetros de cada cantón: el modelo usa cuadros de unos 25 km y no da para tanto. */
-function range({ medio, alto, muy_alto: muyAlto }: RainCuts, level: RainLevel): string {
+export function range({ medio, alto, muy_alto: muyAlto }: RainCuts, level: RainLevel): string {
   if (level === 'muy_alto') return `${muyAlto}\u00a0mm o más`;
   return level === 'alto' ? `de ${alto} a ${muyAlto - 1}\u00a0mm` : `de ${medio} a ${alto - 1}\u00a0mm`;
 }
 
 const names = (items: RainDay['cantons']) => items.map((c) => c.canton).join(', ');
 
-function Day({ label, day, cuts }: { label: string; day: RainDay; cuts: RainCuts }) {
+function Day({ province, label, day, cuts, limits }: { province: string; label: string; day: RainDay; cuts: RainCuts; limits: Boundaries | null }) {
   const sorted = [...day.cantons].sort((a, b) => a.canton.localeCompare(b.canton, 'es'));
   const below = sorted.filter((c) => c.level === null);
   return (
     <div className="pub-stack">
       <h3 className="pub-item__title">{label}, {dayName(day.date)}</h3>
+      {limits && <RainMap province={province} label={label} limits={limits} day={day} />}
       {below.length < sorted.length && (
         <ul className="pub-stack">
           {RAIN_LEVELS.map((level) => {
@@ -30,7 +34,7 @@ function Day({ label, day, cuts }: { label: string; day: RainDay; cuts: RainCuts
             return items.length > 0 && (
               <li key={level}>
                 <p className={`pub-state${level === 'medio' ? '' : ' pub-state--warn'}`}>
-                  <CloudRain size={20} strokeWidth={2.25} aria-hidden="true" />
+                  <span className={`pub-rain__key ${rainColor(level)}`} aria-hidden="true" />
                   {LEVEL_LABEL[level]}: {range(cuts, level)}
                 </p>
                 <p className="pub-prose">{names(items)}</p>
@@ -51,9 +55,22 @@ function Day({ label, day, cuts }: { label: string; day: RainDay; cuts: RainCuts
   );
 }
 
+/** Los límites de la provincia elegida. Si no llegan, no hay mapa y queda la lista. */
+export function useLimits(province: string, wanted: boolean): Boundaries | null {
+  const [found, setFound] = useState<{ province: string; limits: Boundaries } | null>(null);
+  useEffect(() => {
+    if (!wanted) return undefined;
+    let alive = true;
+    loadBoundaries(province).then((limits) => alive && setFound({ province, limits }), () => {});
+    return () => { alive = false; };
+  }, [province, wanted]);
+  return found?.province === province ? found.limits : null;
+}
+
 /** Lluvia prevista por cantón. Si no hay un pronóstico vigente no ocupa lugar ni dice nada. */
 export default function RainForecast({ province, onOpenAlerts }: { province: string; onOpenAlerts: () => void }) {
   const rain = useRain(province);
+  const limits = useLimits(province, !!rain);
   if (!rain) return null;
   const cuts = RAIN_CUTS[province];
   return (
@@ -82,8 +99,8 @@ export default function RainForecast({ province, onOpenAlerts }: { province: str
         Que se espere poca lluvia no significa que no haya peligro: el pronóstico no ve cada barrio ni cómo están los ríos y el suelo.
       </p>
       <div className="pub-provincia__feeds">
-        <Day label="Hoy" day={rain.days[0]} cuts={cuts} />
-        <Day label="Mañana" day={rain.days[1]} cuts={cuts} />
+        <Day label="Hoy" day={rain.days[0]} cuts={cuts} limits={limits} province={province} />
+        <Day label="Mañana" day={rain.days[1]} cuts={cuts} limits={limits} province={province} />
       </div>
       <More summary="Cómo se ponen los niveles">
         <p>

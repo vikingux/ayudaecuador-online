@@ -4,10 +4,15 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
+import {PUBLIC_ORIGIN} from './src/lib/publicSite.ts';
 
 export default defineConfig(() => {
   return {
     plugins: [
+      {
+        name: 'public-site-url',
+        transformIndexHtml: (html: string) => html.replaceAll('%PUBLIC_ORIGIN%', PUBLIC_ORIGIN),
+      },
       react(),
       tailwindcss(),
       VitePWA({
@@ -48,6 +53,8 @@ export default defineConfig(() => {
         workbox: {
           // El servidor resuelve estos enlaces y puede devolver 302, 404 o 410.
           navigateFallbackDenylist: [/^\/r\//i, /^\/api\//i],
+          // Solo la portada usa el respaldo de la app: las rutas desconocidas deben llegar al 404 real.
+          navigateFallbackAllowlist: [/^\/(?:index\.html)?(?:\?.*)?$/],
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,txt}'],
           maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
           // El panel pesa más que toda la app pública: no se descarga por adelantado,
@@ -69,7 +76,17 @@ export default defineConfig(() => {
               handler: 'StaleWhileRevalidate',
               options: {
                 cacheName: 'ayudaec-limites',
-                expiration: { maxEntries: 24 },
+                expiration: { maxEntries: 25 },
+                cacheableResponse: { statuses: [200] },
+              },
+            },
+            {
+              // Dibujo de los cantones para el mapa de lluvia: sirve sin señal a quien ya lo abrió
+              urlPattern: /\/geo\/cantones-dibujo\.json$/,
+              handler: 'StaleWhileRevalidate',
+              options: {
+                cacheName: 'ayudaec-limites',
+                expiration: { maxEntries: 25 },
                 cacheableResponse: { statuses: [200] },
               },
             },

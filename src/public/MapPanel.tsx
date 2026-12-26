@@ -61,18 +61,25 @@ interface MapPanelProps {
   label: string;
   /** En el teléfono, «Ver mapa» es la acción principal mientras el mapa está cerrado. */
   primaryAction?: boolean;
+  /** En el teléfono, el mapa ya sale abierto y el botón para ocultarlo va debajo. */
+  startOpen?: boolean;
+  /** Qué significa cada punto. Va junto al mapa, siempre a la vista. */
+  legend?: ReactNode;
+  /** Lo que el mapa no muestra. Va encima, para que nadie crea que el mapa lo dice todo. */
+  notice?: ReactNode;
 }
 
 export const MapPanel = (props: MapPanelProps) => <MapBoundary><Panel {...props} /></MapBoundary>;
 
 /**
- * El mapa gasta datos: en el teléfono espera un toque, y una vez creado se esconde en vez de destruirse.
+ * El mapa gasta datos: en el teléfono espera un toque, salvo donde es lo principal de la página (`startOpen`).
+ * Una vez creado se esconde en vez de destruirse.
  */
 function Panel({
-  mode, items, from, fit, province, selected, onSelect, label, primaryAction,
+  mode, items, from, fit, province, selected, onSelect, label, primaryAction, startOpen = false, legend, notice,
 }: MapPanelProps) {
-  const [open, setOpen] = useState(false);
-  const [made, setMade] = useState(false);
+  const [open, setOpen] = useState(startOpen);
+  const [made, setMade] = useState(startOpen);
   const points = useMemo(
     () => items.flatMap((i) => (i.point
       ? [{ id: i.id, title: i.title, stretch: i.stretch, kind: i.accepts || i.gives ? 'center' as const : i.state?.tone === 'danger' ? 'closed' as const : 'trouble' as const, ...i.point }]
@@ -87,22 +94,25 @@ function Panel({
   if (mode === 'none') return null;
   const chosen = mode === 'tap' && items.find((i) => i.id === selected && i.point);
   const visible = mode === 'side' || open;
+  const toggle = mode === 'tap' && (
+    <Button
+      variant={primaryAction && !open ? 'primary' : 'quiet'}
+      wide={!startOpen || !open}
+      compact={startOpen && open}
+      icon={MapIcon}
+      aria-expanded={open}
+      onClick={() => {
+        setOpen(!open);
+        setMade(true);
+      }}
+    >
+      {open ? 'Ocultar mapa' : 'Ver mapa'}
+    </Button>
+  );
   return (
     <div className="pub-split__map pub-stack" hidden={mode === 'tap' && !points.length && !zoned && !routed}>
-      {mode === 'tap' && (
-        <Button
-          variant={primaryAction && !open ? 'primary' : 'quiet'}
-          wide
-          icon={MapIcon}
-          aria-expanded={open}
-          onClick={() => {
-            setOpen(!open);
-            setMade(true);
-          }}
-        >
-          {open ? 'Ocultar mapa' : 'Ver mapa'}
-        </Button>
-      )}
+      {!startOpen && toggle}
+      {visible && notice}
       {(mode === 'side' || made) && (
         <div className="pub-map" role="region" aria-label={label} hidden={!visible}>
           <div className="pub-map__canvas">
@@ -131,6 +141,12 @@ function Panel({
               )}
             </div>
           )}
+        </div>
+      )}
+      {(legend || startOpen) && (
+        <div className="pub-map__foot">
+          {visible && legend}
+          {startOpen && toggle}
         </div>
       )}
     </div>

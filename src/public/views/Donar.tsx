@@ -78,7 +78,7 @@ export default function Donar({ near }: { near: Near }) {
           <div><ButtonLink variant="quiet" href="#ya-ayude">Contar que ayudé</ButtonLink></div>
         </section>
         <div className="pub-stack" style={{ gap: 0, justifyItems: 'start' }}>
-          <a className="pub-link" href="#mapa">Ver todo en el mapa y datos de la emergencia</a>
+          <a className="pub-link" href="#necesidades">Ver en el mapa lo que se necesita</a>
         </div>
       </div>
 

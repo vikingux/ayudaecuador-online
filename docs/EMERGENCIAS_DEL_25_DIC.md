@@ -1,6 +1,6 @@
 # Emergencias del 25 de diciembre
 
-Ocho registros nuevos de Esmeraldas y uno al día de Guayaquil. Recopilado por Polimétrica; cada registro lleva como fuente al medio que lo publicó. Los comprueba `tests/emergencias-del-25.test.ts`.
+Ocho registros nuevos de Esmeraldas, uno nuevo de Progreso y uno al día de Guayaquil. Recopilado por Polimétrica; cada registro lleva como fuente al medio que lo publicó. Los comprueba `tests/emergencias-del-25.test.ts`.
 
 | Registro | Qué dice | Estado |
 |---|---|---|
@@ -12,9 +12,29 @@ Ocho registros nuevos de Esmeraldas y uno al día de Guayaquil. Recopilado por P
 | `v-56` | Siete sectores inundados en Esmeraldas | `vigente` |
 | `v-57` | Río Atacames y estero Same desbordados | `vigente` |
 | `v-58` | Ríos Repartidero y Sálima desbordados, Muisne | `vigente` |
+| `v-59` | Socavón en el desvío a Sabana Grande, Progreso (Guayaquil) | `en_evaluacion` |
 | `v-26` | Guayaquil: unos 20 sectores con agua. Lo anterior queda en `earlier` | `en_monitoreo` |
 
-- **De quién es el dato.** Esmeraldas: reporte de la Secretaría de Gestión de Riesgos, publicado por Teleamazonas a las 11:18. El Universo y Extra publicaron el mismo reporte. Guayaquil: El Universo, a las 09:03.
-- **Qué confirmar primero.** Los cierres de la E15 (`v-51` y `v-52`): pueden abrirse el mismo día.
+- **De quién es el dato.** Esmeraldas: reporte de la Secretaría de Gestión de Riesgos, publicado por Teleamazonas a las 11:18. El Universo y Extra publicaron el mismo reporte. Guayaquil: El Universo, a las 09:03. Progreso: El Universo, a las 12:33.
+- **Qué confirmar primero.** Los cierres de la E15 (`v-51` y `v-52`): pueden abrirse el mismo día. De `v-59` la nota no dice si hay paso: por eso va «en evaluación».
 - **Ruta alterna.** Extra menciona la vía Refinería para `v-53`, pero también dice que se suspendió el paso cerca de la Refinería por el agua. Por eso no se anota.
 - **Sin punto.** Las fuentes nombran sectores, no un lugar exacto. El mapa pinta el cantón o la parroquia.
+
+## Esmeraldas, corte de la tarde
+
+Seis registros nuevos: cinco de El Universo (12:52 y 14:09) y uno de Teleamazonas (15:56). Los comprueba `tests/esmeraldas-tarde-del-25.test.ts`.
+
+| Registro | Qué dice | Estado |
+|---|---|---|
+| `v-60` | Camarones – Esmeraldas, por deslizamientos | `cerrada_total` |
+| `v-61` | Tres tramos en la ciudad: Julio Estupiñán, la refinería y San Pedro | `cerrada_total` |
+| `v-62` | Río desbordado en la parroquia Cube, Quinindé | `vigente` |
+| `v-63` | Deslizamientos con viviendas colapsadas y ocho fallecidos en la ciudad | `escalada` |
+| `v-64` | E15 en Súa – Tonchigüe – Same y en Tacusa – El Porvenir | `cerrada_total` |
+| `v-65` | Agua en la planta de agua potable | `en_monitoreo` |
+
+- **`v-60` y `v-51` pueden hablar del mismo corredor.** La nota no nombra Pines ni Colope, así que quedan separados. Al reabrir, hay que revisar los dos.
+- **Qué confirmar primero.** `v-60` y `v-61`: hay maquinaria trabajando y pueden abrirse el mismo día.
+- **`v-63` no da datos de las víctimas.** Solo la cifra que publicaron el ECU 911, los bomberos y la Policía. Puede cambiar.
+- **`v-65`.** La nota no dice si hay cortes de agua, y el registro lo aclara.
+- **Albergues.** El Gobierno anunció alojamientos y cocinas comunitarias, pero sin nombres ni direcciones. No se registran hasta saber dónde están.

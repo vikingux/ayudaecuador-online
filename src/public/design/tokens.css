@@ -57,6 +57,12 @@
   --pub-warn: #7a4b00;
   --pub-warn-tint: #fff3cf;
   --pub-on-fill: #ffffff;
+
+  /* Lluvia prevista, de menos a más. Son los colores de la tabla del INAMHI */
+  --pub-rain-low: #dfe4eb;
+  --pub-rain-mid: #ffd84a;
+  --pub-rain-high: #f58a1c;
+  --pub-rain-top: #c4161c;
 }
 
 html[data-theme='sepia'] .pub {
@@ -70,6 +76,7 @@ html[data-theme='sepia'] .pub {
   --pub-danger-tint: #fae3da;
   --pub-success-tint: #e3eeda;
   --pub-warn-tint: #fce9b8;
+  --pub-rain-low: #d6d4cd;
 }
 
 html[data-theme='dark'] .pub {
@@ -91,6 +98,7 @@ html[data-theme='dark'] .pub {
   --pub-success-tint: #12301f;
   --pub-warn: #ffd66b;
   --pub-warn-tint: #33290f;
+  --pub-rain-low: #344156;
 }
 
 html[data-contrast='high'] .pub {

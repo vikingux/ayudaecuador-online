@@ -6,25 +6,26 @@ Vale para `src/public/` y para el panel del equipo (`src/AdminApp.tsx`), que usa
 
 ## Principios
 
-1. **La portada primero pregunta.** La primera pantalla tiene tres acciones, tres entradas más discretas (dónde hay ayuda, mapa y panel) y el 911. Ninguna cifra. Lo demás va más abajo, para quien quiera leer.
+1. **La portada primero pregunta.** La primera pantalla tiene tres acciones, dos entradas más discretas (dónde hay ayuda y consultar mi pedido) y el 911. Enseguida, cómo está la situación. Cada enlace sale una sola vez.
 2. **Una decisión a la vez.** Una pantalla, una acción principal. Los detalles se abren al tocarlos.
 3. **La letra manda.** La jerarquía sale del tamaño y del peso, no de cajas ni adornos.
 4. **Sin señal también sirve.** Todo funciona como lista. El mapa es un extra y nunca puede romper la página.
 5. **Decir solo lo que sabemos.** Cada dato lleva su fecha y su fuente. Si falta algo, se dice.
 
-La idea visual son las **señales de carretera**: amarillo con negro para pedir ayuda, azul para donar, blanco para reportar. El borde interior de señal se usa solo en esos tres botones.
+La idea visual son las **señales de carretera**: amarillo con negro para pedir ayuda, azul para donar, blanco para reportar. Van planos, sin borde interior ni flecha.
 
 ## Pantallas
 
 | Dirección | Para qué |
 |---|---|
-| `#` | Elegir: ayuda, donar o reportar. Más abajo: qué donar, situación, cómo funciona y peligro |
+| `#` | Elegir: ayuda, donar o reportar. Después, la situación y tres textos cortos: peligro, pedir y donar |
 | `#ayuda`, `#reportar` | Formularios privados con fotos (van a `/api/v1/quick-reports`) |
 | `#donde-hay-ayuda` | A dónde ir a recibir agua, comida, salud o techo. Solo lo confirmado y vigente. Al final explica cómo funciona la lista y cómo agregar un centro. Lo que se dona va en `#donar` |
 | `#donar` | Qué llevar y a dónde |
-| `#mapa` | Dónde está cada cosa: centros, albergues, vías, alertas y necesidades |
+| `#mapa` | Qué está pasando: vías, lluvia, alertas y albergues, un tema a la vez y con el mapa arriba |
 | `#datos` | Los mismos registros para medios e instituciones: resumen, descarga, cómo citar y API |
-| `#vias`, `#albergues`, `#alertas`, `#necesidades` | Abren `#mapa` con esa capa elegida |
+| `#vias`, `#lluvia`, `#alertas`, `#albergues` | Abren `#mapa` con ese tema elegido |
+| `#necesidades` | El mismo mapa para quien quiere donar: lo que se necesita y los centros |
 | `#provincias` | Qué pasa en una provincia: alertas, vías y puntos de donación. En el teléfono, el mapa dibujado va después de las vías |
 | `#relevo` | Llevar pedidos de ayuda desde una zona sin señal. Los pasos de quien pide ayuda van plegados en `#ayuda`, no en la portada. `#relevo-…` es el código de un pedido |
 | `#quienes-somos` | Quiénes somos, de dónde salen los datos y contacto |
@@ -65,6 +66,7 @@ En `src/public/design/ui.tsx`:
 
 - `Button`, `ButtonLink`: `primary` (uno por pantalla), `quiet`, `danger` (solo 911), `inverse` (sobre rojo).
 - `Call911`: siempre visible en la cabecera.
+- Menú (`.pub-bar` en `PublicApp.tsx`): en el teléfono va fijo abajo y tiene dos lados: «Ayuda» (pedir, donar, reportar) e «Información» (`#mapa` y sus temas). A «Tu provincia» se llega desde Información. No sale en los formularios. Desde 64 rem lo reemplaza el de arriba.
 - `Field`, `ChoiceGroup`, `FieldError`: etiqueta visible, ayuda debajo y error junto al campo, con palabras.
 - `PhotoPicker`: cámara o galería, hasta 3 fotos. Se reducen en el teléfono antes de enviar.
 - `Notice`: `danger`, `alarm`, `warn`, `success`, `info`. Como mucho uno a la vista.
@@ -78,23 +80,27 @@ Compartidos por Donar y Mapa:
 
 ## Portada, más abajo
 
-- Cada sección tiene su propia forma: lista con marcas, filas de noticias, pasos numerados y franja roja. No se repite un mismo molde.
-- **Franjas** (`.pub-band`): `soft` para la situación y `danger` para el 911, una de cada una. Van de borde a borde.
-- **Números grandes** solo si hay un orden real, como los tres pasos. Nunca para lucir cifras.
-- La situación se descarga al bajar hasta ella y siempre dice de cuándo es. La portada no carga el mapa.
+- Texto corto: lo que ya dice otra página no se repite aquí.
+- Sin franjas de color, cajas ni números grandes. Separan las líneas finas y el espacio.
+- En pantalla grande, la situación va a la derecha de las acciones.
+- La situación se descarga cuando está por verse y siempre dice de cuándo es. La portada no carga el mapa.
 - Los consejos de seguridad necesitan una fuente. Sin fuente, solo se dice que llamen al 911.
 
 ## Mapa
 
 - **Una capa a la vez**, con su cantidad calculada de los datos cargados. La provincia filtra todas.
 - **Lista y mapa van juntos:** elegir en uno muestra lo mismo en el otro.
-- **Pantalla grande:** lista a la izquierda, mapa fijo a la derecha. **Teléfono:** lista, con el botón «Ver mapa» encima. El mapa no se descarga hasta tocarlo, para cuidar datos.
-- **Puntos:** azul, centro; rojo, vía cerrada; blanco, vía con problemas; amarillo y más grande, el elegido. Cambian también de dibujo, no solo de color.
+- **Pantalla grande:** lista a la izquierda, mapa fijo a la derecha. **Teléfono:** el mapa arriba, en la primera pantalla, con los temas en una fila de iconos, todos a la vista, y la lista debajo. En `#mapa` ya sale abierto. Con el ahorro de datos activo, y en las demás páginas, espera un toque en «Ver mapa».
+- **Puntos:** azul, centro; rojo, vía cerrada; naranja, vía con problemas; amarillo y más grande, el elegido. Cambian también de dibujo, no solo de color. En las vías, la leyenda va junto al mapa.
+- **Puntos clave** (`keyPoints.ts`): debajo del mapa, una tabla de hasta seis renglones con lo que hay que saber de cada tema. Sale de los mismos datos de la lista y siempre termina con qué cuidar. El detalle va después.
+- **Orden de los temas:** vías, lluvia, alertas y albergues. `#mapa` abre en las vías. Los nombres van en una sola línea.
+- **Lluvia** (`views/Lluvia.tsx`): todo el país por cantón, hoy y mañana. Al tocar un cantón el mapa se acerca a su provincia. El dibujo es `public/geo/cantones-dibujo.json` (24 KB comprimido), que sale de `scripts/cantones-dibujo.ts`. Siempre dice que es un pronóstico y no una alerta, y que poca lluvia no significa que no haya peligro.
+- **Fondo apagado,** para que manden los puntos y las vías.
 - **Grupos:** los puntos que se taparían se juntan con su número. Al tocar, el mapa se acerca.
 - **Manda la dirección escrita.** «Cómo llegar» usa la dirección, no las coordenadas, y se avisa que los puntos son aproximados.
 - **Límites solo con una provincia elegida:** en negro al 50 % y fino, para contrastar con el agua sin tapar los puntos. Las parroquias salen punteadas al acercar. Al tocar, dice el cantón y la parroquia. Se descarga solo esa provincia, y si falla el mapa sigue igual.
 - **Zona de una alerta:** al elegirla, se pinta en ámbar el cantón o la parroquia que nombra la fuente. Si no nombra ninguno, va la provincia entera y se dice. Siempre se avisa que lo que queda sin color también puede tener riesgo.
-- **Nunca se inventa un punto.** Lo que no tiene lugar exacto queda en la lista y se dice.
+- **Nunca se inventa un punto.** Lo que no tiene lugar exacto queda en la lista, y se avisa encima del mapa: cuántos faltan y, en las vías, cuántas están cerradas.
 - **El mapa es de OpenStreetMap,** sin clave ni costo. Google Maps solo se usa en enlaces, como «Cómo llegar».
 - **Si el mapa falla,** queda la lista y desaparece el botón.
 

@@ -6,8 +6,8 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 
 - **Rol:** visitante
 - **Cubre:** `#`
-- **Pasos:** abrir la web. Tocar cada una de las tres opciones, «Dónde hay ayuda» y el mapa, y volver al inicio cada vez.
-- **Resultado esperado:** se ve «¿Qué necesitas?» con «Necesito ayuda», «Quiero donar» y «Reportar». Cada opción abre su página. El 911 está siempre a la vista. La situación del país carga al bajar.
+- **Pasos:** abrir la web. Tocar cada una de las tres opciones, «Consultar mi pedido», «Dónde hay ayuda» y, en el menú, «Información». Volver al inicio cada vez.
+- **Resultado esperado:** se ve «¿Qué necesitas?» con «Necesito ayuda», «Quiero donar» y «Reportar». Cada opción abre su página. El 911 está siempre a la vista. En el teléfono el menú está abajo, con dos entradas («Ayuda» e «Información»), y desaparece al llenar un formulario; en pantalla grande está arriba. La situación del país carga cuando está por verse.
 
 ## PUB-02 · Pedir ayuda
 
@@ -52,29 +52,43 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 
 - **Rol:** visitante
 - **Cubre:** `#mapa`, `#vias`, `#albergues`, `#alertas`, `#necesidades`
-- **Pasos:** abrir cada dirección. Cambiar de capa y filtrar por provincia. En el celular, mostrar y ocultar el mapa. Con una provincia elegida, tocar el mapa. Volver a «Todo el país». En «Alertas», elegir una.
-- **Resultado esperado:** cada dirección abre con su capa marcada. La lista cambia con la capa. El mapa es de OpenStreetMap. Al elegir una provincia, el mapa se acerca y dibuja sus cantones, y al tocarlo dice el cantón y la parroquia. En «Todo el país» no hay límites. Solo se descarga la provincia elegida. Al elegir una alerta, su zona se pinta y el mapa dice qué cantón o provincia es.
+- **Pasos:** abrir cada dirección. Cambiar de tema y filtrar por provincia. En el celular, ocultar el mapa y volver a entrar con el ahorro de datos activo. Con una provincia elegida, tocar el mapa. Volver a «Todo el país». En «Alertas», elegir una.
+- **Resultado esperado:** cada dirección abre con su tema marcado; lo que se necesita va aparte, con los centros, y `#mapa` abre en las vías. En el celular el mapa ya sale abierto en la primera pantalla; con el ahorro de datos espera un toque en «Ver mapa». En las vías, la leyenda dice qué es cada punto. Debajo del mapa, una tabla de puntos clave dice cuántas están cerradas, cuántas con problemas y cuál es el último dato. Encima del mapa dice cuántos lugares no salen en él y cuántas de esas vías están cerradas; «Mira la lista» baja a la lista. La lista cambia con la capa. El mapa es de OpenStreetMap. Al elegir una provincia, el mapa se acerca y dibuja sus cantones, y al tocarlo dice el cantón y la parroquia. En «Todo el país» no hay límites. Solo se descarga la provincia elegida. Al elegir una alerta, su zona se pinta y el mapa dice qué cantón o provincia es.
+
+## PUB-26 · El mapa se encuadra aunque tarde en tener tamaño
+
+- **Rol:** visitante
+- **Cubre:** `#vias`
+- **Pasos:** abrir «Vías afectadas» en un teléfono lento, donde el mapa se crea antes de tener su tamaño.
+- **Resultado esperado:** el mapa muestra los puntos. No queda en gris ni en una calle cualquiera.
 
 ## PUB-19 · Ver la zona de una alerta del registro
 
 - **Rol:** visitante
 - **Cubre:** `#alertas`
-- **Pasos:** abrir «Alertas» y, en el celular, el mapa. Elegir la alerta de Babahoyo y luego la de Esmeraldas y Santo Domingo.
+- **Pasos:** abrir «Alertas». Elegir la alerta de Babahoyo y luego la de Esmeraldas y Santo Domingo.
 - **Resultado esperado:** la de Babahoyo pinta el cantón Babahoyo y el mapa lo dice; solo se baja la provincia de Los Ríos. La de Esmeraldas y Santo Domingo no pinta nada, porque nombra lugares de dos provincias y el registro tiene una, y el mapa invita a leerla en la lista.
 
 ## PUB-21 · Ver una alerta del INAMHI con su zona
 
 - **Rol:** visitante
 - **Cubre:** `#alertas`
-- **Pasos:** abrir «Alertas» con un aviso vigente y otro vencido del INAMHI. En el celular, mostrar el mapa. Elegir el aviso, cerrarlo y luego elegir una provincia a la que no llega.
+- **Pasos:** abrir «Alertas» con un aviso vigente y otro vencido del INAMHI. Elegir el aviso, cerrarlo y luego elegir una provincia a la que no llega.
 - **Resultado esperado:** sale solo el vigente, con su severidad y hasta cuándo vale. El mapa pinta sus zonas y dice qué lugar tiene cada severidad. Al cerrarlo, las zonas se quitan. En una provincia a la que no llega, no sale.
 
 ## PUB-22 · Ver la lluvia prevista en mi provincia
 
 - **Rol:** visitante
 - **Cubre:** `#provincias`
-- **Pasos:** abrir «Tu provincia» y elegir Manabí, con un pronóstico y una alerta del INAMHI vigentes. Abrir la lista de cantones por debajo del nivel medio. Cambiar a Loja, donde no hay alerta. Repetir con un pronóstico vencido y sin pronóstico.
-- **Resultado esperado:** primero sale la alerta del INAMHI y después el pronóstico de hoy y mañana, con los cantones agrupados por nivel y el rango de milímetros de cada nivel. Junto al dato dice «Es un pronóstico, no una alerta oficial» y que poca lluvia no significa que no haya peligro. Están los enlaces a Open-Meteo y a su licencia. En Loja no sale la alerta. Con el pronóstico vencido o sin él, la sección no aparece.
+- **Pasos:** abrir «Tu provincia» y elegir Manabí, con un pronóstico y una alerta del INAMHI vigentes. Abrir la lista de cantones por debajo del nivel medio. Cambiar a Loja, donde no hay alerta. Repetir con un pronóstico vencido y sin pronóstico. Volver a Manabí con todos sus cantones, y otra vez sin los límites de la provincia.
+- **Resultado esperado:** primero sale la alerta del INAMHI y después el pronóstico de hoy y mañana, con los cantones agrupados por nivel y el rango de milímetros de cada nivel. Junto al dato dice «Es un pronóstico, no una alerta oficial» y que poca lluvia no significa que no haya peligro. Están los enlaces a Open-Meteo y a su licencia. En Loja no sale la alerta. Con el pronóstico vencido o sin él, la sección no aparece. Con todos los cantones, cada día trae su mapa encima de la lista, pintado por nivel. Si falta el dato de un cantón o no llegan los límites, no hay mapa y queda la lista.
+
+## PUB-25 · Ver dónde va a llover
+
+- **Rol:** visitante
+- **Cubre:** `#lluvia`
+- **Pasos:** en la portada, tocar «Lluvia». Abrir «Lluvia muy alta». Cambiar a «Mañana». Tocar un cantón en el mapa. Volver a todo el país y abrir «Donde se espera menos lluvia». Elegir Manabí. Pasar a «Vías» y tocar «Ver y compartir todo lo de Manabí».
+- **Resultado esperado:** la portada dice en una frase cuánta lluvia se espera hoy. En el teléfono el mapa del país sale en la primera mitad de la pantalla y debajo están los puntos clave y luego los cantones por nivel y provincia. Dice que es un pronóstico y no una alerta oficial. Al tocar el mapa o elegir una provincia, el mapa se acerca a ella y dice el nivel del cantón. La provincia se conserva en los otros temas.
 
 ## PUB-09 · Contar que ayudé
 
@@ -100,8 +114,8 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 
 - **Rol:** visitante
 - **Cubre:** `#provincias`, `#datos`, `#quienes-somos`
-- **Pasos:** elegir una provincia en «Tu provincia», abrir la lista de cantones expuestos a El Niño y, en el celular, pulsar «Ver en el mapa». En «Datos», descargar la hoja. Abrir «Quiénes somos».
-- **Resultado esperado:** la provincia elegida cambia el resumen y muestra sus cantones y parroquias expuestos, según la Secretaría de Gestión de Riesgos. En el celular las alertas salen antes que el mapa, y el enlace lleva a él. Se descarga un CSV con filas. Las tres páginas abren.
+- **Pasos:** elegir Esmeraldas en «Tu provincia» y revisar sus vías. Elegir otra provincia, abrir la lista de cantones expuestos a El Niño y, en el celular, pulsar «Ver en el mapa». En «Datos», descargar la hoja. Abrir «Quiénes somos».
+- **Resultado esperado:** en Esmeraldas salen las mismas vías y alertas que en el mapa, también las que no tienen un punto, y debajo del mapa dice cuántas faltan en él. La provincia elegida cambia el resumen y muestra sus cantones y parroquias expuestos, según la Secretaría de Gestión de Riesgos. En el celular las alertas salen antes que el mapa, y el enlace lleva a él. Se descarga un CSV con filas. Las tres páginas abren.
 
 ## PUB-13 · Pedir mis datos personales
 
@@ -145,5 +159,17 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 
 - **Rol:** visitante
 - **Cubre:** `#vias`
-- **Pasos:** en «Vías afectadas», elegir Esmeraldas y la vía Esmeraldas – Quinindé. En el celular, mostrar el mapa. Repetir sin señal para el archivo de las carreteras.
+- **Pasos:** en «Vías afectadas», elegir Esmeraldas y la vía Esmeraldas – Quinindé. Repetir sin señal para el archivo de las carreteras.
 - **Resultado esperado:** la ficha dice «Carretera: E20». El mapa dibuja la E20 dentro de Esmeraldas, tenue y con la leyenda «Carretera E20 (OpenStreetMap)», y dice que el tramo afectado está en la lista. Solo se descarga el archivo de Esmeraldas. Sin ese archivo, la vía sigue en la lista con su número, sin la línea y sin errores.
+
+## PUB-23 · Página no encontrada
+
+- **Rol:** visitante
+- **Pasos:** abrir una dirección que no existe y un hash desconocido. Tocar «Pedir ayuda»; volver a la 404 y tocar «Ver el mapa de la emergencia».
+- **Resultado esperado:** la dirección inexistente responde HTTP 404 y muestra «No encontramos esta página», «Pedir ayuda» y el mapa a la vista, con el 911 en la cabecera. El hash desconocido muestra la misma página. «Pedir ayuda» abre `#ayuda` y «Ver el mapa de la emergencia» abre `#mapa`.
+
+## PUB-24 · Archivos para Google
+
+- **Rol:** visitante
+- **Pasos:** pedir `/robots.txt`, `/sitemap.xml` y la portada; revisar las etiquetas de la portada.
+- **Resultado esperado:** `robots.txt` responde 200 como texto y `sitemap.xml` como XML real, no como HTML. El sitemap solo lista la portada con la dirección completa y `robots.txt` no nombra la API ni el panel. La portada tiene `canonical` y `og:url` a `https://app.ayudaecuador.online/` y no lleva `noindex`.

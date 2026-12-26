@@ -35,7 +35,7 @@ describe('datos base de vías, alertas y lugares', { timeout: 60000 }, () => {
       const after = await intake(server.baseUrl);
       const road = after.find((i) => i.id === 'in_seed_v-03');
       assert.match(road.title, /km 82 y 83/);
-      assert.equal(road.sources.length, 3);
+      assert.equal(road.sources.length, 5);
       assert.equal(after.find((i) => i.id === 'in_seed_v-05').title, 'Versión vieja');
       assert.equal(after.length, now.length);
     } finally {

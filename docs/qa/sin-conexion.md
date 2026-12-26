@@ -158,3 +158,9 @@ Con un teléfono que pierde la señal. Cómo se usan: [README](README.md).
 - **Rol:** visitante y coordinación
 - **Pasos:** guardar un pedido con una foto como borrador. Sin señal, continuarlo, aceptar el uso de los datos y pedir ayuda. Anotar la clave privada, pulsar «Que otra persona lo lleve» y pasarle el código a alguien que lo entregue. Recuperar la señal.
 - **Resultado esperado:** el equipo recibe el pedido con su lugar, su teléfono y la versión del aviso que se aceptó. Al volver la señal se completa la foto, sigue habiendo un solo pedido y la clave privada permite consultar su estado.
+
+## SIN-27 · La app instalada y sus archivos siguen igual
+
+- **Rol:** visitante
+- **Pasos:** abrir la web con señal y esperar a que la app instalada tome el control. Revisar el manifiesto y los archivos de la app. Cortar la conexión, recargar y abrir «Necesito ayuda».
+- **Resultado esperado:** el manifiesto conserva la portada como inicio y los archivos de la app responden 200. Sin conexión la portada abre, avisa que se ve lo último guardado y la navegación a «Necesito ayuda» funciona.

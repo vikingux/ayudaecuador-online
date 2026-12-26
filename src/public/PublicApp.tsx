@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, WifiOff } from 'lucide-react';
+import { ArrowLeft, HandHeart, Map as MapIcon, WifiOff } from 'lucide-react';
 import { useOnlineStatus } from '../components/PWAInstallButton';
 import { useUiPreferences } from '../context/UiPreferencesContext';
 import './design/tokens.css';
 import './design/components.css';
-import { askPosition, type Coords, type LayerId } from './data';
+import { askPosition, type Coords } from './data';
 import { Call911 } from './design/ui';
 import PendingReports from './PendingReports';
 import CarriedRequests from './CarriedRequests';
@@ -16,7 +16,7 @@ import Home from './views/Home';
 import About from './views/About';
 import ReportForm from './views/ReportForm';
 import Seguimiento from './views/Seguimiento';
-import Mapa from './views/Mapa';
+import Mapa, { type Topic } from './views/Mapa';
 import Muro from './views/Muro';
 import Relevo from './views/Relevo';
 import YaAyude from './views/YaAyude';
@@ -34,9 +34,10 @@ export const PUBLIC_VIEWS = {
   'donde-hay-ayuda': 'Dónde hay ayuda',
   donar: 'Quiero donar',
   reportar: 'Reportar',
-  mapa: 'Mapa',
+  mapa: 'Información',
   datos: 'Datos',
   vias: 'Vías afectadas',
+  lluvia: 'Lluvia prevista',
   albergues: 'Albergues',
   alertas: 'Alertas',
   necesidades: 'Lo que se necesita',
@@ -50,9 +51,13 @@ export const PUBLIC_VIEWS = {
 } as const;
 export type PublicView = keyof typeof PUBLIC_VIEWS;
 
-/** Direcciones que abren el mapa con otra capa elegida. */
-const LAYER_OF: Partial<Record<PublicView, LayerId>> = { mapa: 'centros', vias: 'vias', albergues: 'albergues', alertas: 'alertas', necesidades: 'necesidades' };
+/** Direcciones que abren el mapa con otro tema elegido. */
+const TOPIC_OF: Partial<Record<PublicView, Topic>> = { mapa: 'vias', vias: 'vias', lluvia: 'lluvia', albergues: 'albergues', alertas: 'alertas', necesidades: 'necesidades' };
 const NAV: PublicView[] = ['ayuda', 'donar', 'reportar', 'mapa'];
+/** El menú de abajo, en el teléfono, tiene dos lados: hacer algo (pedir, donar, reportar) o informarse. */
+const BAR = [['', 'Ayuda', HandHeart], ['mapa', 'Información', MapIcon]] as const;
+/** Páginas del lado de la información. Las demás son del lado de la ayuda. */
+const INFORMS: PublicView[] = ['mapa', 'vias', 'lluvia', 'alertas', 'albergues', 'provincias', 'datos'];
 const CHROME = { paper: '#ffffff', sepia: '#fbf4e4', dark: '#0d131d' };
 
 /** Ubicación para ordenar centros. Solo vive en memoria; no se envía a ningún lado. */
@@ -83,6 +88,11 @@ export default function PublicApp({ view, packet }: { view: PublicView; packet?:
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
   const dark = prefs.theme === 'dark';
+  const informs = INFORMS.includes(view);
+  /** La provincia elegida se conserva al pasar de un tema a otro. */
+  const [province, setProvince] = useState('');
+  // Al llenar un formulario no hay menú abajo: le quitaría espacio al teclado y sería fácil salirse sin querer.
+  const writing = view === 'ayuda' || view === 'reportar';
 
   const focusHeading = () => main.current?.querySelector('h1')?.focus({ preventScroll: true });
 
@@ -103,16 +113,15 @@ export default function PublicApp({ view, packet }: { view: PublicView; packet?:
 
   return (
     <>
-      <div className="pub">
+      <div className={writing ? 'pub' : 'pub pub--bar'}>
         <button type="button" className="pub-btn pub-btn--primary pub-skip" onClick={focusHeading}>Ir al contenido</button>
         <header className="pub-header">
           <div className="pub-wrap pub-header__in">
             <a className="pub-brand" href="#" aria-current={view === '' ? 'page' : undefined}>ayudaecuador<wbr />.online</a>
             <nav className="pub-nav" aria-label="Principal">
               {NAV.map((v) => (
-                <a key={v} href={`#${v}`} aria-current={v === (LAYER_OF[view] ? 'mapa' : view) ? 'page' : undefined}>{PUBLIC_VIEWS[v]}</a>
+                <a key={v} href={`#${v}`} aria-current={v === (informs ? 'mapa' : view) ? 'page' : undefined}>{PUBLIC_VIEWS[v]}</a>
               ))}
-              <a href="#panel">Panel</a>
             </nav>
             <Call911 compact />
           </div>
@@ -126,7 +135,7 @@ export default function PublicApp({ view, packet }: { view: PublicView; packet?:
 
         <main className="pub-main" ref={main}>
           <div className="pub-wrap">
-            {view && <a className="pub-back" href="#"><ArrowLeft size={20} aria-hidden="true" /> Inicio</a>}
+            {writing && <a className="pub-back" href="#"><ArrowLeft size={20} aria-hidden="true" /> Inicio</a>}
             <PendingReports />
             {view !== 'relevo' && <CarriedRequests />}
             <MapBoundary>
@@ -136,8 +145,8 @@ export default function PublicApp({ view, packet }: { view: PublicView; packet?:
               {view === 'reportar' && <ReportForm key="reporte" kind="reporte" />}
               {view === 'donde-hay-ayuda' && <DondeHayAyuda near={near} />}
               {view === 'donar' && <Donar near={near} />}
-              {LAYER_OF[view] && <Mapa key={view} near={near} initial={LAYER_OF[view]} />}
-              {view === 'provincias' && <Suspense fallback={<p role="status">Cargando…</p>}><Provincia /></Suspense>}
+              {TOPIC_OF[view] && <Mapa key={view} near={near} initial={TOPIC_OF[view]} province={province} onProvince={setProvince} />}
+              {view === 'provincias' && <Suspense fallback={<p role="status">Cargando…</p>}><Provincia province={province} onProvince={setProvince} /></Suspense>}
               {view === 'datos' && <Suspense fallback={<p role="status">Cargando…</p>}><Datos /></Suspense>}
               {view === 'ya-ayude' && <YaAyude />}
               {view === 'muro' && <Muro />}
@@ -153,15 +162,14 @@ export default function PublicApp({ view, packet }: { view: PublicView; packet?:
           <div className="pub-wrap pub-footer__in">
             <nav aria-label="Más opciones">
               <a className="pub-link" href="#personas">Busco a una persona</a>
-              <a className="pub-link" href="#provincias">Tu provincia</a>
-              <a className="pub-link" href="#datos">Datos para medios e instituciones</a>
+              <a className="pub-link" href="#datos">Datos para medios</a>
               <a className="pub-link" href="#muro">Así estamos ayudando</a>
               {serverKey && <a className="pub-link" href="#relevo">Llevar pedidos desde zonas sin señal</a>}
               <a className="pub-link" href="#quienes-somos">Quiénes somos</a>
               <a className="pub-link" href="#terminos">Términos de uso</a>
               <a className="pub-link" href="#privacidad">Privacidad</a>
               <button type="button" className="pub-link" onClick={() => setPrivacy(true)}>Tus datos y derechos</button>
-              <a className="pub-link" href="#panel">Panel de información y acceso del equipo</a>
+              <a className="pub-link" href="#panel">Panel del equipo</a>
               <button type="button" className="pub-link" onClick={() => updatePref('theme', dark ? 'paper' : 'dark')}>
                 {dark ? 'Pantalla clara' : 'Pantalla oscura'}
               </button>
@@ -169,6 +177,16 @@ export default function PublicApp({ view, packet }: { view: PublicView; packet?:
             <p className="pub-soft">Red ciudadana. No reemplaza al ECU 911.</p>
           </div>
         </footer>
+        {!writing && (
+          <nav className="pub-bar" aria-label="Menú">
+            {BAR.map(([v, name, Icon]) => (
+              <a key={v} href={`#${v}`} aria-current={v === view ? 'page' : (v === 'mapa') === informs ? 'true' : undefined}>
+                <Icon size={24} strokeWidth={2} aria-hidden="true" />
+                {name}
+              </a>
+            ))}
+          </nav>
+        )}
         {/* Dentro de .pub: fuera de aquí la ventana pierde sus colores. */}
         {privacy && (
           <Suspense fallback={null}>

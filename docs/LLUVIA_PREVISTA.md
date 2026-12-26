@@ -1,6 +1,6 @@
 # Lluvia prevista por cantón
 
-En «Tu provincia» la app muestra cuánta lluvia se espera hoy y mañana en cada cantón. Es un pronóstico, no una alerta oficial, y lo dice junto al dato. No sale en el mapa. Propuesta e integración: Polimétrica.
+En «Tu provincia» la app muestra cuánta lluvia se espera hoy y mañana en cada cantón. Es un pronóstico, no una alerta oficial, y lo dice junto al dato. Cada día trae un mapa solo de lluvia y su lista debajo. No sale en el mapa de la emergencia. Propuesta e integración: Polimétrica.
 
 ## De dónde sale
 
@@ -29,6 +29,13 @@ Salen de la tabla «Cantidad estimada de precipitación diaria» de la [Adverten
 - El nivel «crítico» del INAMHI no se usa: también supone vientos y rayos, y este dato solo trae lluvia.
 - Por debajo de «medio» no hay etiqueta de nivel, y la app dice que poca lluvia no significa que no haya peligro.
 
+## El mapa
+
+- `src/public/rainMap.ts` dibuja los cantones de la provincia elegida con los mismos límites del mapa de la emergencia (de 6 a 47 KB, solo esa provincia). Es un dibujo: no pide mosaicos ni claves.
+- Los colores son los de la tabla del INAMHI: amarillo, naranja y rojo. Por debajo de «medio» va en gris, y se explica. Están en `src/public/design/tokens.css` (`--pub-rain-*`).
+- La lista de abajo dice lo mismo con palabras: nadie depende del color.
+- Si falta el dato de un cantón o no llegan los límites, no hay mapa y queda la lista. Un cantón sin dato nunca se pinta como si lloviera poco.
+
 ## Con las alertas del INAMHI
 
 Si hay una alerta vigente que alcanza la provincia, sale antes que el pronóstico. Mientras no se sabe si la hay, el pronóstico espera. Si la última lectura del canal del INAMHI tiene más de una hora, la app lo dice y enlaza su página.
@@ -40,4 +47,4 @@ Si hay una alerta vigente que alcanza la provincia, sale antes que el pronóstic
 
 Seguridad: dirección fija, sin seguir redirecciones, 6 segundos y 512 KB como máximo, y un solo pedido a la vez. El navegador no habla con Open-Meteo.
 
-Pruebas: `tests/lluvia-prevista.test.ts` y el guion PUB-22. Ninguna necesita internet.
+Pruebas: `tests/lluvia-prevista.test.ts`, `tests/mapa-de-lluvia.test.ts` y el guion PUB-22. Ninguna necesita internet.

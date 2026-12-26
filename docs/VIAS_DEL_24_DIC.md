@@ -42,6 +42,16 @@ Tres vías toman el estado que publicaron los medios la mañana del 24. Las reco
 - **`v-03`.** El paso de la carga pesada, desde el 25 de diciembre de 06:00 a 12:00, es un anuncio: por eso la ficha dice «tiene anunciado». Lo que decía antes queda en `earlier`.
 - **`v-35`.** No lleva punto ni códigos del DPA: la fuente nombra un tramo entre dos cantones.
 
+### Al día con el reporte del 25 de diciembre
+
+| Registro | Qué cambia |
+|---|---|
+| `v-03` | Pasan todos los vehículos, ya no solo livianos y buses. Hay lodo, un solo carril y esperas de hasta una hora |
+| `v-18` | Sigue cerrada, con la fuente del 25 |
+
+- **El horario de `v-03` no coincide.** El reporte del 25 dice de 06:00 a 12:00 para toda clase de vehículos. Antes se anunció hasta las 18:00 para livianos y buses. La ficha usa el horario más corto y pide confirmar si se viaja después.
+- Lo del 24 queda en `earlier`, con su fuente.
+
 ## Inundaciones y vías cerradas, corte de la tarde del 24 de diciembre
 
 Tres alertas nuevas y tres vías que siguen cerradas. Las recopiló Polimétrica y cada una muestra como fuente a quien la publicó. Las comprueba `tests/inundaciones-del-24.test.ts`.

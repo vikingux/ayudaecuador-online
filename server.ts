@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
 import { compressPublicContent, serveWebFiles } from './server/fastDelivery.ts';
+import { robotsTxt, sitemapXml } from './server/seo.ts';
 import { tipRoutes } from './server/reunificationTips.ts';
 import { withoutMetadata } from './server/photoMetadata.ts';
 import {
@@ -387,6 +388,14 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 
 app.use('/api/v1/quick-reports/status', createQuickReportStatusRouter(createRateLimiter('quick_report_status', 30, 60_000)));
 app.use(compressPublicContent());
+
+app.get('/robots.txt', (_req, res) => {
+  res.type('text/plain').send(robotsTxt());
+});
+
+app.get('/sitemap.xml', (_req, res) => {
+  res.type('application/xml').send(sitemapXml());
+});
 
 app.use('/api/v2/reunification/tips', express.json({ limit: '2kb' }));
 
@@ -7361,6 +7370,11 @@ app.get('/api/v1/federated/blueprints/:name', async (req, res) => {
   }
 });
 
+// Cualquier ruta de API que no exista responde JSON 404, nunca la portada.
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'Ruta no encontrada.' });
+});
+
 app.use(finalErrorHandler);
 
 async function startServer() {
@@ -7370,6 +7384,8 @@ async function startServer() {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(serveWebFiles(distDir));
     app.get('*', (_req, res) => {
+      res.status(404);
+      res.setHeader('X-Robots-Tag', 'noindex, follow');
       res.sendFile(path.join(distDir, 'index.html'));
     });
   } else if (process.env.NODE_ENV === 'test') {

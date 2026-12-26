@@ -19,6 +19,9 @@ const LEVEL = { Minor: '#ffe08a', Moderate: '#ffcf4d', Severe: '#f08c00', Extrem
 const ROAD = '#5b6b7a';
 const LIMITS_CREDIT = 'Límites aproximados: <a href="https://www.datosabiertos.gob.ec/dataset/organizacion-territorial-parroquial" target="_blank" rel="noreferrer">Ministerio de Gobierno</a> (CC BY)';
 
+/** Más que el margen que se deja alrededor de los puntos al encuadrar, sumado de los dos lados. */
+const MIN_SIZE = 96;
+
 const SIGN = { center: '+', closed: '×', trouble: '!' };
 
 function frame(map: L.Map, points: Point[]) {
@@ -66,9 +69,13 @@ export default function PublicOsmMap({ points, from, fit, province, zone, area, 
     roads.style.pointerEvents = 'none';
     roads.setAttribute('aria-hidden', 'true');
     made.on('zoomend', () => setZoom(made.getZoom()));
-    const resize = new ResizeObserver(() => made.invalidateSize({ animate: false }));
+    // Sin tamaño, Leaflet encuadra en una calle cualquiera y el mapa queda en gris: se espera a que lo tenga.
+    const resize = new ResizeObserver(() => {
+      made.invalidateSize({ animate: false });
+      const { x, y } = made.getSize();
+      if (Math.min(x, y) > MIN_SIZE) setMap(made);
+    });
     resize.observe(box.current!);
-    setMap(made);
     return () => {
       resize.disconnect();
       made.remove();

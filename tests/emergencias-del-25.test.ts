@@ -16,10 +16,14 @@ const ESPERADO: Record<string, [estado: string, canton: string]> = {
   'v-56': ['vigente', '0801'],
   'v-57': ['vigente', '0806'],
   'v-58': ['vigente', '0803'],
+  'v-59': ['en_evaluacion', '0901'],
 };
 const registros = new Map(EL_NINO_2026_RECORDS.map((r) => [r.id, r]));
-const mapa = path.resolve(import.meta.dirname, '../public/geo/parroquias', `${PROVINCES.Esmeraldas.code}.geojson`);
-const { parishes } = readBoundaries(JSON.parse(fs.readFileSync(mapa, 'utf8')).features);
+const MEDIO: Record<string, string> = { 'v-59': 'El Universo' };
+const parroquias = (province: string) => {
+  const mapa = path.resolve(import.meta.dirname, '../public/geo/parroquias', `${PROVINCES[province].code}.geojson`);
+  return readBoundaries(JSON.parse(fs.readFileSync(mapa, 'utf8')).features).parishes;
+};
 
 describe('emergencias del 25 de diciembre', { timeout: 60000 }, () => {
   it('salen en público con su estado, el medio que lo publicó y sin punto', async () => {
@@ -31,7 +35,7 @@ describe('emergencias del 25 de diciembre', { timeout: 60000 }, () => {
         const item = publicos.get(`in_seed_${id}`);
         assert.equal(item?.operational_status, estado, id);
         assert.equal(item.latitude, null, id);
-        assert.equal(registros.get(id)!.source_name, 'Teleamazonas', id);
+        assert.equal(registros.get(id)!.source_name, MEDIO[id] ?? 'Teleamazonas', id);
         assert.equal(registros.get(id)!.public_contact, null, id);
       }
     } finally {
@@ -43,11 +47,12 @@ describe('emergencias del 25 de diciembre', { timeout: 60000 }, () => {
     for (const [id, [, canton]] of Object.entries(ESPERADO)) {
       const r = registros.get(id)!;
       assert.equal(r.dpa_canton, canton, id);
-      const zona = readZone({ provinces: [r.province], text: r.city }, [{ province: r.province, parishes }]);
+      const zona = readZone({ provinces: [r.province], text: r.city }, [{ province: r.province, parishes: parroquias(r.province) }]);
       assert.equal(zona.whole, false, `${id}: «${r.city}» pinta toda la provincia`);
       const pintadas = zona.areas.flatMap((a) => a.parishes);
       assert.ok(pintadas.length > 0, id);
       assert.ok(pintadas.every((p) => p.properties.dpa_canton === canton), id);
+      if (r.dpa_parroquia) assert.deepEqual(pintadas.map((p) => p.properties.dpa_parroquia), [r.dpa_parroquia], id);
     }
   });
 
