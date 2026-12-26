@@ -1675,6 +1675,17 @@ export const EL_NINO_2026_RECORDS: CuratedTimelineRecord[] = [
     published_at: '2026-12-25T11:18:02-05:00', is_public: true,
   },
   {
+    id: 'v-76', category: 'alerta', title: 'Atacames: desbordados los ríos Atacames y Tigre',
+    summary: 'Se desbordaron en la madrugada del 26 de diciembre e inundaron vías de acceso a sectores del sur de la provincia. Lo informó el ECU 911. La nota no dice qué vías: confirma antes de salir y no cruces zonas inundadas.',
+    province: 'Esmeraldas', city: 'Atacames', address_or_ref: null,
+    public_contact: null, operating_hours: null, items_or_capacity: '2 desbordamientos',
+    confidence: 'alta', verification_status: 'reportado_medio', needs_verification: false,
+    verification_note: null, alternate_route: null, operational_status: 'vigente',
+    location_precision: 'ciudad', dpa_canton: '0806',
+    source_name: 'Metro Ecuador', source_uri: 'https://www.metroecuador.com.ec/noticias/2026/12/26/esmeraldas-sigue-bajo-emergencia-rios-se-desbordan-y-policia-refuerza-labores-de-busqueda-y-rescate/',
+    published_at: '2026-12-26T08:52:20-05:00', is_public: true,
+  },
+  {
     id: 'v-58', category: 'alerta', title: 'Muisne: desbordados los ríos Repartidero y Sálima',
     summary: 'El río Repartidero inundó Comunidad de Piedra y San Gregorio. El río Sálima mantiene inundados varios sectores. Comunidad de Piedra está sin luz por precaución. No cruces zonas inundadas. Reporte de la Secretaría de Gestión de Riesgos del 25 de diciembre.',
     province: 'Esmeraldas', city: 'Muisne', address_or_ref: null,
