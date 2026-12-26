@@ -78,6 +78,58 @@
       "source_name": "Teleamazonas",
       "source_uri": "https://www.teleamazonas.com/actualidad/noticias/ecuador/lluvias-esmeraldas-planta-agua-potable-bombeo-136924",
       "published_at": "2026-12-25T15:56:56-05:00"
+    },
+    {
+      "id": "esmeraldas-viaducto-propicia",
+      "category": "via",
+      "operational_status": "paso_parcial",
+      "title": "Esmeraldas: paso en un solo sentido en el viaducto de La Propicia",
+      "summary": "Colapsó una parte del viaducto, en el sur de la ciudad. Solo se puede pasar en sentido norte-sur; el sentido sur-norte está dañado. La Policía dirige el tránsito. Lo informó el ECU 911.",
+      "province": "Esmeraldas",
+      "city": "Esmeraldas",
+      "address_or_ref": "Viaducto de La Propicia",
+      "source_name": "El Universo",
+      "source_uri": "https://www.eluniverso.com/comunidad/ecuador/despliegue-militar-y-policial-ante-la-emergencia-en-esmeraldas-nota/",
+      "published_at": "2026-12-25T16:31:34-05:00"
+    },
+    {
+      "id": "sua-aluvion",
+      "category": "alerta",
+      "operational_status": "escalada",
+      "title": "Súa, Atacames: aluvión con personas desaparecidas",
+      "summary": "Un aluvión destruyó viviendas en el barrio Buenos Aires y hay cinco personas desaparecidas. La parroquia está incomunicada y varios sectores no tienen luz, agua potable ni internet. Lo informó el Gobierno parroquial. En una emergencia, llama al 911.",
+      "province": "Esmeraldas",
+      "city": "Súa",
+      "address_or_ref": null,
+      "source_name": "El Universo",
+      "source_uri": "https://www.eluniverso.com/comunidad/ecuador/aluvion-deja-cinco-desaparecidos-y-mantiene-incomunicada-a-la-parroquia-sua-en-atacames-nota/",
+      "published_at": "2026-12-25T17:13:54-05:00"
+    },
+    {
+      "id": "sua-accesos",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "title": "Vía cerrada: accesos a Súa desde Atacames y Same",
+      "summary": "Los deslizamientos tapan los accesos a Súa desde Atacames y desde Same, incluido el bypass. Lo informó el Gobierno parroquial.",
+      "province": "Esmeraldas",
+      "city": "Súa",
+      "address_or_ref": "Accesos a Súa desde Atacames y Same, y el bypass",
+      "source_name": "El Universo",
+      "source_uri": "https://www.eluniverso.com/comunidad/ecuador/aluvion-deja-cinco-desaparecidos-y-mantiene-incomunicada-a-la-parroquia-sua-en-atacames-nota/",
+      "published_at": "2026-12-25T17:13:54-05:00"
+    },
+    {
+      "id": "atacames-cortes-luz",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "title": "Atacames y Esmeraldas: cortes preventivos de luz",
+      "summary": "CNEL anunció cortes de luz en Tonsupa, Tonchigüe y La Unión, en Atacames, y en La Lucha de los Pobres, en la ciudad de Esmeraldas, por el riesgo de inundación. El servicio vuelve cuando baje el agua y sea seguro.",
+      "province": "Esmeraldas",
+      "city": "Atacames",
+      "address_or_ref": null,
+      "source_name": "El Universo",
+      "source_uri": "https://www.eluniverso.com/comunidad/ecuador/despliegue-militar-y-policial-ante-la-emergencia-en-esmeraldas-nota/",
+      "published_at": "2026-12-25T16:31:34-05:00"
     }
   ]
 }
