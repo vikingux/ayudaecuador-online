@@ -210,9 +210,11 @@ import {
 import {
   createIntakeReport,
   getPublicIntakeForFeeds,
+  importLiveReports,
   listIntakeItems,
   performIntakeAction,
   previewIntakeTransitionImpact,
+  unreviewedSource,
   type IntakeCategory,
   type IntakeOperationalStatus,
   type IntakeVerificationTier,
@@ -296,6 +298,7 @@ import {
   resolveSessionFromAuthHeader,
 } from './server/messagingStore.ts';
 import { confirmDonationByQr } from './server/donationsStore.ts';
+import { createLiveReports, LIVE_REPORTS_URL } from './server/liveReports.ts';
 import { createInamhiSource, readCantons } from './server/inamhiAlerts.ts';
 import { createRainSource, readCantonPoints } from './server/rainForecast.ts';
 import {
@@ -6121,7 +6124,15 @@ app.get('/api/public/rain-forecast', async (_req, res) => {
   res.json(await loadRain());
 });
 
-app.get('/api/public/reviewed', (_req, res) => {
+/** Vías y alertas urgentes sin esperar un despliegue. En pruebas y desarrollo no se lee nada, salvo que se indique la dirección. */
+const checkLiveReports = createLiveReports({
+  url: process.env.LIVE_REPORTS_URL ?? (process.env.NODE_ENV === 'production' ? LIVE_REPORTS_URL : ''),
+  save: importLiveReports,
+});
+
+app.get('/api/public/reviewed', async (_req, res) => {
+  // La primera visita tras 10 minutos espera la lectura, pero poco: la lista nunca depende de ella
+  await Promise.race([checkLiveReports(), new Promise((resolve) => setTimeout(resolve, 1_500))]);
   const { items } = listIntakeItems({ curation_state: 'aprobado', include_discarded: false });
   // Una alerta que ya es emergencia sale en su propia lista. Si el equipo la cerró allí, no debe volver por aquí.
   const emergencies = new Set(listEmergencies({ includeUnvalidated: true }).map((e) => e.id));
@@ -6170,12 +6181,15 @@ app.get('/api/public/reviewed', (_req, res) => {
           help_types: i.help_types ?? null,
           // El número de la troncal, para dibujar la carretera de la vía en el mapa.
           route_ref: i.route_ref ?? null,
+          // Entró solo: la app dice quién lo publicó y que falta revisarlo.
+          unreviewed_source: publicListText(unreviewedSource(i)),
         };
       }),
   });
 });
 
 app.get('/api/v1/intake', (req, res) => {
+  void checkLiveReports();
   const flow = typeof req.query.flow === 'string' ? req.query.flow : undefined;
   // Lo que nadie ha revisado puede traer teléfonos y fotos: solo lo ve el equipo
   const team = isTeam(req);

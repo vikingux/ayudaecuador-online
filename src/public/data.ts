@@ -476,7 +476,9 @@ export function readReviewed(body: any): ReviewedData {
       state: i.verification_tier === 'por_confirmar' ? UNCONFIRMED : undefined,
       ...(i.verification_tier === 'por_confirmar' ? { unconfirmed: true } : {}),
       text: i.summary ?? '',
-      facts: [],
+      facts: typeof i.unreviewed_source === 'string' && i.unreviewed_source
+        ? [['Revisión', `lo publicó ${i.unreviewed_source}. El equipo todavía no lo revisa.`]]
+        : [],
       at,
       freshHours: Number.isFinite(i.ttl_hours) && i.ttl_hours > 0 ? i.ttl_hours : i.category === 'necesidad' ? FRESH.necesidad : FRESH.lugar,
       source: httpsOnly(i.sources?.[0]?.url),
@@ -514,6 +516,7 @@ export function readReviewed(body: any): ReviewedData {
         sub: `${i.province}. ${formatWhen(at)}`,
         state: /cerrada/.test(i.operational_status) ? CLOSED : TROUBLE,
         facts: [
+          ...base.facts,
           ...(i.route_ref ? [['Carretera', i.route_ref] as [string, string]] : []),
           ...(i.alternate_route ? [['Ruta alterna', i.alternate_route] as [string, string]] : []),
         ],
