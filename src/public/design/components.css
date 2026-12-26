@@ -361,8 +361,13 @@ ol.pub-notes { gap: var(--pub-s4); padding-left: 1.5rem; list-style: decimal; }
 .pub-rainlevel { border-top: 1px solid var(--pub-line); }
 .pub-rainlevel summary { min-height: 3.25rem; font-weight: 700; cursor: pointer; }
 .pub-rainlevel summary .pub-layer__count { margin-left: auto; }
+/* La flecha dice que se abre */
+.pub-rainlevel summary::after { content: ''; flex: none; width: 0.55rem; height: 0.55rem; margin: 0 0.25rem 0.25rem; border: solid var(--pub-ink-2); border-width: 0 2.5px 2.5px 0; rotate: 45deg; }
+.pub-rainlevel summary:not(:has(.pub-layer__count))::after { margin-left: auto; }
+.pub-rainlevel[open] > summary::after { rotate: 225deg; margin-block: 0.25rem 0; }
 .pub-rainlevel > :not(summary) { padding-bottom: var(--pub-s4); }
 .pub-reopened { border-bottom: 1px solid var(--pub-line); }
+.pub-key + .pub-reopened { border-top: 0; }
 .pub-reopened summary svg { color: var(--pub-success); }
 .pub-reopened li { display: grid; justify-items: start; }
 .pub-rainplaces { display: grid; gap: var(--pub-s2); }
