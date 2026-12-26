@@ -595,8 +595,8 @@ test.describe('con la app instalada en el teléfono', () => {
     await expect(page.getByRole('region', { name: 'Dónde hay atención de salud' }).getByRole('listitem').first()).toContainText('un lugar donde dormir');
     // Sin albergues en una provincia no se afirma que no los hay: solo que la copia no los tiene.
     await elegir('Dónde dormir');
-    await page.getByLabel('Provincia', { exact: true }).selectOption('Galápagos');
-    await expect(page.getByText('La copia disponible no tiene lugares confirmados donde dormir en Galápagos.')).toBeVisible();
+    await page.getByLabel('Provincia', { exact: true }).selectOption('Carchi');
+    await expect(page.getByText('La copia disponible no tiene lugares confirmados donde dormir en Carchi.')).toBeVisible();
 
     await page.getByRole('main').getByRole('link', { name: 'Pedir ayuda' }).click();
     await page.getByRole('radio', { name: 'Un lugar donde dormir' }).check({ force: true });
@@ -604,8 +604,8 @@ test.describe('con la app instalada en el teléfono', () => {
     await expect(cerca.getByRole('listitem').first()).toBeVisible();
     await expect(cerca.getByRole('listitem').getByRole('button')).toHaveCount(0);
     await expect(cerca).toContainText('Ves la última lista disponible');
-    await page.getByLabel('Provincia', { exact: true }).selectOption('Galápagos');
-    await expect(page.getByText('La copia disponible no tiene albergues registrados en Galápagos. Puede haber registros nuevos que aún no descargaste. Envía tu pedido igual.')).toBeVisible();
+    await page.getByLabel('Provincia', { exact: true }).selectOption('Carchi');
+    await expect(page.getByText('La copia disponible no tiene albergues registrados en Carchi. Puede haber registros nuevos que aún no descargaste. Envía tu pedido igual.')).toBeVisible();
 
     // Mientras no había señal, el equipo marcó como lleno el primer albergue de la lista.
     await abrir('donde-hay-ayuda');
