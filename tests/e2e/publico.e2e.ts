@@ -194,7 +194,8 @@ test('PUB-08 · Mapa y sus capas', async ({ page, abrir }, info) => {
   // Los límites: solo los de la provincia elegida
   const limites = page.locator('.leaflet-limites-pane path');
   await expect(limites.first()).toBeAttached();
-  expect(pedidas).toEqual(['13.geojson']);
+  // «Alertas» baja el dibujo de todo el país una sola vez
+  expect(pedidas).toEqual(['cantones-dibujo.json', '13.geojson']);
   const lienzo = (await page.locator('.leaflet-container').boundingBox())!;
   await page.locator('.leaflet-container').click({ position: { x: lienzo.width / 2, y: lienzo.height * 0.6 } });
   await expect(page.locator('.pub-map-place')).toHaveText(/^Cantón .+(Parroquia|cabecera)/);
@@ -204,7 +205,7 @@ test('PUB-08 · Mapa y sus capas', async ({ page, abrir }, info) => {
 
   // La zona de una alerta: el cantón que nombra la fuente, o la provincia entera si no nombra ninguno
   await page.getByRole('radio', { name: 'Alertas' }).check({ force: true });
-  await expect(page.getByText('Elige una alerta de la lista para ver su zona.')).toBeVisible();
+  await expect(page.locator('.leaflet-alertas-pane path').first()).toBeAttached();
   const zona = page.locator('.leaflet-zona-pane path');
   const alerta = async (titulo: RegExp) => {
     const fila = page.getByRole('button', { name: titulo });
@@ -271,6 +272,50 @@ test('PUB-19 · Ver la zona de una alerta del registro', async ({ page, abrir })
   await alerta(/Evacuación y conectividad en Esmeraldas y Santo Domingo/);
   await expect(zona).toHaveCount(0);
   await expect(page.getByText('Lee en la lista a qué lugares se refiere esta alerta.')).toBeVisible();
+});
+
+test('PUB-29 · El mapa de alertas nunca queda vacío', async ({ page, abrir }, info) => {
+  await abrir('alertas');
+  const mapa = page.locator('.leaflet-container');
+  const pintados = page.locator('.leaflet-alertas-pane path');
+  await expect(pintados.first()).toBeAttached();
+  const enElPais = await pintados.count();
+  expect(enElPais).toBeGreaterThan(20);
+  await expect(page.getByRole('list', { name: 'Qué significa cada color' })).toBeVisible();
+  // Nada tapa los botones de acercar
+  await page.getByRole('button', { name: 'Zoom in' }).click({ trial: true });
+
+  // Una provincia: el mapa sigue, solo con sus cantones
+  await page.getByLabel('Provincia', { exact: true }).selectOption('Manabí');
+  await expect(mapa).toBeVisible();
+  await expect.poll(() => pintados.count()).toBeLessThan(enElPais);
+  await expect(pintados.first()).toBeAttached();
+
+  // Tocar un cantón dice sus alertas; al elegir una se ve su zona y se puede volver
+  await expect(page.locator('.leaflet-limites-pane path').first()).toBeAttached();
+  const caja = (await mapa.boundingBox())!;
+  await mapa.click({ position: { x: caja.width / 2, y: caja.height * 0.6 } });
+  const ficha = page.locator('.pub-map-alerts');
+  await expect(ficha).toContainText(/^Cantón /);
+  await ficha.getByRole('button').first().click();
+  await expect(page.locator('.leaflet-zona-pane path').first()).toBeAttached();
+  await expect(pintados).toHaveCount(0);
+  await expect(mapa).toBeVisible();
+  await page.getByRole('button', { name: 'Ver todas las alertas' }).click();
+  await expect(pintados.first()).toBeAttached();
+
+  // Una provincia sin alertas o sin puntos también conserva el mapa, en todos los temas
+  await page.getByLabel('Provincia', { exact: true }).selectOption('Galápagos');
+  for (const tema of ['Alertas', 'Albergues', 'Vías']) {
+    // Arriba: con la página bajada, el encabezado fijo tapa los temas
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.getByRole('radio', { name: tema }).check({ force: true });
+    await expect(mapa, tema).toBeVisible();
+    if (info.project.name === 'celular') {
+      const lista = (await page.locator('#mapa-lista').boundingBox())!;
+      expect((await mapa.boundingBox())!.y, tema).toBeLessThan(lista.y);
+    }
+  }
 });
 
 test('PUB-21 · Ver una alerta del INAMHI con su zona', async ({ page, abrir }) => {

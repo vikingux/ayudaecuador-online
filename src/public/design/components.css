@@ -298,6 +298,10 @@ ol.pub-notes { gap: var(--pub-s4); padding-left: 1.5rem; list-style: decimal; }
 .pub-map-place .leaflet-popup-content-wrapper { border-radius: var(--pub-r-control); background: #ffffff; color: #0e1726; }
 .pub-map-place .leaflet-popup-tip { background: #ffffff; }
 .pub-map-place .leaflet-popup-content { margin: var(--pub-s3) var(--pub-s4); font: 500 var(--pub-t-meta)/1.35 var(--pub-font); }
+.pub-map-alerts .leaflet-popup-content { display: grid; min-width: 12rem; }
+.pub-map-alerts .leaflet-popup-content > div { display: grid; }
+.pub-map-alerts button { min-height: 3rem; padding: var(--pub-s2) 0; border: 0; border-top: 1px solid #d5dae2; background: none; color: #0a4a9e; font: inherit; font-weight: 650; text-align: left; cursor: pointer; }
+.pub-map-alerts strong { padding: 0 1.5rem var(--pub-s2) 0; }
 .pub-map__road { display: inline-block; width: 1.75rem; height: 0.4375rem; margin-right: var(--pub-s1); border-radius: 2px; background: rgb(91 107 122 / 0.6); vertical-align: middle; }
 .pub-map__card { flex: none; display: grid; gap: var(--pub-s1); padding: var(--pub-s3) var(--pub-s4) var(--pub-s4); border: 1px solid var(--pub-line); border-top: 0; border-radius: 0 0 var(--pub-r-control) var(--pub-r-control); background: var(--pub-ground); }
 .pub-map__level { display: inline-block; width: 1rem; height: 1rem; vertical-align: -0.1rem; border: 1px solid #7a4b00; border-radius: 0.2rem; }
@@ -312,7 +316,6 @@ ol.pub-notes { gap: var(--pub-s4); padding-left: 1.5rem; list-style: decimal; }
 .pub-legend { display: flex; flex-wrap: wrap; gap: var(--pub-s2) var(--pub-s4); font-size: var(--pub-t-meta); }
 .pub-legend li { display: inline-flex; align-items: center; gap: var(--pub-s2); }
 .pub-legend .pub-pin { width: 1.5rem; height: 1.5rem; font-size: 0.875rem; cursor: default; }
-.pub-map__note { position: absolute; inset: 1rem 1rem auto; padding: var(--pub-s3) var(--pub-s4); border: 1px solid var(--pub-line); border-radius: var(--pub-r-control); background: var(--pub-ground); font-weight: 600; }
 
 /* Portada, más abajo */
 .pub-h1--section { font-size: var(--pub-t-h1); line-height: 1.08; font-weight: 800; letter-spacing: -0.02em; }
@@ -356,6 +359,7 @@ ol.pub-notes { gap: var(--pub-s4); padding-left: 1.5rem; list-style: decimal; }
 .pub-rainland__city text { fill: var(--pub-ink); font-size: 23px; font-weight: 700; dominant-baseline: central; stroke: var(--pub-ground); stroke-width: 5; stroke-linejoin: round; paint-order: stroke; }
 .pub-raincolors { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--pub-s1) var(--pub-s4); font-size: var(--pub-t-meta); }
 .pub-raincolors li, .pub-rainlevel summary { display: flex; align-items: center; gap: var(--pub-s2); }
+.pub-raincolors--start { justify-content: flex-start; }
 .pub-rainalert { display: flex; gap: var(--pub-s2); align-items: flex-start; }
 .pub-rainalert svg { flex: none; margin-top: 0.2rem; color: var(--pub-danger); }
 .pub-rainlevel { border-top: 1px solid var(--pub-line); }

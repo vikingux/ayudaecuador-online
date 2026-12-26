@@ -69,6 +69,13 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 - **Pasos:** abrir «Alertas». Elegir la alerta de Babahoyo y luego la de Esmeraldas y Santo Domingo.
 - **Resultado esperado:** la de Babahoyo pinta el cantón Babahoyo y el mapa lo dice; solo se baja la provincia de Los Ríos. La de Esmeraldas y Santo Domingo no pinta nada, porque nombra lugares de dos provincias y el registro tiene una, y el mapa invita a leerla en la lista.
 
+## PUB-29 · El mapa de alertas nunca queda vacío
+
+- **Rol:** visitante
+- **Cubre:** `#alertas`
+- **Pasos:** abrir «Alertas». Elegir una provincia. Tocar un cantón pintado y elegir una de sus alertas. Tocar «Ver todas las alertas». Elegir una provincia sin alertas y pasar por Alertas, Albergues y Vías.
+- **Resultado esperado:** el mapa abre con los cantones que tienen alertas ya pintados y una leyenda con lo que significa cada color. Con una provincia, quedan solo los suyos. Al tocar un cantón salen sus alertas; al elegir una se ve su zona, y «Ver todas las alertas» regresa. El mapa se ve en todos los pasos, con la lista debajo en el celular, y nada tapa los botones de acercar.
+
 ## PUB-21 · Ver una alerta del INAMHI con su zona
 
 - **Rol:** visitante

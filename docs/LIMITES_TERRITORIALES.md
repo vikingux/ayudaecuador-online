@@ -15,7 +15,7 @@ Capas GeoJSON (RFC 7946, WGS84) para dibujar en el mapa los 222 cantones y las 1
 | `public/geo/cantones.geojson` | Los 222 cantones del país | ≈ 290 KB |
 | `public/geo/parroquias/indice.json` | Las 24 provincias, con su archivo, cuántas parroquias trae y su caja (`[oeste, sur, este, norte]`) | 1 KB |
 | `public/geo/parroquias/01.geojson` … `24.geojson` | Las parroquias de una provincia, por su código DPA | 6 a 47 KB cada uno |
-| `public/geo/cantones-dibujo.json` | Los 222 cantones ya dibujados, para el mapa de lluvia de todo el país | ≈ 24 KB |
+| `public/geo/cantones-dibujo.json` | Los 222 cantones ya dibujados, con sus parroquias rurales, para los mapas de lluvia y de alertas de todo el país | ≈ 32 KB |
 
 Las parroquias van por provincia para que un teléfono con poca señal baje solo la que está mirando. El mapa puede leer el índice, ver qué cajas tocan la pantalla y pedir esos archivos. Ninguno entra en la descarga inicial de la app (el `globPatterns` de `vite.config.ts` no incluye `.geojson`).
 
@@ -52,7 +52,7 @@ Cuando el Ministerio publique un corte nuevo:
 
 1. Descarga el `.7z` de la página de la fuente y descomprímelo.
 2. Corre `node scripts/limites-territoriales.mjs "ruta/ORGANIZACION_TERRITORIAL_PARROQUIAL.shp"`. Necesita internet: instala mapshaper en una carpeta temporal y no lo agrega a las dependencias.
-3. Corre `node --import tsx scripts/cantones-dibujo.ts` para rehacer el dibujo del mapa de lluvia.
+3. Corre `node --import tsx scripts/cantones-dibujo.ts` para rehacer el dibujo de los mapas de lluvia y de alertas.
 4. Actualiza la fecha del corte en el script, corre `npm test` y revisa el diff: cada entidad va en su propia línea.
 
 ## En el mapa público

@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { LatLng } from '../data/roadStretches';
 import { loadBoundaries, loadZone, placeAt, polygonsOf, PROVINCES, readBoundaries, type Boundaries, type Painted } from './boundaries';
+import { alertLevel, alertsByCanton, drawingRings, type CantonAlerts } from './alertMap';
+import { loadDrawing } from './cantonDrawing';
 import { SEVERITY, type Point } from './data';
 import { loadRoute } from './routes';
 import { COUNTRY, group, groupTitle, LINE, mean, STREET_ZOOM, stretchOf, toFrame, type PublicMapProps } from './mapShared';
@@ -17,6 +19,10 @@ const ZONE = { fill: '#f5a300', edge: '#7a4b00' };
 const LEVEL = { Minor: '#ffe08a', Moderate: '#ffcf4d', Severe: '#f08c00', Extreme: '#b3261e' };
 /** Gris azulado y ancho: se lee como carretera, no como el tramo cortado, que va en rojo o café encima. */
 const ROAD = '#5b6b7a';
+/** Cuántas alertas tiene un cantón. Los mismos colores de la lluvia; la leyenda va junto al mapa. */
+const COUNT = { wide: { color: '#ffd84a', opacity: 0.45 }, some: { color: '#f58a1c', opacity: 0.6 }, many: { color: '#c4161c', opacity: 0.6 } };
+/** Las que caben al tocar un cantón sin tapar el mapa. */
+const POPUP_ALERTS = 4;
 const LIMITS_CREDIT = 'Límites aproximados: <a href="https://www.datosabiertos.gob.ec/dataset/organizacion-territorial-parroquial" target="_blank" rel="noreferrer">Ministerio de Gobierno</a> (CC BY)';
 
 /** Más que el margen que se deja alrededor de los puntos al encuadrar, sumado de los dos lados. */
@@ -37,17 +43,42 @@ function pin(className: string, text: string, size: number): L.DivIcon {
   return L.divIcon({ className: '', html: el, iconSize: [size, size] });
 }
 
+/** Lo que sale al tocar un cantón: sus alertas, para elegir una. */
+function cantonPopup({ canton, named, wide }: CantonAlerts, choose: (id: string) => void): HTMLElement {
+  const el = document.createElement('div');
+  const name = document.createElement('strong');
+  name.textContent = `Cantón ${canton}`;
+  el.append(name);
+  const all = [...named, ...wide];
+  // Si sobra una sola, ocupa lo mismo que decir que falta
+  const shown = all.length > POPUP_ALERTS + 1 ? all.slice(0, POPUP_ALERTS) : all;
+  for (const item of shown) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = item.title;
+    button.addEventListener('click', () => choose(item.id));
+    el.append(button);
+  }
+  if (all.length > shown.length) {
+    const more = document.createElement('span');
+    more.textContent = `Hay ${all.length - shown.length} más en la lista.`;
+    el.append(more);
+  }
+  return el;
+}
+
 /** Mapa de OpenStreetMap: sin clave ni costo. */
-export default function PublicOsmMap({ points, from, fit, province, zone, area, route, selected, onSelect, wheelZoom }: PublicMapProps) {
+export default function PublicOsmMap({ points, from, fit, province, zone, area, alerts, route, selected, onSelect, wheelZoom }: PublicMapProps) {
   const box = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<L.Map | null>(null);
   const [zoom, setZoom] = useState(7);
   const [painted, setPainted] = useState<Painted | 'failed' | null>(null);
   const [limits, setLimits] = useState<Boundaries | null>(null);
+  const [cantons, setCantons] = useState<Awaited<ReturnType<typeof loadDrawing>> | 'failed' | null>(null);
   const [road, setRoad] = useState<LatLng[][] | null>(null);
 
   useEffect(() => {
-    const made = L.map(box.current!, { center: COUNTRY, zoom: 7, minZoom: 5, maxZoom: 19, zoomSnap: 0.5, scrollWheelZoom: wheelZoom });
+    const made = L.map(box.current!, { center: L.latLngBounds(COUNTRY).getCenter(), zoom: 7, minZoom: 5, maxZoom: 19, zoomSnap: 0.25, scrollWheelZoom: wheelZoom });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>',
@@ -63,6 +94,10 @@ export default function PublicOsmMap({ points, from, fit, province, zone, area, 
     tint.style.zIndex = '340';
     tint.style.pointerEvents = 'none';
     tint.setAttribute('aria-hidden', 'true');
+    // Va debajo de los límites, pero sí se toca. La lista dice lo mismo.
+    const counted = made.createPane('alertas');
+    counted.style.zIndex = '330';
+    counted.setAttribute('aria-hidden', 'true');
     // La troncal va encima de los límites y debajo de los tramos y los puntos.
     const roads = made.createPane('rutas');
     roads.style.zIndex = '360';
@@ -85,16 +120,58 @@ export default function PublicOsmMap({ points, from, fit, province, zone, area, 
 
   const framed = toFrame(points, fit);
   const key = framed.map((p) => p.id).join();
+  const zoomed = !!(zone || area);
   useEffect(() => {
-    if (!map) return;
+    // La alerta elegida encuadra su zona; al soltarla se vuelve aquí.
+    if (!map || zoomed) return;
     const chosen = province && PROVINCES[province];
     if (chosen) {
       const [west, south, east, north] = chosen.box;
       map.fitBounds([[south, west], [north, east]], { padding: [16, 16], animate: false });
     } else if (framed.length) frame(map, framed);
-    else map.setView(COUNTRY, 7, { animate: false });
+    else map.fitBounds(COUNTRY, { padding: [4, 4], animate: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, key, province]);
+  }, [map, key, province, zoomed]);
+
+  const counting = !!alerts?.length && !zoomed;
+  useEffect(() => {
+    if (!counting) return;
+    let alive = true;
+    loadDrawing().then((d) => alive && setCantons(d), () => alive && setCantons('failed'));
+    return () => { alive = false; };
+  }, [counting]);
+
+  const counts = useMemo(() => (alerts?.length && cantons && cantons !== 'failed'
+    ? alertsByCanton(alerts, cantons).filter((c) => !province || c.province === province)
+    : null), [alerts, cantons, province]);
+  useEffect(() => {
+    if (!map || !counting || !counts?.length) return;
+    const layer = L.featureGroup().addTo(map);
+    const popup = L.popup({ className: 'pub-map-place pub-map-alerts', maxWidth: 220, autoPanPaddingTopLeft: [60, 16], autoPanPaddingBottomRight: [12, 48] });
+    for (const canton of counts) {
+      // Con una provincia elegida ya se bajaron sus límites, que son más finos que el dibujo del país
+      const exact = limits?.parishes.filter((p) => p.properties.dpa_canton === canton.dpa) ?? [];
+      const shape = exact.length
+        ? polygonsOf(exact).map((rings) => rings.map((ring) => ring.map(([lng, lat]) => [lat, lng] as LatLng)))
+        : drawingRings(canton).map((ring) => [ring]);
+      const { color, opacity } = COUNT[alertLevel(canton)];
+      L.polygon(shape, { pane: 'alertas', stroke: !exact.length, color: ZONE.edge, weight: 0.75, opacity: 0.5, fillColor: color, fillOpacity: opacity })
+        .on('click', (e: L.LeafletMouseEvent) => {
+          L.DomEvent.stopPropagation(e);
+          popup.setLatLng(e.latlng).setContent(cantonPopup(canton, (id) => {
+            popup.remove();
+            onSelect(id);
+          })).openOn(map);
+        })
+        .addTo(layer);
+    }
+    map.attributionControl.addAttribution(LIMITS_CREDIT);
+    return () => {
+      layer.remove();
+      popup.remove();
+      map.attributionControl.removeAttribution(LIMITS_CREDIT);
+    };
+  }, [map, counting, counts, limits, onSelect]);
 
   useEffect(() => {
     setLimits(null);
@@ -247,6 +324,7 @@ export default function PublicOsmMap({ points, from, fit, province, zone, area, 
   return (
     <div className="pub-map__stack">
       <div ref={box} style={{ flex: 1, minHeight: 0, isolation: 'isolate' }} />
+      {counting && cantons === 'failed' && <p className="pub-map__card" role="status">No pudimos pintar las alertas en el mapa. Están todas en la lista.</p>}
       {painted && (
         <p className="pub-map__card" role="status">
           {painted === 'failed'

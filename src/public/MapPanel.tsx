@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { Map as MapIcon, Navigation } from 'lucide-react';
+import { Map as MapIcon, Navigation, ZoomOut } from 'lucide-react';
 import type { Item, Point } from './data';
 import { helpWords } from '../types/centerHelp';
 import { Button, ButtonLink } from './design/ui';
@@ -57,12 +57,14 @@ interface MapPanelProps {
   province?: string;
   from: Point | null;
   selected?: string | null;
-  onSelect: (id: string) => void;
+  onSelect: (id: string | null) => void;
   label: string;
   /** En el teléfono, «Ver mapa» es la acción principal mientras el mapa está cerrado. */
   primaryAction?: boolean;
   /** En el teléfono, el mapa ya sale abierto y el botón para ocultarlo va debajo. */
   startOpen?: boolean;
+  /** El mapa es lo principal de la página: se queda aunque no haya nada que marcar. */
+  always?: boolean;
   /** Qué significa cada punto. Va junto al mapa, siempre a la vista. */
   legend?: ReactNode;
   /** Lo que el mapa no muestra. Va encima, para que nadie crea que el mapa lo dice todo. */
@@ -76,7 +78,7 @@ export const MapPanel = (props: MapPanelProps) => <MapBoundary><Panel {...props}
  * Una vez creado se esconde en vez de destruirse.
  */
 function Panel({
-  mode, items, from, fit, province, selected, onSelect, label, primaryAction, startOpen = false, legend, notice,
+  mode, items, from, fit, province, selected, onSelect, label, primaryAction, startOpen = false, always = false, legend, notice,
 }: MapPanelProps) {
   const [open, setOpen] = useState(startOpen);
   const [made, setMade] = useState(startOpen);
@@ -86,7 +88,8 @@ function Panel({
       : [])),
     [items]
   );
-  const zoned = items.some((i) => i.zone || i.area);
+  const alerts = useMemo(() => items.filter((i) => i.zone || i.area), [items]);
+  const zoned = alerts.length > 0;
   const alert = zoned ? items.find((i) => i.id === selected) : undefined;
   const road = items.find((i) => i.id === selected && i.route && i.provinces[0]);
   const route = useMemo(() => (road ? { ref: road.route!, province: road.provinces[0] } : undefined), [road?.route, road?.provinces[0]]);
@@ -110,19 +113,20 @@ function Panel({
     </Button>
   );
   return (
-    <div className="pub-split__map pub-stack" hidden={mode === 'tap' && !points.length && !zoned && !routed}>
+    <div className="pub-split__map pub-stack" hidden={mode === 'tap' && !always && !points.length && !zoned && !routed}>
       {!startOpen && toggle}
       {visible && notice}
       {(mode === 'side' || made) && (
         <div className="pub-map" role="region" aria-label={label} hidden={!visible}>
           <div className="pub-map__canvas">
             <Suspense fallback={null}>
-              <PublicOsmMap points={points} from={from} fit={fit} province={province} zone={alert?.zone} area={alert?.area} route={route} selected={selected} onSelect={onSelect} wheelZoom={mode === 'side'} />
+              <PublicOsmMap points={points} from={from} fit={fit} province={province} zone={alert?.zone} area={alert?.area} alerts={alerts} route={route} selected={selected} onSelect={onSelect} wheelZoom={mode === 'side'} />
             </Suspense>
           </div>
-          {!points.length && !alert?.zone && !alert?.area && !route && (
-            <p className="pub-map__note">
-              {alert ? (alert.provinces.length ? 'Lee en la lista a qué lugares se refiere esta alerta.' : 'Esta alerta no nombra una provincia. Léela en la lista.') : zoned ? 'Elige una alerta de la lista para ver su zona.' : 'Estos datos no tienen un punto exacto. Míralos en la lista.'}
+          {/* Debajo del mapa, nunca encima: tapaba los botones de acercar */}
+          {!!items.length && !points.length && !alert?.zone && !alert?.area && !route && (alert || !zoned) && (
+            <p className="pub-map__card" role="status">
+              {alert ? (alert.provinces.length ? 'Lee en la lista a qué lugares se refiere esta alerta.' : 'Esta alerta no nombra una provincia. Léela en la lista.') : 'Estos datos no tienen un punto exacto. Míralos en la lista.'}
             </p>
           )}
           {chosen && (
@@ -143,9 +147,11 @@ function Panel({
           )}
         </div>
       )}
-      {(legend || startOpen) && (
+      {(legend || startOpen || alert) && (
         <div className="pub-map__foot">
-          {visible && legend}
+          {visible && !alert && legend}
+          {visible && alert && <p className="pub-item__title">{alert.title}</p>}
+          {visible && alert && <Button variant="quiet" compact icon={ZoomOut} onClick={() => onSelect(null)}>Ver todas las alertas</Button>}
           {startOpen && toggle}
         </div>
       )}
