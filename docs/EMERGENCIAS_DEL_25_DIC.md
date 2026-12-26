@@ -22,24 +22,29 @@ Ocho registros nuevos de Esmeraldas, uno nuevo de Progreso y uno al día de Guay
 
 ## Esmeraldas, corte de la tarde
 
-Diez registros nuevos: nueve de El Universo (12:52, 14:09, 16:31 y 17:13) y uno de Teleamazonas (15:56). Los comprueba `tests/esmeraldas-tarde-del-25.test.ts`.
+Catorce registros nuevos de vías y alertas: nueve de El Universo (14:09, 16:31, 17:13 y 20:26) y cinco de Teleamazonas (15:56 y 20:19). También un albergue. Los comprueba `tests/esmeraldas-tarde-del-25.test.ts`.
 
 | Registro | Qué dice | Estado |
 |---|---|---|
 | `v-60` | Camarones – Esmeraldas, por deslizamientos | `cerrada_total` |
 | `v-61` | Tres tramos en la ciudad: Julio Estupiñán, la refinería y San Pedro | `cerrada_total` |
 | `v-62` | Río desbordado en la parroquia Cube, Quinindé | `vigente` |
-| `v-63` | Deslizamientos con viviendas colapsadas y ocho fallecidos en la ciudad | `escalada` |
+| `v-63` | Deslizamientos con 17 personas fallecidas en Esmeraldas y Atacames. Lo anterior queda en `earlier` | `escalada` |
 | `v-64` | E15 en Súa – Tonchigüe – Same y en Tacusa – El Porvenir | `cerrada_total` |
 | `v-65` | Agua en la planta de agua potable | `en_monitoreo` |
 | `v-66` | Viaducto de La Propicia, paso solo en sentido norte-sur | `paso_parcial` |
 | `v-67` | Aluvión en Súa, con cinco desaparecidos y la parroquia incomunicada | `escalada` |
 | `v-68` | Accesos a Súa desde Atacames y Same, y el bypass | `cerrada_total` |
 | `v-69` | Cortes preventivos de luz en Atacames y en la ciudad de Esmeraldas | `vigente` |
+| `v-70` | E15 en Rocafuerte y Montalvo, Rioverde | `cerrada_total` |
+| `v-71` | Río El Podrido y dos esteros desbordados en La Unión, Quinindé | `vigente` |
+| `v-72` | Deslizamiento en el recinto El Tigre, Tachina, con rescate en curso | `escalada` |
+| `v-73` | El mar entró a sectores bajos de Las Peñas, Eloy Alfaro | `vigente` |
+| `a-43` | Albergue en la Escuela Margarita Cortés, parroquia 5 de Agosto | `activo` |
 
 - **`v-60` y `v-51` pueden hablar del mismo corredor.** La nota no nombra Pines ni Colope, así que quedan separados. Al reabrir, hay que revisar los dos.
 - **Qué confirmar primero.** `v-60` y `v-61`: hay maquinaria trabajando y pueden abrirse el mismo día.
-- **`v-63` no da datos de las víctimas.** Solo la cifra que publicaron el ECU 911, los bomberos y la Policía. Puede cambiar.
+- **`v-63` no da datos de las víctimas.** Solo la cifra que confirmó el COE Nacional la noche del 25. Puede cambiar.
 - **`v-65`.** La nota no dice si hay cortes de agua, y el registro lo aclara.
-- **Albergues.** El Gobierno anunció alojamientos y cocinas comunitarias, pero sin nombres ni direcciones. No se registran hasta saber dónde están.
+- **Albergues.** El COE Nacional nombró uno, `a-43`. Va sin punto porque OpenStreetMap tiene dos escuelas con ese nombre, a unos 300 metros. Hay dos más, uno en Esmeraldas y otro en Atacames, sin nombre ni dirección: no se registran hasta saber dónde están.
 - **`v-64` y `v-68` hablan de tramos vecinos.** Al reabrir, hay que revisar los dos.
