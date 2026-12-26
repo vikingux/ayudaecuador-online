@@ -1,7 +1,7 @@
 import { expect, test, type Page } from './soporte/base.ts';
 import { pedidos, PRIVADO } from './soporte/datos.ts';
 
-const PUBLICAS = ['', 'ayuda', 'seguimiento', 'donde-hay-ayuda', 'donar', 'reportar', 'mapa', 'datos', 'vias', 'albergues', 'alertas', 'necesidades', 'provincias', 'ya-ayude', 'muro', 'relevo', 'quienes-somos', 'terminos', 'privacidad'];
+const PUBLICAS = ['', 'ayuda', 'seguimiento', 'donde-hay-ayuda', 'donar', 'reportar', 'mapa', 'datos', 'vias', 'albergues', 'alertas', 'necesidades', 'provincias', 'dia-por-dia', 'ya-ayude', 'muro', 'relevo', 'quienes-somos', 'terminos', 'privacidad'];
 const PANEL = ['panel', 'reportes', 'timeline', 'centros', 'solicitudes', 'danos', 'noticias', 'entidades', 'donaciones', 'voluntarios', 'verificacion', 'paquidermus', 'mesh', 'federado', 'ontologia', 'personas', 'informes', 'stack', 'api'];
 
 /** El mapa carga después que la página: sin esperarlo, sus puntos se quedan sin revisar. */

@@ -90,6 +90,13 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 - **Pasos:** en la portada, tocar «Lluvia». Abrir «Lluvia muy alta». Cambiar a «Mañana». Tocar un cantón en el mapa. Volver a todo el país y abrir «Donde se espera menos lluvia». Elegir Manabí. Pasar a «Vías» y tocar «Ver y compartir todo lo de Manabí».
 - **Resultado esperado:** la portada dice en una frase cuánta lluvia se espera hoy. En el teléfono el mapa del país sale en la primera mitad de la pantalla y debajo están los puntos clave y luego los cantones por nivel y provincia. Dice que es un pronóstico y no una alerta oficial. Al tocar el mapa o elegir una provincia, el mapa se acerca a ella y dice el nivel del cantón. La provincia se conserva en los otros temas.
 
+## PUB-28 · Saber qué ha pasado, día por día
+
+- **Rol:** visitante
+- **Cubre:** `#dia-por-dia`
+- **Pasos:** en «Vías», tocar «Qué ha pasado, día por día». Tocar «Ver el día anterior». Elegir una provincia.
+- **Resultado esperado:** los hechos de las vías y alertas salen por día en una línea de tiempo, con un punto rojo si la vía está cerrada, naranja si tiene problemas, amarillo si es una alerta y verde si ya se abrió o terminó; lo más nuevo primero, con su hora, su provincia y su fuente. Una vía reabierta dice «Ya hay paso» y una alerta levantada dice «Terminó la alerta». Al elegir una provincia salen solo sus hechos y los de todo el país. Si no hay nada, dice que eso no significa que no haya pasado nada.
+
 ## PUB-09 · Contar que ayudé
 
 - **Rol:** visitante

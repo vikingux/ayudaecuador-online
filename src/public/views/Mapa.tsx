@@ -189,6 +189,7 @@ export default function Mapa({ near, initial, province, onProvince }: { near: Ne
         {(active === 'centros' || active === 'necesidades') && <p><a href="#donar">Cómo donar</a></p>}
         {active === 'albergues' && <p>¿Necesitas dónde dormir? <a href="#ayuda">Pide ayuda</a>.</p>}
         {topics === INFO && <p><a href="#provincias">{province ? `Ver y compartir todo lo de ${province}` : 'Ver todo por provincia'}</a></p>}
+        {topics === INFO && <p><a href="#dia-por-dia">Qué ha pasado, día por día</a></p>}
       </section>}
 
       {!rainy && mode === 'side' && map}
