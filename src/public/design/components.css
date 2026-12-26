@@ -362,6 +362,9 @@ ol.pub-notes { gap: var(--pub-s4); padding-left: 1.5rem; list-style: decimal; }
 .pub-rainlevel summary { min-height: 3.25rem; font-weight: 700; cursor: pointer; }
 .pub-rainlevel summary .pub-layer__count { margin-left: auto; }
 .pub-rainlevel > :not(summary) { padding-bottom: var(--pub-s4); }
+.pub-reopened { border-bottom: 1px solid var(--pub-line); }
+.pub-reopened summary svg { color: var(--pub-success); }
+.pub-reopened li { display: grid; justify-items: start; }
 .pub-rainplaces { display: grid; gap: var(--pub-s2); }
 .pub-rain { margin: 0; }
 .pub-rain svg { display: block; width: 100%; max-width: 27rem; height: auto; }

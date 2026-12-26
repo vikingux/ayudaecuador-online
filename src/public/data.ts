@@ -449,6 +449,7 @@ function alreadyOfficial(text: string, province: string): boolean {
 export function readReviewed(body: any): ReviewedData {
   if (!body || !Array.isArray(body.items)) throw new Error('Respuesta de registros inválida');
   const out: ReturnType<typeof readReviewed> = { centros: [], albergues: [], vias: [], alertas: [], necesidades: [] };
+  const reopened: Item[] = [];
   let valid = 0;
   for (const raw of body.items as any[]) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw) || typeof raw.curation_state !== 'string' || typeof raw.id !== 'string' || !raw.id || typeof raw.title !== 'string'
@@ -516,6 +517,9 @@ export function readReviewed(body: any): ReviewedData {
         ],
         route: i.route_ref,
       });
+    } else if (i.category === 'via' && i.operational_status === 'habilitada') {
+      // El título y el resumen pueden venir de cuando estaba cerrada: aquí solo va el lugar.
+      reopened.push({ ...base, title: i.address_or_ref || i.title.replace(/^(vía cerrada|paso habilitado|paso parcial):\s*/i, ''), sub: `${i.province}. ${formatWhen(at)}`, state: undefined, text: '' });
     } else if (i.category === 'necesidad' && i.operational_status === 'abierta') {
       const request = /^se (?:necesitan?|solicitan?|requieren?)\s+(.+)/i.exec(i.title.trim())?.[1];
       const donatable = have.split(',').some((part) => GOODS.test(part.trim()));
@@ -530,7 +534,7 @@ export function readReviewed(body: any): ReviewedData {
     }
   }
   if (body.items.length && !valid) throw new Error('Registro público inválido');
-  return out;
+  return reopened.length ? { ...out, reabiertas: reopened } : out;
 }
 
 /* ---------- Capas ---------- */
@@ -594,6 +598,13 @@ export function useSituation(): Record<Exclude<LayerId, 'centros'>, Layer> {
     // Cada carga cambia estos valores y solo estos.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roads.data, roads.failed, alerts.data, alerts.failed, reviewed.data, reviewed.failed, reviewed.savedAt, reviewed.fromCache, reviewed.storageFailed, reviewed.refreshing, bulletins, inamhi]);
+}
+
+/** Vías que ya se pueden pasar, lo más nuevo primero. Si otra lista todavía la da por afectada, no sale aquí. */
+export function reopenedRoads(reopened: Item[] | undefined, affected: Item[] | null): Item[] {
+  if (!affected) return [];
+  const known = new Set(affected.map((i) => seed(i.id)).filter(Boolean));
+  return (reopened ?? []).filter((i) => !known.has(seed(i.id))).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
 
 export function useLayers(): Record<LayerId, Layer> {

@@ -6121,8 +6121,13 @@ app.get('/api/public/rain-forecast', async (_req, res) => {
   res.json(await loadRain());
 });
 
+const REOPENED_ROAD_MS = 48 * 3_600_000;
 app.get('/api/public/reviewed', (_req, res) => {
   const { items } = listIntakeItems({ curation_state: 'aprobado', include_discarded: false });
+  const now = Date.now();
+  // Una vía que se reabrió interesa unos días; después ya es la vía de siempre.
+  const reopened = (i: (typeof items)[number]) => i.category === 'via' && i.operational_status === 'habilitada'
+    && i.verification_tier !== 'por_confirmar' && now - Date.parse(i.last_confirmed_at) < REOPENED_ROAD_MS;
   // Una alerta que ya es emergencia sale en su propia lista. Si el equipo la cerró allí, no debe volver por aquí.
   const emergencies = new Set(listEmergencies({ includeUnvalidated: true }).map((e) => e.id));
   res.setHeader('Cache-Control', 'no-store');
@@ -6133,10 +6138,13 @@ app.get('/api/public/reviewed', (_req, res) => {
         (i.category === 'alerta' && ['vigente', 'en_monitoreo', 'escalada'].includes(i.operational_status) && !emergencies.has(i.id.replace(/^in_/, 'emg_'))) ||
         ((i.category === 'albergue' || i.category === 'acopio') && i.operational_status === 'activo') ||
         (i.category === 'necesidad' && i.operational_status === 'abierta') ||
-        (i.category === 'via' && ['cerrada', 'cerrada_total', 'paso_parcial'].includes(i.operational_status))
+        (i.category === 'via' && ['cerrada', 'cerrada_total', 'paso_parcial'].includes(i.operational_status)) ||
+        reopened(i)
       )
       .map((i) => {
-        const source = i.sources.find(({ url }) => {
+        // La nota que contó el cierre no prueba la reapertura: vale solo una fuente agregada al reabrirla.
+        const sources = reopened(i) ? i.sources.filter((s) => Date.parse(s.added_at) >= Date.parse(i.last_confirmed_at) - 600_000) : i.sources;
+        const source = sources.find(({ url }) => {
           try {
             const parsed = new URL(url);
             if (!['https:', 'http:'].includes(parsed.protocol) || parsed.username || parsed.password) return false;
