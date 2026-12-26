@@ -187,6 +187,7 @@ import {
   EL_NINO_2026_SUMMARY,
   PUBLIC_EL_NINO_RECORDS,
 } from './server/elNino2026Seed.ts';
+import { buildHistory } from './server/publicHistory.ts';
 import {
   ROLE_DEFAULT_SCOPES,
   listPaquidermusApps,
@@ -846,6 +847,14 @@ app.get('/api/v1/openapi.json', (req, res) => {
           description: 'Sale del canal público del INAMHI (CAP 1.2), que se lee como mucho cada 10 minutos. `checked_at` es la última lectura completa; `null` si todavía no hubo.',
           security: [],
           responses: { '200': { description: 'Lista de avisos vigentes. Puede venir vacía.' } },
+        },
+      },
+      '/api/public/history': {
+        get: {
+          summary: 'Qué ha pasado con las vías y las alertas, con lo que ya terminó',
+          description: 'Lo más nuevo primero. `change` es `registro`, `reabierta` (ya hay paso) o `terminada` (la alerta se levantó). `source` es `null` si el cambio lo confirmó el equipo sin una nota. Lo no confirmado no sale.',
+          security: [],
+          responses: { '200': { description: 'Lista de hechos con su hora, su provincia y su fuente' } },
         },
       },
       '/api/public/rain-forecast': {
@@ -6106,6 +6115,13 @@ function publicListText(value: string | null): string | null {
   if (!value) return value;
   return redactPublicContacts(value.replace(/(?:https?:\/\/|(?:www\.)?wa\.me\/)\S+/gi, '[ENLACE OMITIDO]'));
 }
+
+/** Qué ha pasado con las vías y las alertas, con lo que ya terminó. */
+app.get('/api/public/history', (_req, res) => {
+  const { items } = listIntakeItems({ curation_state: 'aprobado', include_discarded: false });
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ generated_at: new Date().toISOString(), events: buildHistory(items, PUBLIC_EL_NINO_RECORDS, redactPublicContacts) });
+});
 
 const loadInamhi = createInamhiSource({ cantons: () => readCantons(path.join(process.cwd(), 'public/geo/cantones.geojson')) });
 /** Alertas vigentes del INAMHI con su zona. Sin conexión con el INAMHI responde la última lectura, o una lista vacía. */
