@@ -200,7 +200,8 @@ it('al cambiar la clave, lo que se borró para siempre sigue borrado', { timeout
     // El servidor vuelve a cifrar en segundo plano: se le da tiempo antes de quitar la clave anterior.
     await run('clave-nueva', 'clave-vieja');
     for (let i = 0; i < 50; i++) {
-      if (!(await filesIn(path.join(dir, 'erased')))[0].body.equals(mark.body)) break;
+      // Solo la marca: el temporal con que se reemplaza puede irse mientras se lee la carpeta.
+      if (!(await fs.readFile(path.join(dir, 'erased', mark.name))).equals(mark.body)) break;
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
     url = await run('clave-nueva');
