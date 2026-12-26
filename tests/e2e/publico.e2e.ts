@@ -464,7 +464,7 @@ test('PUB-11 · Enlaces directos y botón Atrás', async ({ page, abrir }) => {
 test('PUB-25 · Ver dónde va a llover', async ({ page, abrir }, info) => {
   const cantones = readCantonPoints('public/geo/cantones.geojson');
   const dia = (h: number) => new Date(Date.now() + (h - 5) * 3_600_000).toISOString().slice(0, 10);
-  const nivel = (nombre: string, fuerte: string) => (nombre === fuerte ? { mm: 60, level: 'muy_alto' } : { mm: 0, level: null });
+  const nivel = (nombre: string, fuerte: string) => (nombre === fuerte ? { mm: 60, level: 'muy_alto', parts: [0, 5, 45, 10] } : { mm: 0, level: null, parts: [0, 0, 0, 0] });
   const cuadro = (fuerte: string) => cantones.map((c) => ({ province: c.province, canton: c.name, ...nivel(c.name, fuerte) }));
   await page.route('**/api/public/rain-forecast', (r) => r.fulfill({ json: {
     fetched_at: new Date().toISOString(), valid_until: new Date(Date.now() + 3_600_000).toISOString(),
@@ -510,7 +510,11 @@ test('PUB-25 · Ver dónde va a llover', async ({ page, abrir }, info) => {
   expect(dentro).not.toBeNull();
   await page.mouse.click(dentro!.x, dentro!.y);
   await expect(page.getByRole('img', { name: /^Mapa de la lluvia prevista en Manabí, mañana/ })).toBeVisible();
-  await expect(page.getByText('Chone: lluvia muy alta.')).toBeVisible();
+  await expect(page.getByText('Chone: lluvia muy alta. Más fuerte en la tarde.')).toBeVisible();
+  // Y en qué parte del día se espera más
+  const cuando = page.getByRole('region', { name: 'Más fuerte en la tarde' });
+  await expect(cuando).toContainText('Chone. Hora aproximada.');
+  await expect(cuando.getByRole('listitem')).toHaveText([/^Madrugada/, /^Mañana/, /^Tarde12 a 18 h/, /^Noche/]);
   await page.getByRole('button', { name: 'Ver todo el país' }).click();
   await expect(page.getByRole('img', { name: /^Mapa de la lluvia prevista en Ecuador, mañana/ })).toBeVisible();
   await lista.getByText('Donde se espera menos lluvia').click();
