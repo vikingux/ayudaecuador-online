@@ -26,6 +26,32 @@
       "source_name": "El Universo",
       "source_uri": "https://eluniverso.com/economia/industrias/esmeraldas-rio-teaone-ministerio-ambiente-y-energia-petroecuador-controles-derrame-hidrocarburos-nota",
       "published_at": "2026-12-27T15:25:00-05:00"
+    },
+    {
+      "id": "pastaza-puyo-macas",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "title": "Vía cerrada: Puyo – Macas, Pastaza",
+      "summary": "Varios deslizamientos cerraron la vía la mañana del domingo 27, uno a la altura de Talín. Se perdió parte del asfalto. La Policía no deja pasar vehículos hasta que terminen la limpieza.",
+      "province": "Pastaza",
+      "city": "Puyo",
+      "address_or_ref": "Vía Puyo – Macas, sectores Talín y puente Pastaza",
+      "source_name": "El Universo",
+      "source_uri": "https://eluniverso.com/comunidad/ecuador/siguen-las-lluvias-nota/",
+      "published_at": "2026-12-27T11:32:47-05:00"
+    },
+    {
+      "id": "morona-santiago-macas-taisha",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "title": "Vía cerrada: Macas – Taisha, Morona Santiago",
+      "summary": "Hay deslizamientos en el sector del río Colorado. Reporte del ECU 911 del domingo 27 de diciembre.",
+      "province": "Morona Santiago",
+      "city": "Macas",
+      "address_or_ref": "Vía Macas – Taisha, sector río Colorado",
+      "source_name": "Metro Ecuador",
+      "source_uri": "https://www.metroecuador.com.ec/noticias/2026/12/27/que-vias-estan-cerradas-en-ecuador-este-domingo-27-de-diciembre-estas-son-las-rutas-afectadas-por-las-lluvias/",
+      "published_at": "2026-12-27T12:05:41-05:00"
     }
   ]
 }
