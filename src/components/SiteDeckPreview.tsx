@@ -13,6 +13,7 @@ import {
 } from './ui/admin';
 import type { InfrastructureReport } from './InfrastructureReportsPanel';
 import type { TacticalRoleId } from '../data/tacticalCatalog';
+import { publishCenters } from '../lib/centerConfirmation';
 import { OFFICIAL_ASAMBLEA_CENTERS } from '../data/officialAsambleaCenters';
 import { MTDH_2026_PDF_URL, OFFICIAL_MTDH_CENTERS } from '../data/officialMtdhCenters';
 import {
@@ -81,7 +82,7 @@ export default function SiteDeckPreview({
 
   // Live Spatial Catalog & Operational Workflows State (public-first hierarchy)
   const [centers, setCenters] = useState<PreviewCenter[]>(() =>
-    sortCentersByHierarchy([...OFFICIAL_MTDH_CENTERS, ...OFFICIAL_ASAMBLEA_CENTERS])
+    sortCentersByHierarchy(publishCenters([...OFFICIAL_MTDH_CENTERS, ...OFFICIAL_ASAMBLEA_CENTERS]))
   );
   const [localInfra, setLocalInfra] = useState<InfrastructureReport[]>(infrastructureReports);
 
@@ -177,7 +178,7 @@ export default function SiteDeckPreview({
     const urgencyRank = (u?: PreviewNeed['urgency']) =>
       u === 'critica' ? 0 : u === 'alta' ? 1 : u === 'media' ? 2 : 3;
     const statusRank = (s: PreviewCenter['operational_status']) =>
-      s === 'activo' ? 0 : s === 'saturado' ? 1 : 2;
+      s === 'activo' ? 0 : s === 'por_confirmar' ? 1 : s === 'saturado' ? 2 : 3;
     const copy = [...filteredCenters];
     copy.sort((a, b) => {
       let cmp = 0;

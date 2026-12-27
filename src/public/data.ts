@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { publishCenter } from '../lib/centerConfirmation';
 import { OFFICIAL_ASAMBLEA_CENTERS } from '../data/officialAsambleaCenters';
 import { OFFICIAL_MTDH_CENTERS } from '../data/officialMtdhCenters';
 import { alertZone } from './alertZone';
@@ -119,6 +120,8 @@ export interface Item {
   action?: { label: string; href: string };
   /** Lo general que recibe un centro oficial, mientras el propio centro no diga otra cosa. */
   accepts?: string[];
+  /** Solo en centros de acopio: qué se comprobó, o vacío si no se sabe. Al vencer, el centro pasa a «Por confirmar». */
+  checked?: string;
   /** Nadie lo ha confirmado todavía. */
   unconfirmed?: boolean;
   /** El centro tiene pedidos abiertos: 0 es lo más urgente. */
@@ -168,6 +171,10 @@ export function formatAge(iso: string): string {
   return `hace ${Math.floor(hours / 24)} días`;
 }
 export const isOld = (i: Item) => !Number.isFinite(Date.parse(i.at)) || Date.now() - Date.parse(i.at) > i.freshHours * 3_600_000;
+
+/** Se calcula al dibujar: una copia guardada puede vencer mientras no hay internet. */
+export const stateOf = (i: Item): Item['state'] =>
+  i.state ?? (i.checked !== undefined && isOld(i) ? { tone: 'warn', label: 'Por confirmar' } : undefined);
 
 /** Los que no tienen punto exacto quedan al final, en su orden. */
 export const byDistance = (items: Item[], from: Point): Item[] =>
@@ -251,6 +258,7 @@ function toCenter(c: PreviewCenter): Item {
       ...whereabouts],
     at: c.last_confirmed_at ?? '',
     freshHours: c.ttl_hours ?? FRESH.lugar,
+    checked: publishCenter(c).confirmation_note ?? '',
     source: httpsOnly(c.official_source_url),
     action,
     accepts: general ? c.accepted_types : undefined,
@@ -259,7 +267,7 @@ function toCenter(c: PreviewCenter): Item {
   };
 }
 
-const readCenters = (body: any): Item[] =>
+export const readCenters = (body: any): Item[] =>
   (body.centers as PreviewCenter[]).filter((c) => c.operational_status !== 'cerrado_temporal').map(toCenter).sort(byPlace);
 
 const BUNDLED = readCenters({ centers: [...OFFICIAL_MTDH_CENTERS, ...OFFICIAL_ASAMBLEA_CENTERS] });

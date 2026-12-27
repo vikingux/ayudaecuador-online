@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Map as MapIcon, Navigation, ZoomOut } from 'lucide-react';
-import type { Item, Point } from './data';
+import { stateOf, type Item, type Point } from './data';
 import { helpWords } from '../types/centerHelp';
 import { Button, ButtonLink } from './design/ui';
 
@@ -98,6 +98,7 @@ function Panel({
   const routed = items.some((i) => i.route);
   if (mode === 'none') return null;
   const chosen = mode === 'tap' && items.find((i) => i.id === selected && (i.point || byCanton));
+  const chosenState = chosen ? stateOf(chosen) : undefined;
   const visible = mode === 'side' || open;
   const toggle = mode === 'tap' && (
     <Button
@@ -134,7 +135,7 @@ function Panel({
           {chosen && (
             <div className="pub-map__card" role="status">
               <p className="pub-item__title">{chosen.title}</p>
-              {chosen.state && <p className={`pub-state pub-state--${chosen.state.tone}`}>{chosen.state.label}</p>}
+              {chosenState && <p className={`pub-state pub-state--${chosenState.tone}`}>{chosenState.label}</p>}
               {chosen.gives && <p className="pub-item__gives">{helpWords(chosen.gives)}</p>}
               <p className="pub-item__meta">{chosen.sub}</p>
               {chosen.gives && chosen.facts.filter(([label]) => label === 'Horario').map(([label, value]) => <p key={label}><strong>{label}:</strong> {value}</p>)}

@@ -26,6 +26,7 @@ export interface ProvinceSheet {
 }
 
 const CENTER_STATUS_NOTE: Partial<Record<PreviewCenter['operational_status'], string>> = {
+  por_confirmar: ' (por confirmar)',
   casi_lleno: ' (casi lleno)',
   saturado: ' (lleno)',
   reubicado: ' (cambió de lugar)',
