@@ -215,10 +215,10 @@ Límites por persona y por minuto: 120 en toda la API; 10 en `POST /api/v1/muro`
 - `GET /LICENSE` — texto completo de la licencia MITNC-1.0.
 
 ### 6.2 Directorio abierto, GeoJSON y LANDDY (`.lnd`)
-- `GET /api/public/centers` — centros verificados sin PII (filtro opcional `?province=`).
+- `GET /api/public/centers` — centros verificados sin PII (filtro opcional `?province=`). `operational_status` es `activo` solo con una confirmación vigente; después es `por_confirmar`. Qué se comprobó y hasta cuándo vale: [CENTROS_POR_CONFIRMAR.md](CENTROS_POR_CONFIRMAR.md).
 - `GET /api/public/centers/help` — lugares donde la gente puede recibir ayuda (`agua`, `comida`, `salud`, `techo`). Solo lo que se confirmó hace menos de 36 horas (`expires_at`), de centros aprobados y no cerrados. Se publica con `PATCH /api/v1/centers/:slug` y `{ "gives": { "types", "hours", "notes" } }`; `{ "gives": null }` lo retira. Repetir el mismo `gives` lo confirma de nuevo.
 - `GET /api/v1/centers/:slug/help` — lo que ese centro publicó, aunque haya vencido. Solo para quien puede editarlo.
-- `GET /api/v1/public/centers.geojson` — capa RFC 7946 lista para QGIS / ArcGIS / My Maps.
+- `GET /api/v1/public/centers.geojson` — capa RFC 7946 lista para QGIS / ArcGIS / My Maps. `verification_status` es `verified` o, si la confirmación venció, `needs_confirmation`.
 - `GET /api/v1/public/centers.lnd` — exportación compacta LANDDY `.lnd 1.1` para indexación verificable.
 - `GET /api/public/lopdp/policy` — marco de privacidad LOPDP (`lopdp-ec-2026.1`).
 - `POST /api/public/lopdp/arco-requests` — registro de solicitudes ARCO+.
