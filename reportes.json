@@ -52,6 +52,45 @@
       "source_name": "Metro Ecuador",
       "source_uri": "https://www.metroecuador.com.ec/noticias/2026/12/27/que-vias-estan-cerradas-en-ecuador-este-domingo-27-de-diciembre-estas-son-las-rutas-afectadas-por-las-lluvias/",
       "published_at": "2026-12-27T12:05:41-05:00"
+    },
+    {
+      "id": "taisha-rio-macuma",
+      "title": "Taisha: desbordados el río Macuma y una quebrada en la vía a Macuma",
+      "summary": "El río Macuma se desbordó en la parroquia Macuma. También una quebrada, en la vía Macuma – Taisha. No cruces ríos, esteros ni vías inundadas. Reporte de la Secretaría de Gestión de Riesgos, con corte a las 15:03 del 27 de diciembre.",
+      "province": "Morona Santiago",
+      "city": "Taisha",
+      "address_or_ref": "Parroquia Macuma y vía Macuma – Taisha",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "Teleamazonas",
+      "source_uri": "https://www.teleamazonas.com/actualidad/noticias/ecuador/rios-desbordados-ecuador-guayas-esmeraldas-rios-137001/",
+      "published_at": "2026-12-27T18:52:07-05:00"
+    },
+    {
+      "id": "esmeraldas-rio-esmeraldas-5-de-agosto",
+      "title": "Esmeraldas: río desbordado en la parroquia 5 de Agosto",
+      "summary": "El río Esmeraldas se desbordó en el sector Roberto Luis Cervantes. No cruces ríos, esteros ni vías inundadas. Reporte de la Secretaría de Gestión de Riesgos, con corte a las 15:03 del 27 de diciembre.",
+      "province": "Esmeraldas",
+      "city": "Esmeraldas",
+      "address_or_ref": "Roberto Luis Cervantes, parroquia 5 de Agosto",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "Teleamazonas",
+      "source_uri": "https://www.teleamazonas.com/actualidad/noticias/ecuador/rios-desbordados-ecuador-guayas-esmeraldas-rios-137001/",
+      "published_at": "2026-12-27T18:52:07-05:00"
+    },
+    {
+      "id": "progreso-rios-gato-y-palo",
+      "title": "Progreso, Guayaquil: desbordados los ríos Gato y Palo",
+      "summary": "Hay varios sectores afectados en la parroquia Juan Gómez Rendón (Progreso). No cruces ríos, esteros ni vías inundadas. Reporte de la Secretaría de Gestión de Riesgos, con corte a las 15:03 del 27 de diciembre.",
+      "province": "Guayas",
+      "city": "Guayaquil",
+      "address_or_ref": "Parroquia Juan Gómez Rendón (Progreso)",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "Teleamazonas",
+      "source_uri": "https://www.teleamazonas.com/actualidad/noticias/ecuador/rios-desbordados-ecuador-guayas-esmeraldas-rios-137001/",
+      "published_at": "2026-12-27T18:52:07-05:00"
     }
   ]
 }
