@@ -38,6 +38,9 @@ export function buildCentersCsv(centers: PreviewCenter[]): string {
     'operating_hours',
     'critical_needs',
     'official_source_url',
+    'last_confirmed_at',
+    'confirmation_status',
+    'confirmation_basis',
   ];
   const rows = centers.map((c) => {
     const rank = c.sector === 'publico' ? 1 : c.sector === 'privado' ? 2 : c.sector === 'ong' ? 3 : 4;
@@ -60,6 +63,9 @@ export function buildCentersCsv(centers: PreviewCenter[]): string {
       c.operating_hours,
       crit,
       c.official_source_url || '',
+      c.last_confirmed_at || '',
+      c.confirmation_status || '',
+      c.confirmation_basis || '',
     ]
       .map(escapeCsvCell)
       .join(',');
@@ -144,7 +150,7 @@ export function buildAlertsJsonFeed(
       id: `center-crit:${c.slug}`,
       url: `${origin}/#centro-${encodeURIComponent(c.slug)}`,
       title: `Urgencia crítica · ${c.name} (${c.province})`,
-      content_text: `Requiere con prioridad: ${crit}. Dirección: ${c.address_line}.`,
+      content_text: `Requiere con prioridad: ${crit}. Dirección: ${c.address_line}.${c.confirmation_status === 'por_confirmar' ? ' Por confirmar: pregunta antes de ir.' : ''}`,
       date_published: new Date().toISOString().slice(0, 10) + 'T00:00:00.000Z',
       tags: ['urgencia', c.sector, c.province],
     });

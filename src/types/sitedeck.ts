@@ -146,7 +146,12 @@ export type CenterOperationalStatus =
   | 'casi_lleno'
   | 'saturado'
   | 'cerrado_temporal'
-  | 'reubicado';
+  | 'reubicado'
+  /** Estaba activo y su confirmación venció. Lo calcula publishCenter: nadie lo pone a mano. */
+  | 'por_confirmar';
+
+/** De dónde sale la última confirmación de un centro. */
+export type CenterConfirmationBasis = 'lista_institucional' | 'anuncio_institucional' | 'centro_o_equipo';
 
 export type VerificationTier =
   | 'oficial'
@@ -183,6 +188,11 @@ export interface PreviewCenter {
   verification_tier?: VerificationTier;
   last_confirmed_at?: string;
   ttl_hours?: number;
+  confirmation_basis?: CenterConfirmationBasis;
+  /** Los tres siguientes los calcula publishCenter al publicar (src/lib/centerConfirmation.ts). */
+  confirmation_status?: 'vigente' | 'por_confirmar';
+  confirmation_expires_at?: string;
+  confirmation_note?: string;
   relocation_history?: RelocationRecord[];
   emergency_types: EmergencyTypeId[];
   accepted_types: NeedCategory[];
@@ -216,8 +226,9 @@ export function sortCentersByHierarchy(centers: PreviewCenter[]): PreviewCenter[
     if (s === 'activo') return 0;
     if (s === 'casi_lleno') return 1;
     if (s === 'reubicado') return 2;
-    if (s === 'saturado') return 3;
-    return 4;
+    if (s === 'por_confirmar') return 3;
+    if (s === 'saturado') return 4;
+    return 5;
   };
   return [...centers].sort((a, b) => {
     const rankDiff = (SECTOR_PRIORITY_ORDER[a.sector] ?? 9) - (SECTOR_PRIORITY_ORDER[b.sector] ?? 9);

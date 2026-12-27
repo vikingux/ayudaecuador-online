@@ -40,6 +40,10 @@ const ASAMBLEA_ROWS: AsambleaRow[] = [
   { slug: 'asamblea-zamora-chinchipe', province: 'Zamora Chinchipe', canton: 'Zamora', address: 'Edificio de la Gobernación de Zamora Chinchipe, 1 piso, Calle José Luis Tamayo y Diego de Vaca (frente al parque central)', lat: -4.06657, lng: -78.95669 },
 ];
 
+/** El anuncio de la Asamblea con el afiche. No hay una confirmación más nueva, y su plazo ya venció. */
+export const ASAMBLEA_ANNOUNCEMENT_URL = 'https://x.com/AsambleaEcuador/status/2134461303062200779';
+export const ASAMBLEA_ANNOUNCED_AT = '2026-12-19T20:30:00-05:00';
+
 export const OFFICIAL_ASAMBLEA_CENTERS: PreviewCenter[] = ASAMBLEA_ROWS.map((row) => ({
   slug: row.slug,
   name: `Casa Legislativa de la Asamblea Nacional en ${row.province}`,
@@ -54,11 +58,12 @@ export const OFFICIAL_ASAMBLEA_CENTERS: PreviewCenter[] = ASAMBLEA_ROWS.map((row
   latitude: row.lat,
   longitude: row.lng,
   location_precision: row.approx ? 'aproximada' : 'verificada',
-  official_source_url: ASAMBLEA_OFFICIAL_URL,
+  official_source_url: ASAMBLEA_ANNOUNCEMENT_URL,
   source_label: 'Afiche Oficial Asamblea Nacional',
   verification_tier: 'oficial',
-  last_confirmed_at: '2026-12-22T09:30:00-05:00',
+  last_confirmed_at: ASAMBLEA_ANNOUNCED_AT,
   ttl_hours: 48,
+  confirmation_basis: 'anuncio_institucional',
   emergency_types: ['inundaciones', 'deslizamientos'],
   accepted_types: ['agua', 'alimentos', 'saneamiento', 'ropa', 'albergue', 'medicina'],
   accepted_items: [
@@ -80,7 +85,7 @@ export const OFFICIAL_ASAMBLEA_CENTERS: PreviewCenter[] = ASAMBLEA_ROWS.map((row
   updates: [
     {
       type: 'Fuente oficial (Nivel 1)',
-      time: '2026-12-22T09:30:00-05:00',
+      time: ASAMBLEA_ANNOUNCED_AT,
       message: `Punto registrado desde afiche oficial de la Asamblea Nacional — Casas Legislativas (${row.province}). Evidencia archivada en repositorio de fuentes.`,
     },
   ],

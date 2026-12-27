@@ -1,13 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { OFFICIAL_ASAMBLEA_CENTERS } from '../src/data/officialAsambleaCenters.ts';
-import { OFFICIAL_MTDH_CENTERS } from '../src/data/officialMtdhCenters.ts';
+import { MTDH_LIST_CHECKED_AT, OFFICIAL_MTDH_CENTERS } from '../src/data/officialMtdhCenters.ts';
 import {
   NEED_CATEGORY_LABEL, sortCentersByHierarchy, type CenterOperationalStatus, type EntitySector, type NeedCategory, type OfficialBulletinItem, type PreviewCenter, type PreviewNeed,
 } from '../src/types/sitedeck.ts';
 import { helpExpiresAt, helpWords, isHelpCurrent, type CenterHelp, type HelpPlace } from '../src/types/centerHelp.ts';
 import { parseCuratorTokenBindings, sharedAccount, type ResolvedActor } from './auth/actor.ts';
 import { listPublicEntityApplications, type PublicEntityApplication } from './governanceStore.ts';
+import { savedListCheck, saveListCheck } from './officialListCheck.ts';
 import { loadPersisted, savePersisted } from './persistence.ts';
+import { isCenterConfirmed } from '../src/lib/centerConfirmation.ts';
 
 /**
  * Lo que el equipo cambia en los centros: estado, qué reciben, necesidades, quién los gestiona y avisos.
@@ -72,6 +74,7 @@ function approvedCenter(app: PublicEntityApplication): PreviewCenter | null {
     location_precision: 'verificada',
     source_label: 'Aprobado por el equipo de Ayuda Ecuador',
     verification_tier: 'centro',
+    confirmation_basis: 'centro_o_equipo',
     emergency_types: ['inundaciones'],
     accepted_types: center.accepted_types,
     needs: [],
@@ -82,9 +85,18 @@ function approvedCenter(app: PublicEntityApplication): PreviewCenter | null {
 /** Lo que sale en la ficha de donaciones. Quién gestiona es privado y lo que se entrega va por su lado. */
 const isDonationChange = (h: CenterChange) => h.kind !== 'gestor' && h.kind !== 'entrega';
 
+/** La revisión diaria renueva la fecha del grupo del Ministerio, nunca la atrasa. */
+let ministryCheckedAt = savedListCheck();
+export function renewMinistryList(checkedAt: string): void {
+  ministryCheckedAt = checkedAt;
+  saveListCheck(checkedAt);
+  rebuildCenters();
+}
+
 export function rebuildCenters(): void {
+  const listDate = ministryCheckedAt && Date.parse(ministryCheckedAt) > Date.parse(MTDH_LIST_CHECKED_AT) ? ministryCheckedAt : MTDH_LIST_CHECKED_AT;
   const base = [
-    ...OFFICIAL_MTDH_CENTERS,
+    ...OFFICIAL_MTDH_CENTERS.map((c) => ({ ...c, last_confirmed_at: listDate })),
     ...OFFICIAL_ASAMBLEA_CENTERS,
     ...listPublicEntityApplications('verificado').map(approvedCenter).filter((c) => c !== null),
   ];
@@ -97,7 +109,9 @@ export function rebuildCenters(): void {
       needs: state.needs[c.slug] ?? c.needs,
       // La lista general de su institución ya no describe a este centro
       ...(state.accepts[c.slug] && { accepted_types: state.accepts[c.slug], accepted_items: undefined, accepts_confirmed: true as const }),
+      // Desde que el centro o el equipo lo toca, cuenta su palabra y no la lista de la institución
       last_confirmed_at: changes[0].at,
+      confirmation_basis: 'centro_o_equipo' as const,
       updates: [...changes.map((h) => ({ type: 'Cambio', time: h.at, message: h.message })), ...c.updates],
     };
   });
@@ -121,6 +135,10 @@ const STATUS_MESSAGE: Partial<Record<CenterOperationalStatus, string>> = {
   activo: 'El centro está activo', saturado: 'El centro está lleno por ahora', cerrado_temporal: 'El centro está cerrado por ahora',
 };
 export const isSettableStatus = (value: unknown): value is CenterOperationalStatus => typeof value === 'string' && Object.hasOwn(STATUS_MESSAGE, value);
+
+/** Decir «sigue activo» también cuenta: renueva la fecha si venció o si solo lo respaldaba la lista de su institución. */
+export const needsStatusChange = (center: PreviewCenter, next: CenterOperationalStatus): boolean =>
+  next !== center.operational_status || center.confirmation_basis !== 'centro_o_equipo' || !isCenterConfirmed(center);
 
 export function setCenterStatus(center: PreviewCenter, next: CenterOperationalStatus, by: string): void {
   commit({

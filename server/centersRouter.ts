@@ -3,9 +3,10 @@ import { HELP_HOURS, HELP_TYPES, type CenterHelp } from '../src/types/centerHelp
 import { NEED_CATEGORIES, type NeedCategory, type PreviewNeed } from '../src/types/sitedeck.ts';
 import { actorLabel, requireRole, type ResolvedActor } from './auth/actor.ts';
 import {
-  addCenterNeeds, assignManager, centerHelp, coverCenterNeed, findCenter, isSettableStatus, listBulletins, listHelpPlaces, listManagers, NotSavedError,
+  addCenterNeeds, assignManager, centerHelp, coverCenterNeed, findCenter, isSettableStatus, listBulletins, listHelpPlaces, listManagers, needsStatusChange, NotSavedError,
   publishBulletin, setCenterAccepts, setCenterHelp, setCenterStatus, withdrawBulletin, withdrawCenterHelp, worksAtCenter,
 } from './centersStore.ts';
+import { publishCenter } from '../src/lib/centerConfirmation.ts';
 import { appendAuditLog } from './governanceStore.ts';
 import { hasContact, oneLine } from './plainText.ts';
 
@@ -78,7 +79,7 @@ export function createCentersRouter(): Router {
 
     if (status !== undefined) {
       if (!isSettableStatus(status)) return void res.status(422).json({ error: 'Ese estado no existe.' });
-      if (status !== center.operational_status) {
+      if (needsStatusChange(center, status)) {
         setCenterStatus(center, status, by);
         audit(req, actor, `center.status_${status}`, 'center', center.slug, `${center.operational_status} -> ${status}`);
       }
@@ -110,7 +111,7 @@ export function createCentersRouter(): Router {
     } else {
       return void res.status(422).json({ error: 'No enviaste ningún cambio.' });
     }
-    res.json({ center: findCenter(center.slug), help: centerHelp(center.slug) });
+    res.json({ center: publishCenter(findCenter(center.slug)!), help: centerHelp(center.slug) });
   });
 
   router.get('/v1/center-managers', (req, res) => {

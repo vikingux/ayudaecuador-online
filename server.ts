@@ -116,7 +116,7 @@ import { createRelayRouter } from './server/relay.ts';
 import { asNumber, asText, oneLine } from './server/plainText.ts';
 import { catchAsyncErrors, finalErrorHandler } from './server/requestErrors.ts';
 import { createCentersRouter, isNeedCategory, OTHER_CENTER } from './server/centersRouter.ts';
-import { CENTER_ENTITY_TYPES, centersOf, publicCenters as PUBLIC_ALL_CENTERS, rebuildCenters, sectorOf, worksAtCenter } from './server/centersStore.ts';
+import { CENTER_ENTITY_TYPES, centersOf, publicCenters as PUBLIC_ALL_CENTERS, rebuildCenters, renewMinistryList, sectorOf, worksAtCenter } from './server/centersStore.ts';
 import {
   AGENTIC_WORKFLOWS,
   INTEGRATION_CONNECTORS,
@@ -182,7 +182,6 @@ import {
 } from './server/flatFileFeeds.ts';
 import fs from 'node:fs/promises';
 import {
-  CENTERS_CONFIRMED_AT,
   EL_NINO_2026_CUTOFF,
   EL_NINO_2026_SUMMARY,
   PUBLIC_EL_NINO_RECORDS,
@@ -300,6 +299,8 @@ import {
 } from './server/messagingStore.ts';
 import { confirmDonationByQr } from './server/donationsStore.ts';
 import { createLiveReports, LIVE_REPORTS_URL } from './server/liveReports.ts';
+import { createOfficialListCheck, savedListCheck } from './server/officialListCheck.ts';
+import { publishCenters } from './src/lib/centerConfirmation.ts';
 import { createInamhiSource, readCantons } from './server/inamhiAlerts.ts';
 import { createRainSource, readCantonPoints } from './server/rainForecast.ts';
 import {
@@ -840,13 +841,14 @@ app.get('/api/v1/openapi.json', (req, res) => {
       '/api/public/centers': {
         get: {
           summary: 'Listado público de centros verificados',
+          description: 'Un centro sale `activo` solo mientras su confirmación está vigente (`confirmation_expires_at`); después pasa a `por_confirmar` y sigue en la lista. `confirmation_status` es `vigente` o `por_confirmar`. `confirmation_basis` dice qué se comprobó: `lista_institucional` y `anuncio_institucional` significan que la institución lo publica, no que alguien confirmó en el lugar que recibe; `centro_o_equipo` es un cambio o una aprobación del centro o del equipo.',
           security: [],
           parameters: [
             { name: 'province_id', in: 'query', schema: { type: 'integer' } },
             { name: 'canton_id', in: 'query', schema: { type: 'integer' } },
             { name: 'category', in: 'query', schema: { type: 'string' } },
             { name: 'urgency', in: 'query', schema: { type: 'string' } },
-            { name: 'operational_status', in: 'query', schema: { type: 'string', enum: ['activo', 'saturado', 'cerrado_temporal'] } },
+            { name: 'operational_status', in: 'query', description: '`activo` trae solo los que tienen una confirmación vigente. Los que vencieron están en `por_confirmar`.', schema: { type: 'string', enum: ['activo', 'por_confirmar', 'saturado', 'cerrado_temporal'] } },
             { name: 'needs', in: 'query', description: 'Solo centros con pedidos abiertos', schema: { type: 'string', enum: ['abiertas'] } },
           ],
           responses: { '200': { description: 'Lista de centros verificados' } },
@@ -887,6 +889,7 @@ app.get('/api/v1/openapi.json', (req, res) => {
       '/api/v1/public/centers.geojson': {
         get: {
           summary: 'Feed GeoJSON RFC 7946 de centros verificados para QGIS / ArcGIS / Google My Maps',
+          description: '`verification_status` es `verified` mientras la confirmación está vigente y `needs_confirmation` cuando venció.',
           security: [],
           responses: { '200': { description: 'FeatureCollection GeoJSON' } },
         },
@@ -1115,7 +1118,19 @@ app.get('/api/v1/agent-playbook.json', (_req, res) => {
 // ---------------------------------------------------------------------------
 // 1B. Live Open Standard Public Feeds (JSON, GeoJSON RFC 7946, LANDDY .lnd) & Ecuador ID/SRI Check
 // ---------------------------------------------------------------------------
+/** Los centros como salen en público: lo que venció deja de decir «activo». Toda salida usa esta lista, no la interna. */
+const publishedCenters = () => publishCenters(PUBLIC_ALL_CENTERS);
+
+/** Una vez al día, si alguien abre la app, mira si el Ministerio mantiene su lista. En pruebas y desarrollo no lee nada. */
+const checkMinistryList = createOfficialListCheck({
+  enabled: process.env.NODE_ENV === 'production' && process.env.OFFICIAL_LIST_CHECK !== 'off',
+  last: savedListCheck(),
+  confirm: renewMinistryList,
+});
+
 app.get('/api/public/centers', (req, res) => {
+  // No se espera: la respuesta sale con lo que ya se sabe
+  void checkMinistryList();
   const province = typeof req.query.province === 'string' ? req.query.province.trim().toLowerCase() : '';
   const category = typeof req.query.category === 'string' ? req.query.category.trim().toLowerCase() : '';
   const urgency = typeof req.query.urgency === 'string' ? req.query.urgency.trim().toLowerCase() : '';
@@ -1124,7 +1139,7 @@ app.get('/api/public/centers', (req, res) => {
 
   const onlyAsking = req.query.needs === 'abiertas';
 
-  const filtered = PUBLIC_ALL_CENTERS.filter((c) => {
+  const filtered = publishedCenters().filter((c) => {
     if (onlyAsking && !c.needs.some((n) => n.urgency !== 'cubierta')) return false;
     if (province && c.province.toLowerCase() !== province) return false;
     if (operationalStatus && c.operational_status !== operationalStatus) return false;
@@ -1145,13 +1160,12 @@ app.get('/api/public/centers', (req, res) => {
     centers: filtered.map((c) => ({
       ...c,
       public_contact: c.public_phone || null,
-      last_confirmed_at: c.updates?.[0]?.time || CENTERS_CONFIRMED_AT,
     })),
   });
 });
 
 app.get('/api/v1/public/centers.geojson', (_req, res) => {
-  const features = PUBLIC_ALL_CENTERS.map((c) => ({
+  const features = publishedCenters().map((c) => ({
     type: 'Feature',
     id: c.slug,
     geometry: {
@@ -1171,7 +1185,11 @@ app.get('/api/v1/public/centers.geojson', (_req, res) => {
       address_line: c.address_line,
       operating_hours: c.operating_hours,
       operational_status: c.operational_status,
-      verification_status: 'verified',
+      verification_status: c.confirmation_status === 'vigente' ? 'verified' : 'needs_confirmation',
+      last_confirmed_at: c.last_confirmed_at || null,
+      confirmation_status: c.confirmation_status,
+      confirmation_basis: c.confirmation_basis || null,
+      confirmation_note: c.confirmation_note || null,
       accepted_types: c.accepted_types,
       accepted_items: c.accepted_items,
       active_needs: c.needs.filter((n) => n.urgency !== 'cubierta'),
@@ -1188,7 +1206,7 @@ app.get('/api/v1/public/centers.geojson', (_req, res) => {
 });
 
 function currentCentersLndFeed(): string {
-  return buildLndCentersFeed(PUBLIC_ALL_CENTERS, CENTERS_CONFIRMED_AT);
+  return buildLndCentersFeed(publishedCenters(), EL_NINO_2026_CUTOFF);
 }
 
 app.get('/api/v1/public/centers.lnd', (_req, res) => {
@@ -1556,7 +1574,7 @@ app.post('/api/ai/citizen-match', async (req, res) => {
     const query = typeof req.body?.query === 'string' ? req.body.query.trim() : '';
     const rawCenters = Array.isArray(req.body?.centers) && req.body.centers.length
       ? req.body.centers
-      : PUBLIC_ALL_CENTERS;
+      : publishedCenters();
     const centers = rawCenters.slice(0, 85);
 
     if (query.length < 3 || query.length > 500) {
@@ -1671,7 +1689,7 @@ app.post('/api/ai/citizen-match', async (req, res) => {
   } catch {
     // Graceful degradation to rules so citizen always gets an answer
     const fallbackQuery = typeof req.body?.query === 'string' ? req.body.query.trim() : '';
-    const rulesFallback = triageCitizenQueryByRules(fallbackQuery, PUBLIC_ALL_CENTERS);
+    const rulesFallback = triageCitizenQueryByRules(fallbackQuery, publishedCenters());
     recordRulesHandled();
     res.json({
       model: 'reglas-locales-lnd (degradación segura)',
@@ -2325,7 +2343,7 @@ app.post('/api/integrations/paquidermus/sync', async (_req, res) => {
   }
 
   const documents = buildPaquidermusSyncDocuments({
-    centers: PUBLIC_ALL_CENTERS,
+    centers: publishedCenters(),
     emergencies: getActiveValidatedEmergencies(),
     elNinoRecords: PUBLIC_EL_NINO_RECORDS,
     factChecks: publicFactChecks(),
@@ -3776,16 +3794,16 @@ function buildFactCheckRssItems(origin: string): OutboundRssItem[] {
 
 function buildNeedsRssItems(origin: string): OutboundRssItem[] {
   const items: OutboundRssItem[] = [];
-  for (const center of PUBLIC_ALL_CENTERS) {
+  for (const center of publishedCenters()) {
     if (center.operational_status === 'cerrado_temporal') continue;
     for (const need of center.needs) {
       if (need.urgency !== 'critica' && need.urgency !== 'alta') continue;
       items.push({
         guid: `ayudaec-need-${center.slug}-${need.category}-${need.item_name}`,
         title: `[${need.urgency.toUpperCase()}] ${need.item_name} — ${center.name} (${center.province})`,
-        description: `Centro verificado en ${center.canton}, ${center.province}. Cantidad requerida: ${need.quantity_needed}. Categoría: ${need.category}. Confirmado: ${center.last_confirmed_at || CENTERS_CONFIRMED_AT}.`,
+        description: `${center.confirmation_status === 'vigente' ? 'Centro verificado' : 'Centro por confirmar, pregunta antes de ir,'} en ${center.canton}, ${center.province}. Cantidad requerida: ${need.quantity_needed}. Categoría: ${need.category}. Última confirmación: ${center.last_confirmed_at || 'sin fecha'}.`,
         link: center.official_source_url || `${origin}/#centro-${center.slug}`,
-        pubDate: center.last_confirmed_at || CENTERS_CONFIRMED_AT,
+        pubDate: center.last_confirmed_at || EL_NINO_2026_CUTOFF,
         category: `necesidad/${need.category}`,
       });
     }
@@ -4267,7 +4285,7 @@ app.get('/api/v1/search/semantic', (req, res) => {
   const result = searchInProcess(
     q,
     {
-      centers: PUBLIC_ALL_CENTERS,
+      centers: publishedCenters(),
       sources: publicSources(),
       activities: listPublicActivities({ status: 'verificado' }),
     },
@@ -4280,7 +4298,7 @@ app.get('/api/v1/search/semantic', (req, res) => {
 app.get('/api/v1/public/centers.csv', (_req, res) => {
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', 'attachment; filename="ayudaecuador-centros-verificados.csv"');
-  res.send(buildCentersCsv(PUBLIC_ALL_CENTERS));
+  res.send(buildCentersCsv(publishedCenters()));
 });
 
 app.get('/api/v1/public/activities.csv', (_req, res) => {
@@ -4292,16 +4310,16 @@ app.get('/api/v1/public/activities.csv', (_req, res) => {
 app.get('/api/v1/public/alerts.json', (req, res) => {
   const origin = resolvePublicOrigin(req);
   res.setHeader('Content-Type', 'application/feed+json; charset=utf-8');
-  res.json(buildAlertsJsonFeed(origin, PUBLIC_ALL_CENTERS, publicSources(), listPublicActivities({ status: 'verificado' })));
+  res.json(buildAlertsJsonFeed(origin, publishedCenters(), publicSources(), listPublicActivities({ status: 'verificado' })));
 });
 
 app.get('/api/v1/public/feeds-manifest.json', (req, res) => {
   const origin = resolvePublicOrigin(req);
   const sources = publicSources();
   const activities = listPublicActivities({ status: 'verificado' });
-  const centersCsv = buildCentersCsv(PUBLIC_ALL_CENTERS);
+  const centersCsv = buildCentersCsv(publishedCenters());
   const activitiesCsv = buildActivitiesAttributionCsv(activities);
-  const alertsJson = JSON.stringify(buildAlertsJsonFeed(origin, PUBLIC_ALL_CENTERS, sources, activities));
+  const alertsJson = JSON.stringify(buildAlertsJsonFeed(origin, publishedCenters(), sources, activities));
   res.json(
     buildFeedsManifest(
       origin,
@@ -4412,7 +4430,7 @@ app.get('/api/v1/datos-abiertos/search', async (req, res) => {
 // Single self-contained LANDDY .lnd 1.1 pack for online + offline search & viewing
 app.get('/api/v1/public/offline-pack.lnd', (_req, res) => {
   const output = buildOfflinePackLnd({
-    centers: PUBLIC_ALL_CENTERS,
+    centers: publishedCenters(),
     emergencies: getActiveValidatedEmergencies(),
     elNinoRecords: PUBLIC_EL_NINO_RECORDS,
     factChecks: publicFactChecks(),
@@ -7301,7 +7319,7 @@ app.post('/api/v1/federated/edge/decode', (req, res) => {
 
 app.get('/api/v1/federated/edge-pack/:province', (req, res) => {
   const target = decodeURIComponent(req.params.province || '').trim().toLowerCase();
-  const matching = PUBLIC_ALL_CENTERS.filter(
+  const matching = publishedCenters().filter(
     (c) => target === 'all' || target === 'nacional' || c.province.toLowerCase().includes(target)
   );
   // Minimal jurisdiction-sliced offline index (zero personal phones/emails)

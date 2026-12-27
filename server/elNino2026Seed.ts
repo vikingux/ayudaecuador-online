@@ -72,8 +72,6 @@ export interface CuratedTimelineRecord {
 }
 
 export const EL_NINO_2026_CUTOFF = '2026-12-23T13:52:00-05:00';
-/** Última revisión de los centros oficiales: no cambia al actualizar vías y alertas. */
-export const CENTERS_CONFIRMED_AT = '2026-12-22T09:30:00-05:00';
 
 export const EL_NINO_2026_RECORDS: CuratedTimelineRecord[] = [
   // ── Acopios y Albergues ───────────────────────────────────────────────

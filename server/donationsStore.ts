@@ -18,6 +18,7 @@ import {
 } from '../src/types/sitedeck.ts';
 import { normalizeOntologyText } from '../src/lib/humanitarianOntology.ts';
 import { publicCenters } from './centersStore.ts';
+import { publishCenter } from '../src/lib/centerConfirmation.ts';
 import { getActiveValidatedEmergencies } from './editorialStore.ts';
 import { getOrCreateShortLink } from './shortLinksStore.ts';
 import type { ConsentRecord } from './consent.ts';
@@ -222,7 +223,9 @@ export function computePriorityMatches(input: {
     if (current && center.operational_status === 'activo') {
       score += center.capacity_level === 'alta' ? 18 : 13;
       reasons.push(
-        center.capacity_level === 'alta'
+        center.confirmation_basis && center.confirmation_basis !== 'centro_o_equipo'
+          ? 'Está en la lista oficial: pregunta antes de salir'
+          : center.capacity_level === 'alta'
           ? 'Activo con alta capacidad de recepción'
           : 'Operativo para recepción'
       );
@@ -250,7 +253,7 @@ export function computePriorityMatches(input: {
       canton: center.canton,
       address_line: center.address_line,
       operating_hours: center.operating_hours,
-      operational_status: center.operational_status,
+      operational_status: publishCenter(center, now).operational_status,
       capacity_level: center.capacity_level,
       // Direct institutional/personal phones are hidden publicly to prevent fraud; use internal verified messaging.
       public_phone: undefined,
