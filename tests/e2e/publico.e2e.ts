@@ -682,11 +682,11 @@ test('PUB-12 · Información para todos', async ({ page, abrir }) => {
   const roads = page.getByRole('table', { name: 'Vías y puentes afectados' });
   await expect(roads.getByRole('listitem')).toHaveCount(0);
   await roads.getByRole('button', { name: 'Cerradas' }).click();
-  const camarones = roads.getByRole('listitem').filter({ has: page.getByRole('heading', { name: /Camarones/ }) }).first();
-  await expect(camarones.getByRole('heading')).toBeVisible();
-  await expect(camarones.getByRole('link', { name: /otra pestaña/ })).toBeHidden();
-  await camarones.getByRole('heading').click();
-  await expect(camarones.getByRole('link', { name: /otra pestaña/ })).toBeVisible();
+  const chumunde = roads.getByRole('listitem').filter({ has: page.getByRole('heading', { name: /Chumundé/ }) }).first();
+  await expect(chumunde.getByRole('heading')).toBeVisible();
+  await expect(chumunde.getByRole('link', { name: /otra pestaña/ })).toBeHidden();
+  await chumunde.getByRole('heading').click();
+  await expect(chumunde.getByRole('link', { name: /otra pestaña/ })).toBeVisible();
   await roads.getByRole('button', { name: 'Cerradas' }).click();
   await expect(roads.getByRole('listitem')).toHaveCount(0);
   await expect(page.getByRole('table', { name: 'Alertas activas' }).getByRole('button', { name: 'Ríos desbordados' })).toBeVisible();
