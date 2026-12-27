@@ -13,6 +13,19 @@
       "source_name": "El Universo",
       "source_uri": "https://eluniverso.com/comunidad/quito/quito-red-vial-pichincha-napo-y-orellana-congestion-en-la-red-vial-de-pichincha-napo-y-orellana-derrumbe-en-la-via-archidona-y-de-narupa-congestion-en-la-red-vial-de-pichincha-nota",
       "published_at": "2026-12-27T10:19:22-05:00"
+    },
+    {
+      "id": "esmeraldas-rio-teaone-agua",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "title": "Río Teaone, Esmeraldas: no uses el agua ni pesques",
+      "summary": "El Ministerio de Ambiente y Energía pide no tocar ni beber agua contaminada por el derrame y suspender la pesca en las zonas afectadas. Si te cae en la piel o los ojos, lávate enseguida con mucha agua limpia. Si la bebes o tienes mareos, irritación, dolor de cabeza o náuseas, ve al centro de salud más cercano.",
+      "province": "Esmeraldas",
+      "city": "Esmeraldas",
+      "address_or_ref": "Río Teaone",
+      "source_name": "El Universo",
+      "source_uri": "https://eluniverso.com/economia/industrias/esmeraldas-rio-teaone-ministerio-ambiente-y-energia-petroecuador-controles-derrame-hidrocarburos-nota",
+      "published_at": "2026-12-27T15:25:00-05:00"
     }
   ]
 }
