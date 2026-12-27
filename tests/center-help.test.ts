@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { HELP_HOURS, helpExpiresAt, helpWords, isHelpCurrent } from '../src/types/centerHelp.ts';
+import { MTDH_LIST_CHECKED_AT } from '../src/data/officialMtdhCenters.ts';
 import { jsonFetch, sha256Hex, startTestServer, type StartedServer } from './helpers.ts';
 
 type Any = Record<string, any>;
@@ -136,7 +137,7 @@ describe('dónde hay ayuda: lo publica el centro y vence solo', { timeout: 60000
     const center = list.body.centers.find((c: Any) => c.slug === slug);
     assert.equal(JSON.stringify(list.body).includes('Lleva tu botellón'), false);
     assert.equal('gives' in center, false);
-    assert.match(center.last_confirmed_at, /^2026-12-22T09:30/);
+    assert.equal(center.last_confirmed_at, MTDH_LIST_CHECKED_AT);
     const { entries } = (await call('GET', '/api/v1/audit', undefined, 'coordinator')).body;
     assert.ok(entries.some((e: Any) => e.action === 'center.help_published' && e.target_id === slug));
   });

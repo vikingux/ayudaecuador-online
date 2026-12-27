@@ -154,6 +154,14 @@ test('PUB-07 · Ver a dónde donar', async ({ page, context, app, abrir }) => {
   const primeros = await lista.getByRole('list').first().locator(':scope > li').allInnerTexts();
   expect(primeros.length).toBe(Math.min(5, deManabi.length));
   for (const texto of primeros) expect(texto).toContain('Manabí');
+  // Un centro sin confirmación vigente no se esconde: lo dice, y explica qué se comprobó
+  const vencido = body.centers.find((c: { operational_status: string }) => c.operational_status === 'por_confirmar');
+  await page.getByLabel('O elige tu provincia').selectOption(vencido.province);
+  const fila = page.locator(`#item-${vencido.slug}`);
+  const mas = page.getByRole('button', { name: /^Ver más/ });
+  if (!(await fila.isVisible()) && await mas.isVisible()) await mas.click();
+  await expect(fila).toContainText('Por confirmar');
+  await expect(fila).toContainText('Falta confirmar en el lugar');
 
   await page.getByLabel('O elige tu provincia').selectOption('');
   await page.getByRole('button', { name: 'Cerca de mí' }).click();
