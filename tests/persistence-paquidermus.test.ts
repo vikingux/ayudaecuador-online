@@ -225,7 +225,10 @@ test('lo que no se reconoce queda en una copia antes de volver a guardar', { tim
     assert.equal(copies().length, 1);
     const copy = path.join(s.dir, copies()[0]);
     assert.deepEqual(JSON.parse(fs.readFileSync(copy, 'utf8')).data, [strange]);
-    assert.equal(fs.statSync(copy).mode & 0o777, 0o600);
+    // Node no expone los bits POSIX de forma fiable en Windows; NTFS usa ACL.
+    if (process.platform !== 'win32') {
+      assert.equal(fs.statSync(copy).mode & 0o777, 0o600);
+    }
 
     await s.restart();
     assert.equal(copies().length, 1, 'reiniciar no repite la copia');
