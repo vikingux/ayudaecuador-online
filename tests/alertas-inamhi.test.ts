@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { createInamhiSource, currentNotices, parseCap, readCantons, type CapAlert, type CantonGeometry } from '../server/inamhiAlerts.ts';
+import { buildProvinceAreas, createInamhiSource, currentNotices, parseCap, readCantons, type CapAlert, type CantonGeometry } from '../server/inamhiAlerts.ts';
 import { cap, cuadro, FEED, red, rss, url } from './fixtures/inamhi.mjs';
 import { jsonFetch, startTestServer } from './helpers.ts';
 
@@ -215,6 +215,26 @@ describe('intersección geométrica de zonas sintéticas', () => {
     assert.deepEqual(syntheticProvinces([unoPorCiento, remota], provincia), ['Manabí']);
     const diezPorCiento = syntheticRing([0, 0], [0, 20], [20, 20], [20, 0], [0, 0]);
     assert.deepEqual(syntheticProvinces([diezPorCiento], provincia), ['Manabí']);
+  });
+});
+
+describe('descarte por caja antes del cruce exacto', () => {
+  const areas = buildProvinceAreas(cantones);
+  const conCaja = (bbox: BBox) => new Map([...areas].map(([province, area]) => [province, { ...area, bbox }]));
+
+  it('da las mismas provincias que cruzar todas las zonas con todas', () => {
+    // Una cuadrícula sobre el continente y Galápagos, con zonas chicas y grandes
+    const avisos = [[-4.8, -81], [-3, -79.5], [-1.2, -80.6], [-0.3, -78.5], [0.6, -79.8], [-2, -77], [-1, -91.5], [-5.5, -88]]
+      .flatMap(([lat, lng], i) => [0.3, 1.5].map((lado) => ({ id: `${i}-${lado}`, text: `${i}-${lado}`, polygon: cuadro(lat, lng, lado) })));
+    const alertas = leer(...avisos);
+    const todo = currentNotices(alertas, cantones, ANTES, conCaja([-Infinity, -Infinity, Infinity, Infinity]));
+    assert.equal(todo.length, avisos.length);
+    assert.ok(new Set(todo.flatMap((a) => a.provinces)).size >= 10);
+    assert.deepEqual(currentNotices(alertas, cantones, ANTES, areas), todo);
+  });
+
+  it('no cruza una provincia cuya caja queda lejos de la zona', () => {
+    assert.deepEqual(currentNotices(leer({}), cantones, ANTES, conCaja([10, 10, 11, 11]))[0].provinces, []);
   });
 });
 
