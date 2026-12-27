@@ -19,6 +19,7 @@ RUN npm run build
 # Mantener el servidor fuera de los archivos públicos de la etapa builder.
 FROM builder AS server
 RUN ./node_modules/.bin/esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/server.mjs
+RUN ./node_modules/.bin/esbuild scripts/copiar-a-s3.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/copiar-a-s3.mjs
 
 FROM node:22-alpine AS runner
 WORKDIR /app
@@ -30,6 +31,7 @@ ENV PERSISTENCE_DIR=/var/lib/ayudaecuador/data
 COPY --from=production /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./
 COPY --from=server /app/dist/server.mjs ./server.mjs
+COPY --from=server /app/dist/copiar-a-s3.mjs ./copiar-a-s3.mjs
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/portable/cpanel-python ./portable/cpanel-python
 COPY --from=builder /app/portable/cpanel-laravel ./portable/cpanel-laravel

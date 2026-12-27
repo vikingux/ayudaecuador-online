@@ -54,6 +54,7 @@ La app guarda donaciones, reportes ciudadanos, emergencias, vías, verificacione
   tar tzf "ayudaecuador-$(date +%F).tgz" | head   # comprueba que no esté vacía
   ```
 
+- Si usas `PRIVATE_FILES_BACKEND=s3`, las fotos y los pedidos ya no están en `UPLOADS_DIR`: respalda también el bucket ([Archivos privados en S3](../ARCHIVOS_EN_S3.md)).
 - La copia tiene datos personales: guárdala en otro equipo y en privado. Guarda aparte `LOPDP_HMAC_KEY` y `PHASE2_CONTACT_KEY`; sin ellas, lo cifrado no se puede leer.
 - Define `LOPDP_HMAC_KEY`, `RECEIPT_SIGNING_KEY` y `PHASE2_CONTACT_KEY` estables antes de activar la persistencia en producción. Si faltan, los contactos cifrados y las firmas de recibos no sobreviven a un reinicio.
 - El backend está pensado para una sola instancia o réplica mientras use snapshots completos. No compartas `PERSISTENCE_DIR` entre procesos.

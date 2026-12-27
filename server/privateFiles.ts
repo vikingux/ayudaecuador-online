@@ -15,10 +15,51 @@ export interface PrivateFiles {
   sealExisting(): Promise<number>;
 }
 
-function assertKey(key: string): void {
+/** Todo lo que se vuelve a cifrar al arrancar. Si falta una carpeta, al quitar la clave anterior deja de leerse. */
+export const SEALED_FOLDERS = ['reports', 'photos', 'wall', 'wall-photos', 'derechos', 'erased'];
+
+export function assertKey(key: string): void {
   if (!/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_.-]+)*$/.test(key) || key.includes('..')) {
     throw new Error('Clave de almacenamiento inválida.');
   }
+}
+
+/** Un archivo a la vez: cifrar lo antiguo no debe revivir algo que se está borrando. */
+export function oneAtATime() {
+  const busy = new Map<string, Promise<unknown>>();
+  return <T>(key: string, task: () => Promise<T>): Promise<T> => {
+    const run = (busy.get(key) ?? Promise.resolve()).then(task, task);
+    const done = run.catch(() => undefined).finally(() => { if (busy.get(key) === done) busy.delete(key); });
+    busy.set(key, done);
+    return run;
+  };
+}
+
+/**
+ * Backend por defecto: disco. Con PRIVATE_FILES_BACKEND=s3 y las variables
+ * PRIVATE_FILES_S3_* completas, las mismas operaciones van al bucket. El
+ * cifrado es idéntico en ambos casos, así que los objetos son intercambiables.
+ */
+export function pickBackend(env: NodeJS.ProcessEnv = process.env): PrivateFiles {
+  const chosen = env.PRIVATE_FILES_BACKEND?.trim() || 'disk';
+  if (chosen === 'disk') return createPrivateFiles();
+  // Mejor no arrancar (y seguir con la versión anterior) que perder pedidos o guardarlos donde nadie los busca.
+  if (chosen !== 's3') throw new Error(`PRIVATE_FILES_BACKEND solo admite "disk" o "s3".`);
+  const missing = ['BUCKET', 'ENDPOINT', 'ACCESS_KEY', 'SECRET_KEY']
+    .map((name) => `PRIVATE_FILES_S3_${name}`).filter((name) => !env[name]?.trim());
+  if (missing.length) throw new Error(`PRIVATE_FILES_BACKEND=s3 necesita ${missing.join(', ')}.`);
+
+  // Import perezoso: quien usa disco no carga el SDK de AWS.
+  let backend: Promise<PrivateFiles> | null = null;
+  const ready = () => (backend ??= import('./s3Storage.ts').then((m) => m.createS3PrivateFiles(m.s3OptionsFromEnv(env))));
+  return {
+    async put(key, body) { return (await ready()).put(key, body); },
+    async get(key) { return (await ready()).get(key); },
+    async list(prefix) { return (await ready()).list(prefix); },
+    async remove(key) { return (await ready()).remove(key); },
+    async hasRoom(bytes, share) { return (await ready()).hasRoom(bytes, share); },
+    async sealExisting() { return (await ready()).sealExisting(); },
+  };
 }
 
 export function createPrivateFiles(root = path.resolve(process.env.UPLOADS_DIR?.trim() || 'data/uploads')): PrivateFiles {
@@ -40,14 +81,7 @@ export function createPrivateFiles(root = path.resolve(process.env.UPLOADS_DIR?.
   const track = (delta: number) => {
     used = usage().then((n) => Math.max(0, n + delta));
   };
-  // Un archivo a la vez: cifrar lo antiguo no debe revivir algo que se está borrando.
-  const busy = new Map<string, Promise<unknown>>();
-  const alone = <T>(key: string, task: () => Promise<T>): Promise<T> => {
-    const run = (busy.get(key) ?? Promise.resolve()).then(task, task);
-    const done = run.catch(() => undefined).finally(() => { if (busy.get(key) === done) busy.delete(key); });
-    busy.set(key, done);
-    return run;
-  };
+  const alone = oneAtATime();
   const write = async (key: string, plain: Buffer) => {
     const file = resolve(key);
     const body = seal(key, plain);
@@ -94,7 +128,7 @@ export function createPrivateFiles(root = path.resolve(process.env.UPLOADS_DIR?.
     },
     async sealExisting() {
       let changed = 0;
-      for (const folder of ['reports', 'photos', 'wall', 'wall-photos', 'derechos', 'erased']) {
+      for (const folder of SEALED_FOLDERS) {
         for (const key of await files.list(folder)) {
           await alone(key, async () => {
             const raw = await fs.readFile(resolve(key)).catch(() => null);
@@ -111,7 +145,7 @@ export function createPrivateFiles(root = path.resolve(process.env.UPLOADS_DIR?.
 }
 
 /** Una sola instancia: pedidos, fotos y muro comparten carpeta y tope. */
-export const privateFiles = createPrivateFiles();
+export const privateFiles = pickBackend();
 
 const MAX_PHOTO_BYTES = 1_300_000;
 

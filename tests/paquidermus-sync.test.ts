@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import { describe, it } from 'node:test';
 import { OFFICIAL_ASAMBLEA_CENTERS } from '../src/data/officialAsambleaCenters.ts';
 import { OFFICIAL_MTDH_CENTERS } from '../src/data/officialMtdhCenters.ts';
@@ -55,5 +56,41 @@ describe('serialización de sincronización Paquidermus', () => {
     assert.equal(cards[0].title, 'Punto Oficial MTDH');
     assert.equal(cards[0].mode, 'hybrid');
     assert.equal(JSON.stringify(cards).includes('"results"'), false);
+  });
+
+  it('publica bloques @claim cerrados y con el hash que el consumidor puede recalcular', () => {
+    const documents = buildPaquidermusSyncDocuments({
+      centers: [...OFFICIAL_MTDH_CENTERS, ...OFFICIAL_ASAMBLEA_CENTERS],
+      emergencies: [],
+      elNinoRecords: PUBLIC_EL_NINO_RECORDS,
+      factChecks: [],
+      volunteerStats: {
+        total_volunteers: 0,
+        total_activities: 0,
+        verified_hours: 0,
+        provinces_covered: 0,
+      },
+      cutoff: EL_NINO_2026_CUTOFF,
+    });
+    const body = documents[0].body;
+
+    // Cada @claim abre un bloque y se cierra con @@: si un dato trae un salto de
+    // línea suelto, el bloque queda abierto y el feed deja de ser legible.
+    const bloques = body.split('@claim ').slice(1);
+    assert.equal(bloques.length > 0, true);
+    for (const bloque of bloques) {
+      const fin = bloque.indexOf('\n@@');
+      assert.notEqual(fin, -1, 'un bloque @claim quedó sin cerrar');
+    }
+
+    // El hash es lo que permite a quien consume el feed comprobar que no le
+    // cambiaron el centro: se recalcula sobre las líneas que van tras "hash:".
+    const lineas = bloques[0].split('\n@@')[0].split('\n');
+    const iHash = lineas.findIndex((l) => l.startsWith('hash: '));
+    assert.notEqual(iHash, -1);
+    const publicado = lineas[iHash].slice('hash: '.length).trim();
+    const cuerpo = lineas.slice(iHash + 1);
+    const recalculado = crypto.createHash('sha256').update(cuerpo.join('\n'), 'utf8').digest('hex');
+    assert.equal(recalculado, publicado);
   });
 });
