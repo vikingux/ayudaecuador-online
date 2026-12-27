@@ -18,14 +18,14 @@
       "id": "esmeraldas-rio-teaone-agua",
       "category": "alerta",
       "operational_status": "vigente",
-      "title": "Río Teaone, Esmeraldas: no uses el agua ni pesques",
-      "summary": "El Ministerio de Ambiente y Energía pide no tocar ni beber agua contaminada por el derrame y suspender la pesca en las zonas afectadas. Si te cae en la piel o los ojos, lávate enseguida con mucha agua limpia. Si la bebes o tienes mareos, irritación, dolor de cabeza o náuseas, ve al centro de salud más cercano.",
+      "title": "Río Teaone, Esmeraldas: no uses el agua ni comas pescado de la zona",
+      "summary": "El Ministerio de Salud pide usar agua embotellada para cocinar, lavarte los dientes y preparar biberones: hervirla no quita el combustible. No comas pescado ni mariscos del río Teaone ni de la desembocadura del río Esmeraldas. Si te mojaste, quítate la ropa y lávate con agua segura y jabón suave, sin cloro ni gasolina. Si tienes mareos, dolor de cabeza o náuseas, ve al centro de salud.",
       "province": "Esmeraldas",
       "city": "Esmeraldas",
-      "address_or_ref": "Río Teaone",
-      "source_name": "El Universo",
-      "source_uri": "https://eluniverso.com/economia/industrias/esmeraldas-rio-teaone-ministerio-ambiente-y-energia-petroecuador-controles-derrame-hidrocarburos-nota",
-      "published_at": "2026-12-27T15:25:00-05:00"
+      "address_or_ref": "Río Teaone y desembocadura del río Esmeraldas",
+      "source_name": "Extra",
+      "source_uri": "https://www.extra.ec/noticia/ecuador/pasara-viviendas-afectadas-derrame-petroleo-esmeraldas-172038.html",
+      "published_at": "2026-12-27T17:01:12-05:00"
     },
     {
       "id": "pastaza-puyo-macas",
