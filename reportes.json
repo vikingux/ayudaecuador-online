@@ -4,15 +4,15 @@
     {
       "id": "napo-e45-archidona-cotundo",
       "category": "via",
-      "operational_status": "cerrada_total",
-      "title": "Vía cerrada: E45 Archidona – Cotundo, Napo",
-      "summary": "Un deslizamiento y árboles caídos cierran la vía en el km 5, sector Rumipamba. Hay maquinaria trabajando. A las 08:55 del 27 de diciembre, el Ministerio de Infraestructura calculaba abrirla en unas cuatro horas, según el clima.",
+      "operational_status": "paso_parcial",
+      "title": "E45 Archidona – Cotundo, Napo: un carril abierto",
+      "summary": "Un deslizamiento cayó en el km 5, junto a las Cavernas de Jumandy, sector Rumipamba. La Policía Nacional habilitó un carril. Hay maquinaria trabajando y congestión. Circula con precaución.",
       "province": "Napo",
       "city": "Archidona",
-      "address_or_ref": "E45, km 5, sector Rumipamba",
-      "source_name": "Teleamazonas",
-      "source_uri": "https://teleamazonas.com/actualidad/noticias/ecuador/cierre-archidona-cotundo-napo-domingo-27-diciembre-136985",
-      "published_at": "2026-12-27T08:55:20-05:00"
+      "address_or_ref": "E45, km 5, Cavernas de Jumandy, sector Rumipamba",
+      "source_name": "El Universo",
+      "source_uri": "https://eluniverso.com/comunidad/quito/quito-red-vial-pichincha-napo-y-orellana-congestion-en-la-red-vial-de-pichincha-napo-y-orellana-derrumbe-en-la-via-archidona-y-de-narupa-congestion-en-la-red-vial-de-pichincha-nota",
+      "published_at": "2026-12-27T10:19:22-05:00"
     }
   ]
 }
