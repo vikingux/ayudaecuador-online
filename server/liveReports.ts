@@ -7,8 +7,8 @@ import { BANK_ACCOUNT, ID_CARD } from './plainText.ts';
  */
 export const LIVE_REPORTS_URL =
   'https://raw.githubusercontent.com/vikingux/ayudaecuador-online/datos/en-vivo/reportes.json';
-const REFRESH_MS = 10 * 60_000;
-const RETRY_MS = 5 * 60_000;
+/** GitHub guarda el archivo hasta 5 minutos: leer más seguido que esto casi no adelanta nada. */
+const REFRESH_MS = 3 * 60_000;
 const TIMEOUT_MS = 6_000;
 const MAX_BYTES = 256 * 1024;
 const MAX_REPORTS = 60;
@@ -100,7 +100,7 @@ export function parseLiveReports(body: unknown, now = Date.now()): { reports: Li
 
 interface Options { url: string; save: (reports: LiveReport[], paused: boolean) => void; fetch?: typeof fetch; now?: () => number }
 
-/** Lee el archivo como mucho cada 10 minutos, y solo si alguien abre la app. Si falla, queda lo que ya estaba guardado. */
+/** Lee el archivo como mucho cada 3 minutos, y solo si alguien abre la app. Si falla, queda lo que ya estaba guardado. */
 export function createLiveReports({ url, save, fetch: get = (...args) => fetch(...args), now = Date.now }: Options) {
   let nextAt = 0;
   let running: Promise<void> | null = null;
@@ -119,10 +119,10 @@ export function createLiveReports({ url, save, fetch: get = (...args) => fetch(.
       const { reports, rejected, paused } = parseLiveReports(JSON.parse(Buffer.concat(chunks).toString('utf8')), now());
       if (rejected) console.warn(`[en-vivo] ${rejected} reportes descartados por formato, fecha o fuente`);
       save(reports, paused);
-      nextAt = now() + REFRESH_MS;
     } catch (error) {
-      nextAt = now() + RETRY_MS;
       console.warn(`[en-vivo] No se pudo leer el archivo: ${(error as Error).message}`);
+    } finally {
+      nextAt = now() + REFRESH_MS;
     }
   }
 
