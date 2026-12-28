@@ -47,7 +47,7 @@ describe('albergues y acopios de «Dónde hay ayuda»', { timeout: 60000 }, () =
       assert.match(r.published_at, /^2026-12-\d\dT\d\d:\d\d:\d\d-05:00$/, r.id);
       assert.ok(r.operational_status, r.id);
     }
-    assert.equal(LUGARES.find((r) => r.title.includes('exgeriátrico'))?.operational_status, 'saturado');
+    assert.equal(LUGARES.find((r) => r.title.includes('exgeriátrico'))?.operational_status, 'cerrado_temporal');
   });
 
   it('no repite un lugar: ni entre los registros ni con los puntos oficiales', () => {

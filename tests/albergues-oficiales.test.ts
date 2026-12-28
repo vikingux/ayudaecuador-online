@@ -5,7 +5,7 @@ import { ALBERGUES_OFICIALES, INFORME_ALBERGUES } from '../server/alberguesOfici
 import { EL_NINO_2026_RECORDS } from '../server/elNino2026Seed.ts';
 import { jsonFetch, startTestServer } from './helpers.ts';
 
-const YA_ESTABAN = ['a-18', 'a-19', 'a-23', 'a-29', 'a-36', 'a-37', 'a-42'];
+const YA_ESTABAN = ['a-18', 'a-19', 'a-23', 'a-29', 'a-36', 'a-37', 'a-42', 'a-43', 'a-75', 'a-88', 'a-89', 'a-90'];
 const CERRADO = 'a-50';
 const ABIERTOS = ALBERGUES_OFICIALES.filter((r) => r.id !== CERRADO);
 const plano = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
@@ -22,11 +22,20 @@ describe('albergues abiertos del informe oficial', { timeout: 60000 }, () => {
     }
   });
 
-  it('las personas suman lo mismo que el informe', () => {
-    const personas = (id: string) => Number(/a (\d+) personas de \d+ familias/.exec(EL_NINO_2026_RECORDS.find((r) => r.id === id)!.summary)![1]);
-    const total = [...ABIERTOS.map((r) => r.id), ...YA_ESTABAN].reduce((n, id) => n + personas(id), 0);
-    // El informe cuenta 2.288: van aparte la Escuela Margarita Cortés (189), la Unidad Educativa Atacames (73) y el exgeriátrico de Manta (106).
-    assert.equal(total, 2288 - 189 - 73 - 106);
+  it('los albergues, las familias y las personas suman lo mismo que el informe', () => {
+    const abiertos = [...ABIERTOS.map((r) => r.id), ...YA_ESTABAN];
+    const suma = [0, 0];
+    for (const id of abiertos) {
+      const [, personas, familias] = /a (\d+) personas de (\d+) familias/.exec(EL_NINO_2026_RECORDS.find((r) => r.id === id)!.summary)!;
+      suma[0] += Number(familias);
+      suma[1] += Number(personas);
+    }
+    assert.deepEqual([abiertos.length, ...suma], [44, 781, 2381]);
+  });
+
+  it('el que tiene más personas que cupo pide preguntar antes de ir', () => {
+    const atacames = EL_NINO_2026_RECORDS.find((r) => r.id === 'a-75')!;
+    assert.match(atacames.summary, /capacidad para 100 personas\. .* acogía a 240 personas .* Pregunta si hay cupo antes de ir\.$/);
   });
 
   it('lo que está listo sin abrir pide preguntar antes, y lo cerrado no sale como activo', async () => {
@@ -38,7 +47,7 @@ describe('albergues abiertos del informe oficial', { timeout: 60000 }, () => {
         assert.equal(publico(id).verification_tier, 'por_confirmar', id);
         assert.match(publico(id).summary, /no lo da por abierto\. Pregunta en el municipio antes de ir/, id);
       }
-      for (const id of ['a-32', CERRADO]) assert.notEqual(publico(id)?.operational_status, 'activo', id);
+      for (const id of ['a-28', 'a-32', CERRADO]) assert.notEqual(publico(id)?.operational_status, 'activo', id);
       const chamanga = EL_NINO_2026_RECORDS.find((r) => r.id === CERRADO)!;
       assert.match(chamanga.summary, /^Cerrado, .* cerró el 26 de diciembre\.$/);
       assert.equal(chamanga.items_or_capacity, null);
