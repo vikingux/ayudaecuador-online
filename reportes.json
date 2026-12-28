@@ -2,6 +2,19 @@
   "pausa": false,
   "reportes": [
     {
+      "id": "santa-lucia-centro-inundado-28-dic",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "Extra",
+      "title": "Santa Lucía, Guayas: el centro sigue inundado por el río Daule",
+      "summary": "Solo dos calles del centro eran transitables este lunes 28 de diciembre. El agua sigue en la avenida Antonio Saad, el malecón, el barrio El Morchal y Playa La Gabarra, y la gente se mueve en canoa. No cruces calles inundadas a pie ni en carro.",
+      "province": "Guayas",
+      "city": "Santa Lucía",
+      "address_or_ref": "Centro, av. Antonio Saad, malecón, barrio El Morchal y Playa La Gabarra",
+      "source_uri": "https://www.extra.ec/noticia/ecuador/santa-lucia-sigue-inundada-habitantes-canoas-movilizarse-172146.html",
+      "published_at": "2026-12-28T16:29:53-05:00"
+    },
+    {
       "id": "atacames-agua-potable-28-dic",
       "category": "alerta",
       "operational_status": "vigente",
