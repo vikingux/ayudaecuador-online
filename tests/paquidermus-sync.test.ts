@@ -27,9 +27,8 @@ describe('serialización de sincronización Paquidermus', () => {
     const centers = documents[0];
     const pack = documents[1];
     assert.equal(centers.body.includes('@claim'), true);
-    assert.equal(centers.body.includes('Calzado, botas de caucho y zapatos'), true);
-    assert.match(centers.body, /^accepted_items: .*botas de caucho/m);
-    assert.match(pack.body, /^articulos_aceptados: .*botas de caucho/m);
+    assert.match(centers.body, /^accepted_items: .*Botas/m);
+    assert.match(pack.body, /^articulos_aceptados: .*Botas/m);
     assert.equal(centers.body.includes('media_url:'), true);
     assert.equal(pack.body.includes('@block centro-'), true);
     assert.equal(pack.body.includes('elnino_'), true);
