@@ -182,6 +182,19 @@
       "source_name": "Metro Ecuador",
       "source_uri": "https://www.metroecuador.com.ec/noticias/2026/12/28/viajes-en-ecuador-estos-son-los-horarios-de-aloagsanto-domingo-y-el-estado-de-otras-vias/",
       "published_at": "2026-12-28T08:40:01-05:00"
+    },
+    {
+      "id": "atacames-tonchigue-incomunicada",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "title": "Atacames: Tonchigüe está incomunicada por los deslizamientos",
+      "summary": "Los deslizamientos dañaron las vías de acceso y no se puede entrar a Tonchigüe, según el alcalde de Atacames. También hay búsqueda y maquinaria trabajando entre Atacames y Súa. No viajes por esa zona y aléjate de las laderas. En una emergencia, llama al 911.",
+      "province": "Esmeraldas",
+      "city": "Atacames",
+      "address_or_ref": "Parroquia Tonchigüe",
+      "source_name": "El Comercio",
+      "source_uri": "https://www.elcomercio.com/actualidad/ecuador/atacames-personas-sepultadas-deslizamientos-tierra-esmeraldas/",
+      "published_at": "2026-12-28T09:45:20-05:00"
     }
   ]
 }
