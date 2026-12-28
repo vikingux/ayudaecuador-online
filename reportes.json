@@ -104,6 +104,19 @@
       "source_name": "Teleamazonas",
       "source_uri": "https://www.teleamazonas.com/actualidad/reportajes-24horas/lluvias-comercio-salinas-santa-elena-137006/",
       "published_at": "2026-12-27T20:32:21-05:00"
+    },
+    {
+      "id": "rioverde-no-viajar-por-mar",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "title": "Rioverde, Esmeraldas: no viajes en lancha por el fuerte oleaje",
+      "summary": "La Alcaldía de Rioverde pide no usar lanchas ni otro transporte por mar. Un naufragio en la ruta Tachina – Rioverde dejó seis personas fallecidas y dos desaparecidas. Tampoco cruces ríos ni zonas de riesgo. Quédate en un lugar seguro. En una emergencia, llama al 911.",
+      "province": "Esmeraldas",
+      "city": "Rioverde",
+      "address_or_ref": "Ruta marítima Tachina – Rioverde",
+      "source_name": "Teleamazonas",
+      "source_uri": "https://www.teleamazonas.com/actualidad/noticias/ecuador/rioverde-esmeraldas-fallecidos-alcaldia-maritima-137016/",
+      "published_at": "2026-12-27T22:23:51-05:00"
     }
   ]
 }
