@@ -130,6 +130,58 @@
       "source_name": "Teleamazonas",
       "source_uri": "https://www.teleamazonas.com/actualidad/reportajes-24horas/marea-alta-guayaquil-pleamares-137021/",
       "published_at": "2026-12-28T06:22:12-05:00"
+    },
+    {
+      "id": "aloag-santo-domingo-horario-28-dic",
+      "category": "via",
+      "operational_status": "paso_parcial",
+      "title": "Alóag – Santo Domingo: hoy livianos y buses pasan de 12:00 a 18:00",
+      "summary": "Horario de este lunes 28 de diciembre en el km 83: vehículos pesados de 06:00 a 12:00; livianos y buses de 12:00 a 18:00. Reporte del ECU 911 de las 08:26. Confirma antes de salir.",
+      "province": "Santo Domingo de los Tsáchilas",
+      "city": "Santo Domingo",
+      "address_or_ref": "Alóag – Santo Domingo, km 83",
+      "source_name": "Metro Ecuador",
+      "source_uri": "https://www.metroecuador.com.ec/noticias/2026/12/28/viajes-en-ecuador-estos-son-los-horarios-de-aloagsanto-domingo-y-el-estado-de-otras-vias/",
+      "published_at": "2026-12-28T08:40:01-05:00"
+    },
+    {
+      "id": "loja-cuatro-vias-cerradas",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "title": "Loja: cuatro vías cerradas por deslizamientos",
+      "summary": "Cerradas: Celica – El Empalme, Macará – Larama, Sozoranga – Cariamanga y Guásimo – Arenal. Reporte del ECU 911 del 28 de diciembre a las 08:26. Confirma antes de salir.",
+      "province": "Loja",
+      "city": "Celica, Macará, Sozoranga y Calvas",
+      "address_or_ref": "Celica – El Empalme, Macará – Larama, Sozoranga – Cariamanga y Guásimo – Arenal",
+      "source_name": "Metro Ecuador",
+      "source_uri": "https://www.metroecuador.com.ec/noticias/2026/12/28/viajes-en-ecuador-estos-son-los-horarios-de-aloagsanto-domingo-y-el-estado-de-otras-vias/",
+      "published_at": "2026-12-28T08:40:01-05:00"
+    },
+    {
+      "id": "el-oro-cerro-azul-paccha",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "title": "Vía cerrada: Cerro Azul – Paccha, El Oro",
+      "summary": "Un aluvión cerró el km 18 de la vía Paccha – Buenavista. El ECU 911 da como alternativa Saracay – Zaruma – Atahualpa. Reporte del 28 de diciembre a las 08:26.",
+      "province": "El Oro",
+      "city": "Atahualpa",
+      "address_or_ref": "Vía Paccha – Buenavista, km 18",
+      "source_name": "Metro Ecuador",
+      "source_uri": "https://www.metroecuador.com.ec/noticias/2026/12/28/viajes-en-ecuador-estos-son-los-horarios-de-aloagsanto-domingo-y-el-estado-de-otras-vias/",
+      "published_at": "2026-12-28T08:40:01-05:00"
+    },
+    {
+      "id": "balsapamba-montalvo-las-penas",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "title": "Vía cerrada: Balsapamba – Montalvo, en Las Peñas",
+      "summary": "No hay paso en el sector Las Peñas. Reporte del ECU 911 del 28 de diciembre a las 08:26. Confirma antes de salir.",
+      "province": "Los Ríos",
+      "city": "Montalvo",
+      "address_or_ref": "Balsapamba – Montalvo, sector Las Peñas",
+      "source_name": "Metro Ecuador",
+      "source_uri": "https://www.metroecuador.com.ec/noticias/2026/12/28/viajes-en-ecuador-estos-son-los-horarios-de-aloagsanto-domingo-y-el-estado-de-otras-vias/",
+      "published_at": "2026-12-28T08:40:01-05:00"
     }
   ]
 }
