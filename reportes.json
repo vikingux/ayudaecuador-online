@@ -221,6 +221,32 @@
       "address_or_ref": "Mompiche y Portete, parroquia Bolívar",
       "source_uri": "https://www.extra.ec/noticia/ecuador/inundaciones-muisne-comunidades-zonas-productivas-golpeadas-nino-172090.html",
       "published_at": "2026-12-28T10:16:12-05:00"
+    },
+    {
+      "id": "naranjal-e582-jesus-maria",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "title": "Vía cerrada: E582 en el cruce de Jesús María, Naranjal",
+      "summary": "No hay paso en ese punto de la E582, la vía que va a Molleturo y Cuenca. Lo informó la Comisión de Tránsito del Ecuador el 28 de diciembre. Confirma antes de salir.",
+      "province": "Guayas",
+      "city": "Naranjal",
+      "address_or_ref": "E582, cruce de Jesús María",
+      "source_name": "Teleamazonas",
+      "source_uri": "https://www.teleamazonas.com/actualidad/noticias/ecuador/son-vias-cerradas-parcialmente-habilitadas-ecuador-fenomeno-nino-137061/",
+      "published_at": "2026-12-28T11:08:50-05:00"
+    },
+    {
+      "id": "pucara-tendales-san-rafael",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "title": "Vía cerrada: Tendales – San Rafael, en Pucará, Azuay",
+      "summary": "Un deslizamiento grande bloqueó la vía en el sector El Amarillo. Se usa como alterna a la Cuenca – Girón – Pasaje. La ladera puede volver a caer: no intentes pasar a pie ni en carro.",
+      "province": "Azuay",
+      "city": "Pucará",
+      "address_or_ref": "Vía Tendales – San Rafael, sector El Amarillo",
+      "source_name": "El Mercurio",
+      "source_uri": "https://elmercurio.com.ec/region/2026/12/28/deslizamiento-tendales-pucara-azuay/",
+      "published_at": "2026-12-28T10:38:22-05:00"
     }
   ]
 }
