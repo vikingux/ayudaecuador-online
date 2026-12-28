@@ -12,11 +12,11 @@ const ESPERADO: Record<string, [estado: string, canton: string, medio: string, h
   'v-61': ['cerrada_total', '0801', 'El Universo', '14:09'],
   'v-62': ['vigente', '0804', 'El Universo', '14:09'],
   'v-63': ['escalada', '0801', 'Secretaría Nacional de Gestión de Riesgos', '2026-12-26T18:48'],
-  'v-64': ['cerrada_total', '0806', 'El Universo', '12:52'],
+  'v-64': ['paso_parcial', '0806', 'El Comercio', '2026-12-28T11:58'],
   'v-65': ['en_monitoreo', '0801', 'Teleamazonas', '15:56'],
   'v-66': ['paso_parcial', '0801', 'El Universo', '16:31'],
   'v-67': ['escalada', '0806', 'El Universo', '17:13'],
-  'v-68': ['cerrada_total', '0806', 'El Universo', '17:13'],
+  'v-68': ['cerrada_total', '0806', 'Extra', '2026-12-28T10:16'],
   'v-69': ['vigente', '0806', 'El Universo', '16:31'],
   'v-70': ['cerrada_total', '0807', 'Teleamazonas', '20:19'],
   'v-71': ['vigente', '0804', 'Teleamazonas', '20:19'],
@@ -71,5 +71,14 @@ describe('cierres de Esmeraldas, tarde del 25 de diciembre', { timeout: 60000 },
       assert.ok(pintadas.length > 0 && pintadas.every((p) => p.properties.dpa_canton === canton), id);
       if (r.dpa_parroquia) assert.deepEqual(pintadas.map((p) => p.properties.dpa_parroquia), [r.dpa_parroquia], id);
     }
+  });
+
+  it('Súa – Same tiene paso y Atacames – Súa sigue cerrada, sin contradecirse', () => {
+    const [same, atacames] = ['v-64', 'v-68'].map((id) => registros.get(id)!);
+    assert.match(same.title, /Súa – Same.*ya hay paso/);
+    assert.match(same.summary, /Falta confirmar Same – Tonchigüe/);
+    assert.match(atacames.title, /^Vía cerrada: E15 Atacames – Súa/);
+    assert.match(atacames.summary, /ya se entra desde Same/);
+    for (const r of [same, atacames]) assert.match(r.earlier![0].title, /^Vía cerrada/, r.id);
   });
 });
