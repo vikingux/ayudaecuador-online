@@ -579,7 +579,7 @@ test.describe('con la app instalada en el teléfono', () => {
     await buscarCerca();
     const conSenal = await filas();
     await albergues.first().getByRole('button').click();
-    await expect(albergues.first().getByRole('link', { name: /^Buscar en Google Maps/ })).toBeVisible();
+    await expect(albergues.first().getByRole('link', { name: /^(Cómo llegar|Buscar en Google Maps)/ })).toBeVisible();
     await expect(aviso).toBeHidden();
 
     // Se corta la señal con la página abierta: se quitan los enlaces que ya no abren.

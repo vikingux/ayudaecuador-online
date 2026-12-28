@@ -121,7 +121,7 @@ describe('registros revisados para la lista pública', () => {
     const items = body.items as Record<string, unknown>[];
     const allowed = [
       'id', 'category', 'operational_status', 'curation_state', 'title', 'summary', 'city', 'province',
-      'address_or_ref', 'latitude', 'longitude', 'items_or_capacity', 'verification_tier',
+      'address_or_ref', 'latitude', 'longitude', 'exact_point', 'items_or_capacity', 'verification_tier',
       'last_confirmed_at', 'ttl_hours', 'operating_hours', 'alternate_route', 'sources', 'help_types', 'route_ref',
       'unreviewed_source',
     ].sort();
