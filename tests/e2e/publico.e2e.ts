@@ -653,6 +653,8 @@ test('PUB-27 · Saber qué vía ya se abrió', async ({ page, abrir }) => {
   });
   await page.route('**/api/public/reviewed', async (r) => {
     const body = await (await r.fetch()).json();
+    // Las reabiertas de verdad cambian con los días: aquí cuentan solo las dos de ejemplo
+    body.items = body.items.filter((i: { category: string; operational_status: string }) => i.category !== 'via' || i.operational_status !== 'habilitada');
     body.items.push(via('in_a', 'Manabí', 'Canoa – Jama', { sources: [{ url: 'https://example.org/abierta' }] }), via('in_b', 'Guayas', 'Naranjal – Balao'));
     await r.fulfill({ json: body });
   });
