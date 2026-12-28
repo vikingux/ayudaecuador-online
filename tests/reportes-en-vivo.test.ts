@@ -28,7 +28,7 @@ describe('reportes en vivo', { timeout: 60000 }, () => {
     assert.throws(() => parseLiveReports([]));
   });
 
-  it('lee como mucho cada 10 minutos, y a los 5 si falló', async () => {
+  it('lee como mucho cada 3 minutos, también si falló', async () => {
     let hora = Date.now();
     let falla = false;
     let pedidos = 0;
@@ -40,10 +40,16 @@ describe('reportes en vivo', { timeout: 60000 }, () => {
     await Promise.all([check(), check()]);
     await check();
     assert.equal(pedidos, 1);
-    hora += 10 * 60_000; falla = true;
+    hora += 3 * 60_000 - 1;
+    await check();
+    assert.equal(pedidos, 1);
+    hora += 1; falla = true;
     await check(); await check();
     assert.equal(pedidos, 2);
-    hora += 5 * 60_000; falla = false;
+    hora += 3 * 60_000 - 1; falla = false;
+    await check();
+    assert.equal(pedidos, 2);
+    hora += 1;
     await check();
     assert.equal(pedidos, 3);
     assert.equal(guardados.length, 2);
