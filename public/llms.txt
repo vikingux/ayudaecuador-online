@@ -23,7 +23,8 @@ ayudaecuador.online es un proyecto abierto orientado a coordinar información co
 - Feed `.lnd` de centros verificados: https://app.ayudaecuador.online/api/v1/public/centers.lnd
 - Manifiesto de sincronización offline: https://app.ayudaecuador.online/api/v1/sync/manifest.json
 - Especificación OpenAPI 3.1: https://app.ayudaecuador.online/api/v1/openapi.json
-- Índice semántico Paquidermus: https://index.ayudaecuador.online
+- Índice semántico Paquidermus (MCP sobre HTTP, con Bearer): https://index.ayudaecuador.online/mcp/ayudaecuador
+- Salud del índice (sin token): https://index.ayudaecuador.online/healthz
 
 ## Autoría, mantenimiento y licencia
 - Iniciativa y aporte técnico abierto de **entusideas.com** (https://entusideas.com).
