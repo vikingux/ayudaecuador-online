@@ -132,7 +132,7 @@ describe('registros revisados para la lista pública', () => {
     assert.deepEqual(items.find((i) => i.id === PREFIX + 'albergue'), {
       id: PREFIX + 'albergue', category: 'albergue', operational_status: 'activo', curation_state: 'aprobado',
       title: 'Albergue municipal', summary: 'Hay espacio disponible.', city: 'Manta', province: 'Manabí',
-      address_or_ref: 'Coliseo municipal', latitude: -0.95, longitude: -80.7, items_or_capacity: '20 plazas',
+      address_or_ref: 'Coliseo municipal', latitude: -0.95, longitude: -80.7, exact_point: false, items_or_capacity: '20 plazas',
       verification_tier: 'oficial', last_confirmed_at: AT, ttl_hours: 48, operating_hours: 'Todo el día',
       alternate_route: null, sources: [{ url: 'https://example.org/fuente' }], help_types: ['techo', 'salud'],
       route_ref: null, unreviewed_source: null,
