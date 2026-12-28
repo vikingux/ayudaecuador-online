@@ -1481,6 +1481,20 @@ export const EL_NINO_2026_RECORDS: CuratedTimelineRecord[] = [
     earlier: [{ title: 'Mareas altas con lluvia: riesgo de inundación en la Costa hasta el 26 de diciembre', source_name: 'Teleamazonas', source_uri: 'https://www.teleamazonas.com/actualidad/noticias/ecuador/inocar-mareas-altas-inundaciones-costa-galapagos-navidad-136862/', published_at: '2026-12-24T10:11:47-05:00' }], is_public: true,
   },
 
+  // San Vicente, 28 de diciembre.
+  {
+    id: 'v-89', category: 'alerta', title: 'San Vicente: aguas residuales en los barrios Santa Martha, Los Perales',
+    summary: 'La laguna de oxidación de Los Perales se rebosó otra vez y las aguas residuales llegaron hasta las casas. Hay lodo, agua estancada y malos olores. No camines por esa agua ni dejes que los niños jueguen en ella, y lávate con agua limpia y jabón si la tocaste.',
+    province: 'Manabí', city: 'San Vicente', address_or_ref: 'Barrios Santa Martha 1 y Santa Martha 2, Los Perales',
+    public_contact: null, operating_hours: null, items_or_capacity: null,
+    confidence: 'media', verification_status: 'reportado_medio', needs_verification: false,
+    verification_note: null, alternate_route: null, operational_status: 'vigente',
+    location_precision: 'ciudad', dpa_canton: '1322',
+    source_name: 'Manabí Noticias', source_uri: 'https://manabinoticias.com/emergencia-contaminacion-y-malos-olores-empeoran-la-emergencia-en-san-vicente-manabi-tras-los-aluviones/',
+    published_at: '2026-12-28T07:43:07-05:00', is_public: true,
+    earlier: [{ title: 'Los Perales: nuevo rebose de las lagunas de oxidación en Santa Martha 1 y 2', source_name: 'El Universo', source_uri: 'https://www.eluniverso.com/comunidad/ecuador/san-vicente-vuelve-a-inundarse-por-desbordamiento-de-quebradas-nota/', published_at: '2026-12-22T14:07:29-05:00' }],
+  },
+
   // Manabí, noche del 25 de diciembre.
   {
     id: 'v-74', category: 'alerta', title: 'Portoviejo: piden evacuar Miraflores Alto, Los Altares y La Libertad 2',
