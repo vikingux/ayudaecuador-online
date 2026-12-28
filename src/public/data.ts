@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { OFFICIAL_ASAMBLEA_CENTERS } from '../data/officialAsambleaCenters';
-import { OFFICIAL_MTDH_CENTERS } from '../data/officialMtdhCenters';
+import { MTDH_2026_GOODS, OFFICIAL_MTDH_CENTERS } from '../data/officialMtdhCenters';
 import { alertZone } from './alertZone';
 import { openNeeds } from '../components/centerWords';
 import type { RainLevel } from '../data/rainLevels';
@@ -244,7 +244,9 @@ function toCenter(c: PreviewCenter): Item {
     text: org,
     facts: [
       ...(wanted.length ? [['Necesita ahora', wanted.join(', ')] as [string, string]] : []),
-      ...(general ? [] : [['Recibe', c.accepted_types.map((t) => NEED_CATEGORY_LABEL[t]).join(', ')] as [string, string]]),
+      ...(general
+        ? c.accepted_items?.length ? [] : [['Recibe', 'no publicado, averigua antes de ir'] as [string, string]]
+        : [['Recibe', c.accepted_types.map((t) => NEED_CATEGORY_LABEL[t]).join(', ')] as [string, string]]),
       ['Horario', /consultar/i.test(c.operating_hours)
       ? 'no publicado, averigua antes de ir'
       : c.operating_hours.replace(/lunes a domingo/i, 'todos los días,').replace(/(\d{1,2})h(\d{2})/g, '$1:$2')],
@@ -264,17 +266,8 @@ const readCenters = (body: any): Item[] =>
 
 const BUNDLED = readCenters({ centers: [...OFFICIAL_MTDH_CENTERS, ...OFFICIAL_ASAMBLEA_CENTERS] });
 
-const ACCEPT_LABEL: Record<string, string> = {
-  agua: 'Agua embotellada',
-  alimentos: 'Alimentos que no se dañen',
-  saneamiento: 'Artículos de aseo y pañales',
-  ropa: 'Ropa y calzado',
-  albergue: 'Cobijas y colchonetas',
-  medicina: 'Medicinas y primeros auxilios',
-};
-
-/** Lo que publicaron las instituciones para todos sus centros. El que recibe otra cosa lo dice en su fila. */
-export const GENERAL_GOODS = Object.keys(ACCEPT_LABEL).filter((id) => BUNDLED.every((c) => c.accepts!.includes(id))).map((id) => ACCEPT_LABEL[id]);
+/** Lo que reciben los puntos del Ministerio. El centro que confirma otra cosa lo dice en su fila. */
+export const GENERAL_GOODS: readonly string[] = MTDH_2026_GOODS;
 
 const byAsks = (a: Item, b: Item) => (a.asks ?? 9) - (b.asks ?? 9);
 /** Primero los que están pidiendo algo; el resto conserva su orden. */

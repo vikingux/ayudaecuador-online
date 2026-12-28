@@ -61,12 +61,8 @@ export const OFFICIAL_ASAMBLEA_CENTERS: PreviewCenter[] = ASAMBLEA_ROWS.map((row
   ttl_hours: 48,
   emergency_types: ['inundaciones', 'deslizamientos'],
   accepted_types: ['agua', 'alimentos', 'saneamiento', 'ropa', 'albergue', 'medicina'],
-  accepted_items: [
-    'Agua embotellada sellada',
-    'Alimentos no perecibles',
-    'Kits de higiene y primera necesidad',
-    'Calzado, botas de caucho y zapatos',
-  ],
+  // El afiche solo trae las direcciones: no dice qué reciben.
+  accepted_items: [],
   needs: [],
   media: [
     {

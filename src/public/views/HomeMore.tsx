@@ -177,7 +177,7 @@ export default function HomeMore() {
         </div>
         <div>
           <h2 className="pub-h2">Si vas a donar</h2>
-          <p>Casi todos los centros reciben: {GOODS}. Aquí no recibimos dinero.</p>
+          <p>Los puntos del Ministerio reciben: {GOODS}. Aquí no recibimos dinero.</p>
         </div>
       </section>
       {near && <WallPreview />}

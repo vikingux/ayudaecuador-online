@@ -47,7 +47,7 @@ export default function Donar({ near }: { near: Near }) {
             <ul className="pub-bullets">
               {GENERAL_GOODS.map((a) => <li key={a}><Check size={20} strokeWidth={2.75} aria-hidden="true" /> {a}</li>)}
             </ul>
-            <p className="pub-item__meta">Si un centro recibe otras cosas o pide algo en especial, lo dice en la lista.</p>
+            <p className="pub-item__meta">Es lo que reciben los puntos del Ministerio. Si un centro pide otra cosa, lo dice en la lista.</p>
           </section>
         )}
       </div>
