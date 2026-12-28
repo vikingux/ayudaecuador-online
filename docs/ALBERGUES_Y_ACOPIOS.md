@@ -13,6 +13,7 @@ Estos son los lugares de `server/elNino2026Seed.ts` que recopiló Polimétrica, 
   - `recinto`: el centro del recinto.
   - Todos estos puntos salen de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL).
   - `ciudad`: la publicación no da la dirección y no pudimos ubicarlo (`a-23`: la PUCE figura en tres sitios distintos; `a-43`: hay dos escuelas con ese nombre; `a-44`: la escuela no está en OpenStreetMap). El registro guarda el centro de la ciudad solo para comprobar el cantón y la parroquia: no sale en el mapa ni en «Cerca de mí». El lugar va en la lista, con su dirección.
+- **Cómo llegar.** Un albergue con punto `lugar` abre la ruta a sus coordenadas. Los demás abren una búsqueda con la dirección escrita. Si el equipo mueve el punto en el panel, vuelve a la búsqueda.
 - **Cantón y parroquia.** Los códigos del DPA (`dpa_canton`, `dpa_parroquia`) son los de `public/geo`, y la prueba comprueba que cada punto cae dentro de ellos.
 - **Repetidos.** `merged_into` une dos reportes del mismo lugar: `a-30` es el mismo coliseo que `a-29`. El repetido queda en el historial del equipo y su fuente pasa al que se muestra.
 - **Sin datos personales.** No hay teléfonos, correos, cuentas ni nombres de personas.
