@@ -515,6 +515,7 @@ export function readReviewed(body: any): ReviewedData {
         sub: address,
         text: i.title,
         facts: [
+          ...base.facts,
           ['Horario', i.operating_hours ? String(i.operating_hours).replace(/ · /g, '; ').replace(/^Todos/, 'todos').replace(/(\d)–(\d)/g, '$1 a $2') : 'no publicado, averigua antes de ir'],
           ...(have ? [['Reciben', have.charAt(0).toLowerCase() + have.slice(1)] as [string, string]] : []),
         ],
