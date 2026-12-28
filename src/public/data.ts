@@ -502,7 +502,9 @@ export function readReviewed(body: any): ReviewedData {
         title: String(i.title).replace(/\s*\([^)]*\)$/, ''),
         ...(Array.isArray(i.help_types) ? { gives: i.help_types } : {}),
         ...(i.city ? { city: i.city } : {}),
-        action: { label: 'Buscar en Google Maps', href: searchUrl(`${where}, Ecuador`) },
+        action: i.exact_point === true && base.point
+          ? { label: 'Cómo llegar', href: directionsUrl(`${base.point.lat},${base.point.lng}`) }
+          : { label: 'Buscar en Google Maps', href: searchUrl(`${where}, Ecuador`) },
       });
     } else if (i.category === 'acopio' && i.operational_status === 'activo') {
       // Un registro puede juntar varias sedes; se conservan solo las que no son ya oficiales.

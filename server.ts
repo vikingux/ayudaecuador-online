@@ -211,6 +211,7 @@ import {
 import {
   createIntakeReport,
   getPublicIntakeForFeeds,
+  hasExactPoint,
   importLiveReports,
   listIntakeItems,
   performIntakeAction,
@@ -6204,6 +6205,8 @@ app.get('/api/public/reviewed', async (_req, res) => {
           address_or_ref: publicListText(i.address_or_ref),
           latitude: i.latitude,
           longitude: i.longitude,
+          // Solo con el edificio comprobado la app abre la ruta; si no, busca la dirección escrita.
+          exact_point: hasExactPoint(i),
           items_or_capacity: publicListText(i.items_or_capacity),
           verification_tier: i.verification_tier,
           last_confirmed_at: i.last_confirmed_at,
