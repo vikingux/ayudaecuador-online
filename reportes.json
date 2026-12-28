@@ -2,6 +2,32 @@
   "pausa": false,
   "reportes": [
     {
+      "id": "chimborazo-e35-tixan-alausi",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "source_name": "El Comercio",
+      "source_uri": "https://www.elcomercio.com/actualidad/ecuador/estado-vias-ecuador-carreteras-cerradas-rutas-alternas-lluvias/",
+      "published_at": "2026-12-28T13:10:39-05:00",
+      "title": "Vía cerrada: E35 Tixán – Alausí, Chimborazo",
+      "summary": "Se perdió la calzada en el sector Casual. Alternas: Guamote – García Moreno – Sibambe – Guasuntos – Cherlo – Charicando; o Tixán – Pueblo Viejo – Alausí, solo hasta 3,5 toneladas. Reporte del Ministerio de Infraestructura, 28 de diciembre, 11:00.",
+      "province": "Chimborazo",
+      "city": "Alausí",
+      "address_or_ref": "E35, tramo Tixán – Alausí, sector Casual"
+    },
+    {
+      "id": "imbabura-e29-golondrinas-cielo-verde",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "source_name": "El Comercio",
+      "source_uri": "https://www.elcomercio.com/actualidad/ecuador/estado-vias-ecuador-carreteras-cerradas-rutas-alternas-lluvias/",
+      "published_at": "2026-12-28T13:10:39-05:00",
+      "title": "Vía cerrada: E29 Las Golondrinas – Cielo Verde, Imbabura",
+      "summary": "Hay deslizamientos de gran magnitud en Tortugo y Rumiñahui. Alterna: Ibarra – Quito – Puerto Quito – Quinindé – Las Golondrinas. Reporte del Ministerio de Infraestructura, 28 de diciembre, 11:00.",
+      "province": "Imbabura",
+      "city": "Cotacachi",
+      "address_or_ref": "E29, tramo Las Golondrinas – Cielo Verde, sectores Tortugo y Rumiñahui"
+    },
+    {
       "id": "napo-e45-archidona-cotundo",
       "category": "via",
       "operational_status": "paso_parcial",
