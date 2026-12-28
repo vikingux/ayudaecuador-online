@@ -2,6 +2,19 @@
   "pausa": false,
   "reportes": [
     {
+      "id": "guayaquil-norte-inundado-28-dic",
+      "title": "Guayaquil: calles inundadas en el norte por la lluvia de esta tarde",
+      "summary": "Hay agua acumulada en Las Orquídeas, Mucho Lote 2, Pascuales, la avenida Francisco de Orellana (en Manuel Gómez Lince) y el km 18 de la vía a Daule. El Inamhi prevé más lluvia y tormentas en Guayas. La marea sube a 4,74 metros a las 22:52. Baja la velocidad y no cruces calles inundadas.",
+      "province": "Guayas",
+      "city": "Guayaquil",
+      "address_or_ref": "Las Orquídeas, Mucho Lote 2, Pascuales, av. Francisco de Orellana y km 18 de la vía a Daule",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "Primicias",
+      "source_uri": "https://www.primicias.ec/sociedad/lluvias-guayaquil-inundaciones-lasorquideas-avenida-francisco-orellana-fenomeno-elnino-140444/",
+      "published_at": "2026-12-28T18:39:35-05:00"
+    },
+    {
       "id": "milagro-rio-milagro-28-dic",
       "title": "Milagro: río Milagro desbordado en la cabecera cantonal",
       "summary": "El río Milagro está desbordado en la ciudad de Milagro y en varios sectores. No cruces ríos, esteros ni vías inundadas. Reporte de la Secretaría de Gestión de Riesgos, con corte a las 15:00 del 28 de diciembre.",
