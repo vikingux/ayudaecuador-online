@@ -117,6 +117,19 @@
       "source_name": "Teleamazonas",
       "source_uri": "https://www.teleamazonas.com/actualidad/noticias/ecuador/rioverde-esmeraldas-fallecidos-alcaldia-maritima-137016/",
       "published_at": "2026-12-27T22:23:51-05:00"
+    },
+    {
+      "id": "guayaquil-mareas-28-dic",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "title": "Guayaquil: marea alta hoy a las 10:21 y a las 22:52",
+      "summary": "Este lunes 28 de diciembre la marea llega a 4,38 metros a las 10:21 y a 4,74 metros a las 22:52. Hay alerta en los sectores cercanos a esteros y ríos. Las autoridades recomiendan tomar rutas alternas. No cruces calles con agua.",
+      "province": "Guayas",
+      "city": "Guayaquil",
+      "address_or_ref": "Sectores cercanos a esteros y ríos",
+      "source_name": "Teleamazonas",
+      "source_uri": "https://www.teleamazonas.com/actualidad/reportajes-24horas/marea-alta-guayaquil-pleamares-137021/",
+      "published_at": "2026-12-28T06:22:12-05:00"
     }
   ]
 }
