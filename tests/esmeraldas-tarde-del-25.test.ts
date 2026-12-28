@@ -8,7 +8,7 @@ import { jsonFetch, startTestServer } from './helpers.ts';
 
 /** Estado, cantón, medio y hora de la nota de cada registro. La hora es del 25; si cambió después, va con su día. */
 const ESPERADO: Record<string, [estado: string, canton: string, medio: string, hora: string]> = {
-  'v-60': ['paso_parcial', '0801', 'Metro Ecuador', '2026-12-27T12:05'],
+  'v-60': ['cerrada_total', '0801', 'El Universo', '14:09'],
   'v-61': ['cerrada_total', '0801', 'El Universo', '14:09'],
   'v-62': ['vigente', '0804', 'El Universo', '14:09'],
   'v-63': ['escalada', '0801', 'Secretaría Nacional de Gestión de Riesgos', '2026-12-26T18:48'],

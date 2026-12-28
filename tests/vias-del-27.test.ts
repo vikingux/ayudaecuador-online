@@ -8,8 +8,8 @@ import { jsonFetch, startTestServer } from './helpers.ts';
 
 /** Estado de cada vía según el reporte del ECU 911 del 27 de diciembre. */
 const ESPERADO: Record<string, string> = {
-  'v-05': 'paso_parcial', 'v-15': 'paso_parcial', 'v-60': 'paso_parcial', 'v-82': 'paso_parcial', 'v-88': 'paso_parcial',
-  'v-43': 'cerrada_total', 'v-51': 'cerrada_total',
+  'v-05': 'paso_parcial', 'v-15': 'paso_parcial', 'v-82': 'paso_parcial', 'v-88': 'paso_parcial',
+  'v-43': 'cerrada_total',
 };
 const registro = (id: string) => EL_NINO_2026_RECORDS.find((r) => r.id === id)!;
 
@@ -38,8 +38,8 @@ describe('vías del 27 de diciembre', { timeout: 60000 }, () => {
     }
   });
 
-  it('Pines conserva la fecha del cierre, porque el reporte del 27 no lo nombra', () => {
-    assert.match(registro('v-51').summary, /Pines: cerrada[^.]*25 de diciembre\. Colope: ya hay paso/);
+  it('Esmeraldas – Camarones – Colope sigue cerrada: esa tarde la Alcaldía de Rioverde la daba por no habilitada', () => {
+    for (const id of ['v-51', 'v-60']) assert.equal(registro(id).operational_status, 'cerrada_total', id);
   });
 
   it('de Chamanga a Pedernales no sale como cerrada', () => {

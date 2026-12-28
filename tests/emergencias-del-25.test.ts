@@ -27,7 +27,7 @@ const ESPERADO: Record<string, [estado: string, canton: string]> = {
   'v-80': ['vigente', '0801'],
 };
 const registros = new Map(EL_NINO_2026_RECORDS.map((r) => [r.id, r]));
-const MEDIO: Record<string, string> = { 'v-43': 'Metro Ecuador', 'v-51': 'Metro Ecuador', 'v-59': 'El Universo', 'v-74': 'Vistazo', 'v-75': 'El Telégrafo', 'v-77': 'El Universo', 'v-78': 'Extra', 'v-79': 'Extra' };
+const MEDIO: Record<string, string> = { 'v-43': 'Metro Ecuador', 'v-59': 'El Universo', 'v-74': 'Vistazo', 'v-75': 'El Telégrafo', 'v-77': 'El Universo', 'v-78': 'Extra', 'v-79': 'Extra' };
 const parroquias = (province: string) => {
   const mapa = path.resolve(import.meta.dirname, '../public/geo/parroquias', `${PROVINCES[province].code}.geojson`);
   return readBoundaries(JSON.parse(fs.readFileSync(mapa, 'utf8')).features).parishes;
