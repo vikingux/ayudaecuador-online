@@ -2,6 +2,45 @@
   "pausa": false,
   "reportes": [
     {
+      "id": "milagro-rio-milagro-28-dic",
+      "title": "Milagro: río Milagro desbordado en la cabecera cantonal",
+      "summary": "El río Milagro está desbordado en la ciudad de Milagro y en varios sectores. No cruces ríos, esteros ni vías inundadas. Reporte de la Secretaría de Gestión de Riesgos, con corte a las 15:00 del 28 de diciembre.",
+      "province": "Guayas",
+      "city": "Milagro",
+      "address_or_ref": "Cabecera cantonal y varios sectores",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "El Comercio",
+      "source_uri": "https://www.elcomercio.com/actualidad/ecuador/cinco-rios-esteros-permanecen-desbordados-tres-provincias-ecuador/",
+      "published_at": "2026-12-28T17:33:43-05:00"
+    },
+    {
+      "id": "los-rios-tres-desbordados-28-dic",
+      "title": "Los Ríos: desbordados dos ríos y un estero",
+      "summary": "Babahoyo: río Chilintomo, en Las Juntas y La Golconda (Febres Cordero), y río La Clementina, en La Unión, hacienda La Clementina y recinto La Puntilla. Puebloviejo: estero Hondo, en Puerto Pechiche. No cruces ríos, esteros ni vías inundadas. Reporte de la Secretaría de Gestión de Riesgos, con corte a las 15:00 del 28 de diciembre.",
+      "province": "Los Ríos",
+      "city": "Babahoyo",
+      "address_or_ref": "Febres Cordero y La Unión, en Babahoyo; Puerto Pechiche, en Puebloviejo",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "El Comercio",
+      "source_uri": "https://www.elcomercio.com/actualidad/ecuador/cinco-rios-esteros-permanecen-desbordados-tres-provincias-ecuador/",
+      "published_at": "2026-12-28T17:33:43-05:00"
+    },
+    {
+      "id": "atacames-rio-18-de-septiembre-28-dic",
+      "title": "Atacames: el río sigue desbordado en 18 de Septiembre",
+      "summary": "El río Atacames sigue desbordado en el sector 18 de Septiembre. No cruces ríos, esteros ni vías inundadas. Reporte de la Secretaría de Gestión de Riesgos, con corte a las 15:00 del 28 de diciembre.",
+      "province": "Esmeraldas",
+      "city": "Atacames",
+      "address_or_ref": "Sector 18 de Septiembre",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "El Comercio",
+      "source_uri": "https://www.elcomercio.com/actualidad/ecuador/cinco-rios-esteros-permanecen-desbordados-tres-provincias-ecuador/",
+      "published_at": "2026-12-28T17:33:43-05:00"
+    },
+    {
       "id": "santa-lucia-centro-inundado-28-dic",
       "category": "alerta",
       "operational_status": "vigente",
