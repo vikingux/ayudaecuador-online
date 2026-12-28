@@ -117,3 +117,13 @@ Los comprueba `tests/emergencias-del-25.test.ts`.
 - **La del 26 no era la mayor.** Varios medios la dieron como la más alta porque solo miraban hasta el 26. La tabla sigue subiendo hasta el 28.
 - **Solo Guayaquil.** `v-38` era para toda la Costa y ese aviso terminó el 26; queda en `earlier`.
 - **Cuándo se cierra.** `v-38`, después de la marea del 29 a las 23:39. Son predicciones: la lluvia y los ríos pueden subir más el agua.
+
+## Súa, 28 de diciembre
+
+| Registro | Qué dice | Estado |
+|---|---|---|
+| `v-64` | E15 Súa – Same: ya hay paso | `paso_parcial` |
+| `v-68` | E15 Atacames – Súa y el bypass | `cerrada_total` |
+
+- **De quién es el dato.** `v-64`, del Ministerio de Infraestructura, en El Comercio (28, 11:58). `v-68`, de la Alcaldía de Muisne (comunicado del 27), en Extra (28, 10:16).
+- **Por confirmar.** Same – Tonchigüe, Tacusa – El Porvenir y el bypass de Súa. Ninguna nota dice que estén abiertos.
