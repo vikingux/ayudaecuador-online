@@ -49,3 +49,12 @@ Con un informe nuevo se actualizan la fecha, el enlace y la tabla de ese archivo
 - **Fuente.** Metro Ecuador, el 26 a las 16:55, con las direcciones y los horarios del Municipio. Ocho de los nueve ya estaban en la lista de Quito Informa del 8 de diciembre; el de Calderón es nuevo.
 - **Fin de semana.** Solo atiende el del Bicentenario.
 - **Mapa.** Llevan punto el CCI y el Patronato, que están en OpenStreetMap. Los demás van en la lista con su dirección.
+
+## Bono de Contingencia
+
+«Dónde hay ayuda» explica cómo saber si una familia tiene el bono y enlaza la consulta oficial.
+
+- **Consulta:** `siimtdh.trabajo.gob.ec/public/bono-contingencia`, enlazada en la portada de `desarrollohumano.gob.ec`. La cédula se escribe allá; la app no la pide ni la guarda.
+- **Monto, cobro y trámite:** [Vistazo, 28 de diciembre](https://www.vistazo.com/actualidad/2026-12-28-bono-contingencia-el-oro-machala-manabi-lluvias-fenomeno-el-nino-PL11385947), con datos del Ministerio de Trabajo y Desarrollo Humano.
+- **Qué revisar:** el monto cambia con la canasta familiar vital del mes de la emergencia. Si el Ministerio cambia la dirección, se corrige `BONO_URL` en `src/public/views/DondeHayAyuda.tsx`.
+- **Crédito:** Polimétrica.
