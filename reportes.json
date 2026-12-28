@@ -247,6 +247,19 @@
       "source_name": "El Mercurio",
       "source_uri": "https://elmercurio.com.ec/region/2026/12/28/deslizamiento-tendales-pucara-azuay/",
       "published_at": "2026-12-28T10:38:22-05:00"
+    },
+    {
+      "id": "quito-escasez-gasolina-extra-28-dic",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "Teleamazonas",
+      "title": "Quito: falta gasolina Extra en varias gasolineras",
+      "summary": "Hay filas largas y algunas estaciones cerradas. En la Panamericana Norte, en la vía Quito – Ibarra, algunas solo tienen diésel. Petroecuador reanudó el despacho desde la Refinería de Esmeraldas la noche del 27 y se espera que el abastecimiento mejore durante el día. También falta en otras ciudades.",
+      "province": "Pichincha",
+      "city": "Quito",
+      "address_or_ref": "Gasolineras de Quito y de la Panamericana Norte",
+      "source_uri": "https://teleamazonas.com/actualidad/noticias/economia/usuarios-reportan-escazes-combustible-quito-137062",
+      "published_at": "2026-12-28T11:16:03-05:00"
     }
   ]
 }
