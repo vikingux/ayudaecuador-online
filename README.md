@@ -137,7 +137,7 @@ portable/          Paquetes para llevar a otro servidor
 ## Limitaciones conocidas
 
 - Los datos viven en archivos, no en una base de datos: usa **un solo servidor** por carpeta de datos.
-- La mensajería, las donaciones, los reportes, las cargas en custodia, la ontología, las fuentes RSS agregadas, las apps de Paquidermus con sus claves, las ideas de la comunidad con sus apoyos y los reportes de agentes (A2A) se conservan al reiniciar. Las credenciales sin conexión (UCAN) siguen en memoria.
+- La mensajería, las donaciones, los reportes, las cargas en custodia, la ontología, las fuentes RSS agregadas, las apps de Paquidermus con sus claves, las ideas de la comunidad con sus apoyos, los reportes de agentes (A2A) y las credenciales sin conexión (UCAN: las anulaciones y el resumen de lo emitido) se conservan al reiniciar. De UCAN nunca se guarda el token entero ni la semilla del nodo: solo la huella sha256 y los metadatos del resumen.
 - La app no envía correos. Los pedidos nuevos se avisan dentro del panel: alguien de coordinación debe tenerlo abierto.
 - Solo se puede consultar un pedido con su código y su clave privada. Los pedidos anteriores sin clave y los reportes no tienen seguimiento. [Cómo consultar y guardar el estado](docs/GUIA_DE_USO.md#consultar-mi-pedido).
 - Antes de enviar, la persona puede guardar un borrador de pedido y otro de reporte. Cada borrador queda cifrado con sus fotos en este navegador. Se abre por decisión de la persona y queda fuera de los reintentos automáticos. Quien use el mismo navegador también puede abrirlo.

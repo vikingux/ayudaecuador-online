@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
-import {
-  createMeshPrincipal, importMeshBundle, issueCapabilityToken, listIssuedSummaries, listRevocations, revokeCapability, verifyCapabilityToken,
-} from '../server/ucanMeshStore.ts';
 import { curatorTokenHeader, jsonFetch, startTestServer, type StartedServer } from './helpers.ts';
+
+// Antes de cargar el almacén: estas pruebas no deben leer ni escribir la carpeta
+// de datos de quien las corre (el almacén ahora persiste revocaciones y resúmenes,
+// y sin esto la segunda ejecución partiría de los datos de la primera).
+process.env.PERSISTENCE_DISABLED = '1';
+const {
+  createMeshPrincipal, importMeshBundle, issueCapabilityToken, listIssuedSummaries, listRevocations, revokeCapability, verifyCapabilityToken,
+} = await import('../server/ucanMeshStore.ts');
 
 const canonical = (v: any): string =>
   v === null || typeof v !== 'object' ? JSON.stringify(v)
