@@ -803,6 +803,17 @@ export const EL_NINO_2026_RECORDS: CuratedTimelineRecord[] = [
     source_name: 'RTS', source_uri: 'https://www.rts.com.ec/noticia/inundaciones-en-manta-afectan-a-mas-de-20-mil-personas/',
     published_at: '2026-12-23T13:45:49-05:00', is_public: true,
   },
+  {
+    id: 'n-23', category: 'necesidad', title: 'Colchones, agua y vituallas para Atacames',
+    summary: 'El alcalde pide colchones, bidones de agua y vituallas para las familias que perdieron su casa o están aisladas. Súa y Tonchigüe siguen afectadas por deslizamientos y con vías cerradas: no lleves ayuda por tu cuenta, entrégala en un centro de acopio.',
+    province: 'Esmeraldas', city: 'Atacames', address_or_ref: null,
+    public_contact: null, operating_hours: null, items_or_capacity: 'Colchones, bidones de agua y vituallas',
+    confidence: 'alta', verification_status: 'reportado_medio',
+    needs_verification: false, verification_note: null, alternate_route: null, operational_status: 'abierta',
+    location_precision: 'ciudad', dpa_canton: '0806',
+    source_name: 'El Comercio', source_uri: 'https://www.elcomercio.com/actualidad/ecuador/atacames-personas-sepultadas-deslizamientos-tierra-esmeraldas/',
+    published_at: '2026-12-28T09:45:20-05:00', is_public: true,
+  },
 
   // ── Organizaciones activas ─────────────────────────────────────────────
   {
