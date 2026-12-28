@@ -30,15 +30,15 @@ Estos son los lugares de `server/elNino2026Seed.ts` que recopiló Polimétrica, 
 
 ## Albergues del informe oficial
 
-La Secretaría Nacional de Gestión de Riesgos publica casi a diario un informe de situación con la lista de alojamientos temporales. El del 26 de diciembre, 17:18 (N.º 168), cuenta 42 abiertos, con 756 familias y 2.288 personas.
+La Secretaría Nacional de Gestión de Riesgos publica casi a diario un informe de situación con la lista de alojamientos temporales. El del 27 de diciembre, 19:32 (N.º 170), cuenta 44 abiertos, con 781 familias y 2.381 personas, y la web tiene los 44.
 
 - **Los que faltaban.** Están en `server/alberguesOficiales.ts` (`a-45` a `a-74`, `a-76` a `a-78`), con el día en que abrieron y cuántas personas acogían.
-- **Los que ya estaban.** `a-18`, `a-19`, `a-23`, `a-29`, `a-36`, `a-37` y `a-42` pasan a la cifra y la fecha del informe. Lo anterior queda en `earlier`.
+- **Los que ya estaban.** `a-18`, `a-19`, `a-23`, `a-29`, `a-36`, `a-37`, `a-42`, `a-43`, `a-75`, `a-88`, `a-89` y `a-90` pasan a la cifra y la fecha del informe. Lo anterior queda en `earlier`.
 - **Sin punto.** El informe no trae direcciones. Solo tres tienen un edificio seguro en OpenStreetMap (`a-54`, `a-65` y `a-72`). Los demás salen en la lista con su parroquia, sin punto en el mapa.
 - **Listos, sin abrir.** El informe pone a `a-21` (Portovelo) y `a-31` (Coliseo 3000, Machala) como «implementados». Quedan en la lista «Por confirmar» y dicen que hay que preguntar antes de ir. `a-20` (La Alborada 2, Santa Rosa) queda igual, porque parece la «Casa Comunal La Alborada» del informe.
-- **Cerrados.** `a-32` (CAMI Pascuales) y `a-50` (María Esperanza, Chamanga) salen de la lista: el informe dice que cerraron el 13 de noviembre y el 26 de diciembre.
-- **Aparte.** `a-43`, `a-75` y `a-88` llevan el informe provincial de Esmeraldas (N.º 4, 26 de diciembre, 18:48), que es de más tarde. `a-88` (María Belén, Vuelta Larga) solo está en ese.
-- **Qué no se carga.** Los cerrados y los que figuran como «implementados», que están listos pero no han abierto. Tampoco se cambia el exgeriátrico de Manta (`a-28`): el informe lo da por abierto, pero no dice si recuperó cupo.
+- **Cerrados.** `a-28` (exgeriátrico de Manta), `a-32` (CAMI Pascuales) y `a-50` (María Esperanza, Chamanga) salen de la lista: el informe dice que cerraron el 26 de diciembre, el 13 de noviembre y el 26 de diciembre.
+- **Sobre su cupo.** `a-75` (Unidad Educativa Atacames) acogía a 240 personas y su capacidad publicada es de 100: el registro pide preguntar si hay cupo antes de ir. El informe no da cupos.
+- **Qué no se carga.** Los cerrados y los que figuran como «implementados», que están listos pero no han abierto.
 
 Con un informe nuevo se actualizan la fecha, el enlace y la tabla de ese archivo. El que el informe dé por cerrado lleva `cerrado` con el día y se queda en la tabla: así la web deja de mostrarlo abierto.
 
