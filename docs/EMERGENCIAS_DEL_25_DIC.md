@@ -117,3 +117,12 @@ Los comprueba `tests/emergencias-del-25.test.ts`.
 - **La del 26 no era la mayor.** Varios medios la dieron como la más alta porque solo miraban hasta el 26. La tabla sigue subiendo hasta el 28.
 - **Solo Guayaquil.** `v-38` era para toda la Costa y ese aviso terminó el 26; queda en `earlier`.
 - **Cuándo se cierra.** `v-38`, después de la marea del 29 a las 23:39. Son predicciones: la lluvia y los ríos pueden subir más el agua.
+
+## Chanduy, 27 de diciembre
+
+| Registro | Qué dice | Estado |
+|---|---|---|
+| `v-77` | Vía Guayaquil – Santa Elena: todos los carriles abiertos en el sector de Chanduy | `habilitada` |
+
+- **De quién es el dato.** El Ministerio de Infraestructura, en una nota de El Universo del 27 de diciembre, 18:22.
+- **Lo anterior no se borra.** Los avisos del 26 quedan en `earlier`.
