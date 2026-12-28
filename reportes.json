@@ -195,6 +195,32 @@
       "source_name": "El Comercio",
       "source_uri": "https://www.elcomercio.com/actualidad/ecuador/atacames-personas-sepultadas-deslizamientos-tierra-esmeraldas/",
       "published_at": "2026-12-28T09:45:20-05:00"
+    },
+    {
+      "id": "daule-rio-pula-laurel",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "Extra",
+      "title": "Daule: río Pula desbordado en Laurel",
+      "summary": "Hay varios sectores afectados en la parroquia Laurel. No cruces ríos, esteros ni vías inundadas. Reporte de la Secretaría de Gestión de Riesgos, con corte a las 19:30 del 27 de diciembre.",
+      "province": "Guayas",
+      "city": "Daule",
+      "address_or_ref": "Parroquia Laurel",
+      "source_uri": "https://www.extra.ec/noticia/ecuador/rios-desbordados-ecuador-puntos-criticos-siguen-vigilancia-172086.html",
+      "published_at": "2026-12-28T10:10:24-05:00"
+    },
+    {
+      "id": "muisne-oleaje-mompiche-portete",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "Extra",
+      "title": "Muisne: fuerte oleaje en Mompiche y Portete",
+      "summary": "El oleaje y el aguaje ponen en riesgo varias edificaciones frente al mar. Aléjate de la orilla y de las construcciones dañadas. En una emergencia, llama al 911.",
+      "province": "Esmeraldas",
+      "city": "Muisne",
+      "address_or_ref": "Mompiche y Portete, parroquia Bolívar",
+      "source_uri": "https://www.extra.ec/noticia/ecuador/inundaciones-muisne-comunidades-zonas-productivas-golpeadas-nino-172090.html",
+      "published_at": "2026-12-28T10:16:12-05:00"
     }
   ]
 }
