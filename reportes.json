@@ -2,6 +2,19 @@
   "pausa": false,
   "reportes": [
     {
+      "id": "atacames-agua-potable-28-dic",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "El Universo",
+      "source_uri": "https://eluniverso.com/comunidad/ecuador/rehabilitan-la-via-sua-same-y-continuan-los-trabajos-para-recuperar-el-agua-potable-del-canton-en-esmeraldas-nota/",
+      "published_at": "2026-12-28T13:54:41-05:00",
+      "title": "Atacames: el servicio de agua potable está afectado",
+      "summary": "El derrame en el río Teaone afectó el servicio y hay equipos reparando la tubería. La nota no dice cuándo vuelve ni qué sectores están sin agua. Guarda el agua segura que tengas para beber y cocinar.",
+      "province": "Esmeraldas",
+      "city": "Atacames",
+      "address_or_ref": "Cantón Atacames"
+    },
+    {
       "id": "chimborazo-e35-tixan-alausi",
       "category": "via",
       "operational_status": "cerrada_total",
