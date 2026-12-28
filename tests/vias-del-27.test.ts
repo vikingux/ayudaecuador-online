@@ -38,8 +38,18 @@ describe('vías del 27 de diciembre', { timeout: 60000 }, () => {
     }
   });
 
-  it('Esmeraldas – Camarones – Colope sigue cerrada: esa tarde la Alcaldía de Rioverde la daba por no habilitada', () => {
+  it('Esmeraldas – Camarones – Colope sigue cerrada, como confirma el reporte del 28', () => {
     for (const id of ['v-51', 'v-60']) assert.equal(registro(id).operational_status, 'cerrada_total', id);
+  });
+
+  it('lo que el reporte del 28 da por cerrado no sale como paso parcial', () => {
+    assert.doesNotMatch(registro('v-88').summary, /Sozoranga|Celica –/);
+    assert.match(registro('v-46').summary, /Cerro Azul – Paccha está cerrada/);
+    assert.match(registro('v-44').summary, /Montalvo – Balsapamba: cerrada/);
+  });
+
+  it('Alóag – Santo Domingo lleva el horario del 28 para cada tipo de vehículo', () => {
+    assert.equal(registro('v-03').operating_hours, 'Pesados: 06:00 a 12:00. Livianos y buses: 12:00 a 18:00');
   });
 
   it('de Chamanga a Pedernales no sale como cerrada', () => {
@@ -48,7 +58,7 @@ describe('vías del 27 de diciembre', { timeout: 60000 }, () => {
     assert.match(summary, /De Chamanga a Pedernales hay paso parcial/);
   });
 
-  it('el mapa pinta los diez cantones de Loja que nombra el aviso, no toda la provincia', () => {
+  it('el mapa pinta los ocho cantones de Loja que nombra el aviso, no toda la provincia', () => {
     const r = registro('v-88');
     const mapa = path.resolve(import.meta.dirname, '../public/geo/parroquias', `${PROVINCES.Loja.code}.geojson`);
     const { parishes } = readBoundaries(JSON.parse(fs.readFileSync(mapa, 'utf8')).features);
