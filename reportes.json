@@ -91,6 +91,19 @@
       "source_name": "Teleamazonas",
       "source_uri": "https://www.teleamazonas.com/actualidad/noticias/ecuador/rios-desbordados-ecuador-guayas-esmeraldas-rios-137001/",
       "published_at": "2026-12-27T18:52:07-05:00"
+    },
+    {
+      "id": "salinas-colinas-de-salinas-2",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "title": "Salinas: inundación en Colinas de Salinas 2 y otros sectores",
+      "summary": "Hay varias zonas anegadas por las lluvias de la madrugada. En Colinas de Salinas 2 todavía hay familias en sus casas inundadas. No cruces zonas inundadas. Si el agua entra a tu casa, sal a un lugar seguro. En una emergencia, llama al 911.",
+      "province": "Santa Elena",
+      "city": "Salinas",
+      "address_or_ref": "Colinas de Salinas 2",
+      "source_name": "Teleamazonas",
+      "source_uri": "https://www.teleamazonas.com/actualidad/reportajes-24horas/lluvias-comercio-salinas-santa-elena-137006/",
+      "published_at": "2026-12-27T20:32:21-05:00"
     }
   ]
 }
