@@ -1194,16 +1194,16 @@ export const EL_NINO_2026_RECORDS: CuratedTimelineRecord[] = [
   },
   // Santa Elena, 26 de diciembre.
   {
-    id: 'v-77', category: 'via', title: 'Vía Guayaquil – Santa Elena: paso parcial por obras cerca de Chanduy',
-    summary: 'Cambian una alcantarilla dañada por el agua en el km 31, cerca del ingreso a Chanduy. Hay paso parcial y agentes de la CTE lo controlan. La concesionaria Cvialco aclaró que no es un socavón: así lo habían informado el ECU 911 y Segura EP.',
+    id: 'v-77', category: 'via', title: 'Paso habilitado: Guayaquil – Santa Elena, cerca de Chanduy',
+    summary: 'Todos los carriles están abiertos en el sector de Chanduy, después del cambio de tuberías. Lo informó el Ministerio de Infraestructura el 27 de diciembre.',
     province: 'Santa Elena', city: 'Santa Elena', address_or_ref: 'Vía Guayaquil – Santa Elena, km 31, cerca del ingreso a Chanduy',
-    public_contact: null, operating_hours: null, items_or_capacity: null,
+    public_contact: null, operating_hours: null, items_or_capacity: 'Habilitada',
     confidence: 'alta', verification_status: 'reportado_medio', needs_verification: false,
-    verification_note: null, alternate_route: null, operational_status: 'paso_parcial',
+    verification_note: null, alternate_route: null, operational_status: 'habilitada',
     location_precision: 'ciudad', dpa_canton: '2401',
-    source_name: 'El Universo', source_uri: 'https://www.eluniverso.com/comunidad/guayaquil/cvialco-aclara-que-no-hay-un-socavon-en-la-via-santa-elena-guayaquil-nota/',
-    published_at: '2026-12-26T15:22:20-05:00',
-    earlier: [{ title: 'Vía Guayaquil – Santa Elena: paso en contraflujo por un socavón cerca de Chanduy', source_name: 'Extra', source_uri: 'https://www.extra.ec/noticia/guayaquil/socavon-via-guayaquil-santa-elena-feriado-navidad-26-diciembre-171980.html', published_at: '2026-12-26T13:57:50-05:00' }], is_public: true,
+    source_name: 'El Universo', source_uri: 'https://eluniverso.com/politica/ejecutivo/mit-coordina-traslado-de-maquinaria-pesada-a-esmeraldas-para-recuperar-la-conectividad-vial-ante-afectaciones-por-el-nino-nota/',
+    published_at: '2026-12-27T18:22:34-05:00',
+    earlier: [{ title: 'Vía Guayaquil – Santa Elena: paso parcial por obras cerca de Chanduy', source_name: 'El Universo', source_uri: 'https://www.eluniverso.com/comunidad/guayaquil/cvialco-aclara-que-no-hay-un-socavon-en-la-via-santa-elena-guayaquil-nota/', published_at: '2026-12-26T15:22:20-05:00' }, { title: 'Vía Guayaquil – Santa Elena: paso en contraflujo por un socavón cerca de Chanduy', source_name: 'Extra', source_uri: 'https://www.extra.ec/noticia/guayaquil/socavon-via-guayaquil-santa-elena-feriado-navidad-26-diciembre-171980.html', published_at: '2026-12-26T13:57:50-05:00' }], is_public: true,
   },
   {
     id: 'v-78', category: 'via', title: 'Vía cerrada: Montañita – Olón, en Playa Bruja',
