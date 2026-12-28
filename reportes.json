@@ -260,6 +260,19 @@
       "address_or_ref": "Gasolineras de Quito y de la Panamericana Norte",
       "source_uri": "https://teleamazonas.com/actualidad/noticias/economia/usuarios-reportan-escazes-combustible-quito-137062",
       "published_at": "2026-12-28T11:16:03-05:00"
+    },
+    {
+      "id": "bahia-tosagua-la-margarita-hundimiento",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "source_name": "Extra",
+      "title": "Vía cerrada: Bahía – Tosagua, tramo a La Margarita",
+      "summary": "La calzada se hundió y no pasan carros ni camiones. No intentes cruzar. También hay grietas y hundimientos en El Verdún, en el límite entre Tosagua y Sucre, y tierra y lodo en otros tramos.",
+      "province": "Manabí",
+      "city": "Tosagua",
+      "address_or_ref": "Vía Bahía – Tosagua – La Margarita, y sector El Verdún",
+      "source_uri": "https://www.extra.ec/noticia/ecuador/fuera-terremoto-via-bahia-tosagua-presenta-graves-danos-172110.html",
+      "published_at": "2026-12-28T12:29:31-05:00"
     }
   ]
 }
