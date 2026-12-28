@@ -19,7 +19,9 @@ describe('reportes en vivo', { timeout: 60000 }, () => {
     const malos = [
       { source_uri: 'https://x.com/alguien/status/1' }, { source_uri: 'https://eluniverso.com.falso.net/' }, { source_uri: 'http://www.eluniverso.com/nota/' },
       { summary: 'Llama al 099 123 4567.' }, { summary: 'Escribe a alguien@example.com.' }, { summary: 'Mira https://example.com' },
-      { summary: 'Deposita en la cuenta de ahorros 2200123456.' }, { title: 'x'.repeat(121) }, { province: 'Otra' }, { category: 'albergue' },
+      { summary: 'Deposita en la cuenta de ahorros 2200123456.' }, { title: 'x'.repeat(121) }, { province: 'Otra' }, { category: 'albergue' }, { category: 'organizacion' },
+      { category: 'albergue', operational_status: 'activo' }, { category: 'acopio', operational_status: 'activo', address_or_ref: 'Coliseo', operating_hours: 'Llama al 0991234567' },
+      { items_or_capacity: 'x'.repeat(201) },
       { operational_status: 'vigente' }, { published_at: hace(49) }, { published_at: hace(-1) }, { published_at: 'ayer' }, { id: '../otro' }, { city: '' },
     ];
     const { reports, rejected } = parseLiveReports({ reportes: [via(), ...malos.map((m, n) => via({ id: `malo-${n}`, ...m })), null, via()] });
@@ -87,6 +89,50 @@ describe('reportes en vivo', { timeout: 60000 }, () => {
       await server.stop();
       archivo.close();
     }
+  });
+
+  it('un pedido, un albergue y un acopio salen enseguida, con su fuente y sin revisar', async () => {
+    const lugar = { operational_status: 'activo', address_or_ref: 'Coliseo inventado, calle Uno' };
+    const archivo = createServer((_req, res) => res.end(JSON.stringify({ reportes: [
+      via({ id: 'pedido-inventado', category: 'necesidad', operational_status: 'abierta', title: 'Se necesita agua en Pueblo Uno', items_or_capacity: 'Agua, colchones' }),
+      via({ id: 'albergue-inventado', category: 'albergue', title: 'Albergue en el Coliseo inventado', ...lugar }),
+      via({ id: 'acopio-inventado', category: 'acopio', title: 'Acopio en el Coliseo inventado', items_or_capacity: 'Agua y alimentos', operating_hours: '08:00 a 18:00', ...lugar }),
+      via({ id: 'lleno-inventado', category: 'albergue', title: 'Albergue lleno inventado', ...lugar, operational_status: 'saturado' }),
+      via({ id: 'cubierto-inventado', category: 'necesidad', title: 'Se necesita ropa en Pueblo Dos', operational_status: 'cubierta' }),
+    ] })));
+    await new Promise<void>((listo) => archivo.listen(0, '127.0.0.1', listo));
+    const server = await startTestServer({ LIVE_REPORTS_URL: `http://127.0.0.1:${(archivo.address() as AddressInfo).port}/` });
+    try {
+      const datos = readReviewed((await jsonFetch(`${server.baseUrl}/api/public/reviewed`)).body as any);
+      const pedido = datos.necesidades.find((n) => n.id === 'in_live_pedido-inventado')!;
+      const albergue = datos.albergues.find((n) => n.id === 'in_live_albergue-inventado')!;
+      const acopio = datos.centros.find((n) => n.id === 'in_live_acopio-inventado')!;
+      for (const i of [pedido, albergue, acopio]) {
+        assert.match(i.facts.find(([k]) => k === 'Revisión')![1], /El Universo\. El equipo todavía no lo revisa/);
+        assert.equal(i.point, null);
+      }
+      assert.equal(pedido.title, 'Agua, colchones');
+      assert.match(acopio.facts.find(([k]) => k === 'Horario')![1], /08:00 a 18:00/);
+      assert.match(acopio.facts.find(([k]) => k === 'Reciben')![1], /agua y alimentos/);
+      assert.ok(!/lleno-inventado|cubierto-inventado/.test(JSON.stringify(datos)));
+    } finally {
+      await server.stop();
+      archivo.close();
+    }
+  });
+
+  it('un albergue lleno o cerrado sale solo; que vuelva a recibir gente espera al equipo', async () => {
+    const { importLiveReports, findIntakeItemByIdOrCode: buscar, listAllIntakeItemsRaw } = await import('../server/intakeStore.ts');
+    const llega = (operational_status: string, horas: number) => importLiveReports(parseLiveReports({ reportes: [via({
+      id: 'albergue-cambia', category: 'albergue', title: 'Albergue Seis', address_or_ref: 'Calle Seis', operational_status, published_at: hace(horas),
+    })] }).reports);
+    llega('activo', 5);
+    assert.equal(buscar('in_live_albergue-cambia')!.curation_state, 'aprobado');
+    llega('saturado', 4);
+    assert.equal(buscar('in_live_albergue-cambia')!.operational_status, 'saturado');
+    llega('activo', 3);
+    assert.equal(buscar('in_live_albergue-cambia')!.operational_status, 'saturado');
+    assert.equal(listAllIntakeItemsRaw().find((i) => i.id.startsWith('in_live_albergue-cambia-cambio-'))!.curation_state, 'por_confirmar');
   });
 
   it('en pausa solo queda en público lo que alguien aprobó, y al quitarla vuelve lo demás', async () => {
