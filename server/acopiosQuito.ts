@@ -7,6 +7,9 @@ interface AcopioQuito {
   hours: string;
   /** Edificio en OpenStreetMap: latitud y longitud. Sin él, el punto va en la lista y no en el mapa. */
   punto?: [number, number];
+  /** Para el equipo: por qué el dato no es el que dice la fuente principal, y cuándo se revisó. */
+  nota?: string;
+  revisado?: string;
 }
 
 const OFICINA = 'Lunes a viernes, de 08:30 a 16:30';
@@ -14,7 +17,7 @@ const COMERCIO = 'Lunes a viernes, de 10:00 a 17:00';
 
 /** Los nueve puntos de la campaña municipal «Dona con Corazón». El de Cumandá (a-04) lo publicó aparte el propio parque. */
 const ACOPIOS: AcopioQuito[] = [
-  { id: 'a-79', title: 'Acopio Bicentenario (Quito)', address: 'Antiguo aeropuerto, junto al Balcón de Servicios', hours: 'Lunes a viernes, de 08:00 a 18:00. Sábados y domingos, de 08:00 a 16:30' },
+  { id: 'a-79', title: 'Acopio Bicentenario (Quito)', address: 'Antiguo aeropuerto, junto al Balcón de Servicios', hours: OFICINA, nota: 'El Municipio publicó el 23 de diciembre de 08:30 a 16:30, de lunes a viernes. Metro Ecuador, el 26, da de 08:00 a 18:00 y también fines de semana. Va el horario que cumplen las dos.', revisado: '2026-12-28T18:22:00-05:00' },
   { id: 'a-80', title: 'CEAM La Delicia (Quito)', address: 'José de Soto y Piedras Negras', hours: OFICINA },
   { id: 'a-81', title: 'CEAM Calderón (Quito)', address: 'Tila María Oe8-330 y Panamericana Norte', hours: OFICINA },
   { id: 'a-82', title: 'Centro Comercial Iñaquito, CCI (Quito)', address: 'Avenidas Amazonas y Naciones Unidas', hours: COMERCIO, punto: [-0.1776605, -78.4847389] },
@@ -40,7 +43,8 @@ export const ACOPIOS_QUITO: CuratedTimelineRecord[] = ACOPIOS.map((a) => ({
   confidence: 'alta',
   verification_status: 'reportado_medio',
   needs_verification: false,
-  verification_note: a.punto ? null : 'Sin punto en el mapa: no lo ubicamos con certeza en OpenStreetMap.',
+  verification_note: [a.nota, a.punto ? null : 'Sin punto en el mapa: no lo ubicamos con certeza en OpenStreetMap.'].filter(Boolean).join(' ') || null,
+  ...(a.revisado ? { reviewed_at: a.revisado } : {}),
   alternate_route: null,
   operational_status: 'activo',
   ...(a.punto ? { latitude: a.punto[0], longitude: a.punto[1], location_precision: 'lugar' as const, dpa_parroquia: '170150' } : {}),
