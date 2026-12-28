@@ -34,8 +34,11 @@ describe('albergues abiertos del informe oficial', { timeout: 60000 }, () => {
   });
 
   it('el que tiene más personas que cupo pide preguntar antes de ir', () => {
-    const atacames = EL_NINO_2026_RECORDS.find((r) => r.id === 'a-75')!;
-    assert.match(atacames.summary, /capacidad para 100 personas\. .* acogía a 240 personas .* Pregunta si hay cupo antes de ir\.$/);
+    for (const id of ['a-43', 'a-75']) {
+      const { summary } = EL_NINO_2026_RECORDS.find((r) => r.id === id)!;
+      const [, cupo, personas] = /capacidad para (\d+) personas\. .* acogía a (\d+) personas .* Pregunta si hay cupo antes de ir\.$/.exec(summary)!;
+      assert.ok(Number(personas) > Number(cupo), id);
+    }
   });
 
   it('lo que está listo sin abrir pide preguntar antes, y lo cerrado no sale como activo', async () => {

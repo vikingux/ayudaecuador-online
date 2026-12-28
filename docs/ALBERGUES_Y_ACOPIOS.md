@@ -37,7 +37,7 @@ La Secretaría Nacional de Gestión de Riesgos publica casi a diario un informe 
 - **Sin punto.** El informe no trae direcciones. Solo tres tienen un edificio seguro en OpenStreetMap (`a-54`, `a-65` y `a-72`). Los demás salen en la lista con su parroquia, sin punto en el mapa.
 - **Listos, sin abrir.** El informe pone a `a-21` (Portovelo) y `a-31` (Coliseo 3000, Machala) como «implementados». Quedan en la lista «Por confirmar» y dicen que hay que preguntar antes de ir. `a-20` (La Alborada 2, Santa Rosa) queda igual, porque parece la «Casa Comunal La Alborada» del informe.
 - **Cerrados.** `a-28` (exgeriátrico de Manta), `a-32` (CAMI Pascuales) y `a-50` (María Esperanza, Chamanga) salen de la lista: el informe dice que cerraron el 26 de diciembre, el 13 de noviembre y el 26 de diciembre.
-- **Sobre su cupo.** `a-75` (Unidad Educativa Atacames) acogía a 240 personas y su capacidad publicada es de 100: el registro pide preguntar si hay cupo antes de ir. El informe no da cupos.
+- **Sobre su cupo.** `a-75` (Unidad Educativa Atacames) acogía a 240 personas y su capacidad publicada es de 100. `a-43` (Margarita Cortés) acogía a 165 y su capacidad es de 118 (Teleamazonas, 26 de diciembre). Los dos registros piden preguntar si hay cupo antes de ir. El informe no da cupos.
 - **Qué no se carga.** Los cerrados y los que figuran como «implementados», que están listos pero no han abierto.
 
 Con un informe nuevo se actualizan la fecha, el enlace y la tabla de ese archivo. El que el informe dé por cerrado lleva `cerrado` con el día y se queda en la tabla: así la web deja de mostrarlo abierto.
