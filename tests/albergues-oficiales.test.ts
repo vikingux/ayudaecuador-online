@@ -12,7 +12,7 @@ const plano = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').
 
 describe('albergues abiertos del informe oficial', { timeout: 60000 }, () => {
   it('los de la tabla llevan la fuente oficial, y un id que no se repite', () => {
-    assert.equal(ALBERGUES_OFICIALES.length, 33);
+    assert.equal(ALBERGUES_OFICIALES.length, 34);
     const ids = EL_NINO_2026_RECORDS.map((r) => r.id);
     assert.equal(new Set(ids).size, ids.length);
     for (const r of ALBERGUES_OFICIALES) {
@@ -30,7 +30,15 @@ describe('albergues abiertos del informe oficial', { timeout: 60000 }, () => {
       suma[0] += Number(familias);
       suma[1] += Number(personas);
     }
-    assert.deepEqual([abiertos.length, ...suma], [44, 781, 2381]);
+    assert.deepEqual([abiertos.length, ...suma], [45, 812, 2439]);
+  });
+
+  it('la cifra corta de cada albergue es la misma que la de su resumen', () => {
+    for (const id of [...ABIERTOS.map((r) => r.id), ...YA_ESTABAN]) {
+      const { summary, items_or_capacity } = EL_NINO_2026_RECORDS.find((r) => r.id === id)!;
+      const personas = /a (\d+) personas de \d+ familias/.exec(summary)![1];
+      assert.match(items_or_capacity!, new RegExp(`(\\(|; )${personas} (personas\\) )?el 28 de diciembre$`), id);
+    }
   });
 
   it('el que tiene más personas que cupo pide preguntar antes de ir', () => {
