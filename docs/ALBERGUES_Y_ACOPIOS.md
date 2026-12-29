@@ -30,9 +30,9 @@ Estos son los lugares de `server/elNino2026Seed.ts` que recopiló Polimétrica, 
 
 ## Albergues del informe oficial
 
-La Secretaría Nacional de Gestión de Riesgos publica casi a diario un informe de situación con la lista de alojamientos temporales. El del 27 de diciembre, 19:32 (N.º 170), cuenta 44 abiertos, con 781 familias y 2.381 personas, y la web tiene los 44.
+La Secretaría Nacional de Gestión de Riesgos publica casi a diario un informe de situación con la lista de alojamientos temporales. El del 28 de diciembre, 15:46 (N.º 171), cuenta 45 abiertos, con 812 familias y 2.439 personas, y la web tiene los 45.
 
-- **Los que faltaban.** Están en `server/alberguesOficiales.ts` (`a-45` a `a-74`, `a-76` a `a-78`), con el día en que abrieron y cuántas personas acogían.
+- **Los que faltaban.** Están en `server/alberguesOficiales.ts` (`a-45` a `a-74`, `a-76` a `a-78` y `a-91`), con el día en que abrieron y cuántas personas acogían.
 - **Los que ya estaban.** `a-18`, `a-19`, `a-23`, `a-29`, `a-36`, `a-37`, `a-42`, `a-43`, `a-75`, `a-88`, `a-89` y `a-90` pasan a la cifra y la fecha del informe. Lo anterior queda en `earlier`.
 - **Sin punto.** El informe no trae direcciones. Solo tres tienen un edificio seguro en OpenStreetMap (`a-54`, `a-65` y `a-72`). Los demás salen en la lista con su parroquia, sin punto en el mapa.
 - **Listos, sin abrir.** El informe pone a `a-21` (Portovelo) y `a-31` (Coliseo 3000, Machala) como «implementados». Quedan en la lista «Por confirmar» y dicen que hay que preguntar antes de ir. `a-20` (La Alborada 2, Santa Rosa) queda igual, porque parece la «Casa Comunal La Alborada» del informe.
