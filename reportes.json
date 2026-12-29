@@ -16,8 +16,8 @@
     },
     {
       "id": "guayaquil-garzota-don-bosco-28-dic",
-      "title": "Guayaquil: al menos 10 sectores con problemas por la lluvia",
-      "summary": "También hay agua acumulada en Garzota 3, en el norte, y en la avenida Don Bosco, sector Los Esteros, en el sur. La marea sube a 4,74 metros a las 22:52 y puede hacer que el agua tarde más en bajar. No cruces calles inundadas.",
+      "title": "Guayaquil: agua acumulada en Garzota 3 y la avenida Don Bosco",
+      "summary": "Reporte de la noche del 28 de diciembre: al menos 10 sectores de la ciudad tuvieron problemas por la lluvia. Hay agua en Garzota 3, en el norte, y en la avenida Don Bosco, sector Los Esteros, en el sur. No cruces calles inundadas y confirma antes de salir.",
       "province": "Guayas",
       "city": "Guayaquil",
       "address_or_ref": "Garzota 3 y avenida Don Bosco (Los Esteros)",
@@ -42,16 +42,16 @@
     },
     {
       "id": "guayaquil-norte-inundado-28-dic",
-      "title": "Guayaquil: calles inundadas en el norte por la lluvia de esta tarde",
-      "summary": "Hay agua acumulada en Las Orquídeas, Mucho Lote 2, Pascuales, la avenida Francisco de Orellana (en Manuel Gómez Lince) y el km 18 de la vía a Daule. El Inamhi prevé más lluvia y tormentas en Guayas. La marea sube a 4,74 metros a las 22:52. Baja la velocidad y no cruces calles inundadas.",
+      "title": "Guayaquil: nueve puntos con agua acumulada en el norte",
+      "summary": "Reporte de la noche del 28 de diciembre. Hay agua en la avenida Francisco de Orellana (Roberto Estrada Guzmán y Hugo Delgado Cepeda), la autopista Narcisa de Jesús (cuarto retorno e ingreso a Mucho Lote), Las Orquídeas, Mucho Lote 2 y Pascuales. Los canales de Las Orquídeas y Mucho Lote no se habían desbordado. No cruces calles inundadas y confirma antes de salir.",
       "province": "Guayas",
       "city": "Guayaquil",
-      "address_or_ref": "Las Orquídeas, Mucho Lote 2, Pascuales, av. Francisco de Orellana y km 18 de la vía a Daule",
+      "address_or_ref": "Av. Francisco de Orellana, autopista Narcisa de Jesús, Las Orquídeas, Mucho Lote 2 y Pascuales",
       "category": "alerta",
       "operational_status": "vigente",
-      "source_name": "Primicias",
-      "source_uri": "https://www.primicias.ec/sociedad/lluvias-guayaquil-inundaciones-lasorquideas-avenida-francisco-orellana-fenomeno-elnino-140444/",
-      "published_at": "2026-12-28T18:39:35-05:00"
+      "source_name": "El Universo",
+      "source_uri": "https://eluniverso.com/comunidad/lluvias-dejan-nueve-puntos-con-acumulacion-de-agua-y-complican-el-transito-en-el-norte-de-guayaquil-nota",
+      "published_at": "2026-12-28T22:31:02-05:00"
     },
     {
       "id": "milagro-rio-milagro-28-dic",
@@ -260,32 +260,6 @@
       "source_name": "Teleamazonas",
       "source_uri": "https://www.teleamazonas.com/actualidad/noticias/ecuador/rioverde-esmeraldas-fallecidos-alcaldia-maritima-137016/",
       "published_at": "2026-12-27T22:23:51-05:00"
-    },
-    {
-      "id": "guayaquil-mareas-28-dic",
-      "category": "alerta",
-      "operational_status": "vigente",
-      "title": "Guayaquil: marea alta hoy a las 10:21 y a las 22:52",
-      "summary": "Este lunes 28 de diciembre la marea llega a 4,38 metros a las 10:21 y a 4,74 metros a las 22:52. Hay alerta en los sectores cercanos a esteros y ríos. Las autoridades recomiendan tomar rutas alternas. No cruces calles con agua.",
-      "province": "Guayas",
-      "city": "Guayaquil",
-      "address_or_ref": "Sectores cercanos a esteros y ríos",
-      "source_name": "Teleamazonas",
-      "source_uri": "https://www.teleamazonas.com/actualidad/reportajes-24horas/marea-alta-guayaquil-pleamares-137021/",
-      "published_at": "2026-12-28T06:22:12-05:00"
-    },
-    {
-      "id": "aloag-santo-domingo-horario-28-dic",
-      "category": "via",
-      "operational_status": "paso_parcial",
-      "title": "Alóag – Santo Domingo: hoy livianos y buses pasan de 12:00 a 18:00",
-      "summary": "Horario de este lunes 28 de diciembre en el km 83: vehículos pesados de 06:00 a 12:00; livianos y buses de 12:00 a 18:00. Reporte del ECU 911 de las 08:26. Confirma antes de salir.",
-      "province": "Santo Domingo de los Tsáchilas",
-      "city": "Santo Domingo",
-      "address_or_ref": "Alóag – Santo Domingo, km 83",
-      "source_name": "Metro Ecuador",
-      "source_uri": "https://www.metroecuador.com.ec/noticias/2026/12/28/viajes-en-ecuador-estos-son-los-horarios-de-aloagsanto-domingo-y-el-estado-de-otras-vias/",
-      "published_at": "2026-12-28T08:40:01-05:00"
     },
     {
       "id": "loja-cuatro-vias-cerradas",
