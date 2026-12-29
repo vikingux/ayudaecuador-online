@@ -8,6 +8,46 @@ import { expandQueryOntology, haystackHasTerm } from '../lib/humanitarianOntolog
 import { parseMediaFromFields } from '../lib/federatedMedia';
 import { parsePaquidermusResult, type PaquidermusResultCard } from '../lib/parsePaquidermus';
 
+/**
+ * Consulta el índice de ayuda con la pregunta ABIERTA por la ontología
+ * humanitaria antes de buscar.
+ *
+ * Medido el 29-dic: el índice tiene los centros con «Calzado, botas de caucho y
+ * zapatos» en su texto, pero una frase larga del ciudadano («tengo calzado,
+ * quien necesita?») se ahoga en el BM25 y el vector y devuelve ruido. Buscar
+ * por el CONCEPTO de la ontología («calzado») encuentra el centro exacto.
+ * Así que: se detecta el concepto y se busca con su término canónico.
+ */
+async function searchPublicThenInternal(rawQuery: string): Promise<{ connected?: boolean; result?: unknown }> {
+  const expanded = expandQueryOntology(rawQuery);
+  // El término canónico del concepto detectado es lo que el índice entiende
+  // mejor (el bloque trae «Calzado, botas de caucho y zapatos»). Si no se
+  // detecta ningún concepto, se usa la pregunta tal cual.
+  const conceptQuery = expanded.concepts.length > 0 ? expanded.concepts[0] : rawQuery.trim();
+
+  const attempt = async (url: string, query: string) => {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query, limit: 6 }),
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as { connected?: boolean; result?: unknown };
+  };
+
+  // 1) la búsqueda pública (namespace `ayuda`)
+  const pub = await attempt('/api/v1/public/search', conceptQuery).catch(() => null);
+  if (pub?.connected) return pub;
+
+  // 2) si el servidor no la tiene configurada, la interna (solo equipo) con la
+  //    pregunta original por si el usuario es del equipo
+  if (pub === null) {
+    const internal = await attempt('/api/integrations/paquidermus/search', rawQuery).catch(() => null);
+    if (internal?.connected) return internal;
+  }
+  return pub ?? { connected: false };
+}
+
 interface ParsedLndBlock {
   id: string;
   type: string;
@@ -296,22 +336,17 @@ export default function LndSemanticExplorer() {
     }
 
     try {
-      const res = await fetch('/api/integrations/paquidermus/search', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: q, mode: 'search', limit: 6 }),
-      });
-
-      if (res.ok) {
-        const data = (await res.json()) as { connected?: boolean; result?: unknown };
-        const cards = data.connected ? parsePaquidermusResult(data.result) : [];
-        if (cards.length > 0) {
-          setAnswerSource('paquidermus');
-          setLiveCards(cards);
-          setLocalResults([]);
-          setSearching(false);
-          return;
-        }
+      // Primero la búsqueda PÚBLICA (namespace `ayuda`: centros, alertas y el
+      // paquete offline, sin PII). Si no está configurada en el servidor (503)
+      // se intenta la interna, que solo responde al equipo.
+      const data = await searchPublicThenInternal(q);
+      const cards = data.connected ? parsePaquidermusResult(data.result) : [];
+      if (cards.length > 0) {
+        setAnswerSource('paquidermus');
+        setLiveCards(cards);
+        setLocalResults([]);
+        setSearching(false);
+        return;
       }
     } catch {
       // Seamless fallback to cached .lnd blocks

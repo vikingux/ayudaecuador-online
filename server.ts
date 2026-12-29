@@ -173,6 +173,7 @@ import { extractCleanDocument } from './server/fastExtract.ts';
 import { searchInProcess } from './server/inProcessIndex.ts';
 import { buildLndCentersFeed, buildOfflinePackLnd } from './server/lndPack.ts';
 import { buildPaquidermusSyncDocuments } from './server/paquidermusSync.ts';
+import { resolvePaquidermusPublicConfig } from './server/paquidermusPublic.ts';
 import {
   buildActivitiesAttributionCsv,
   buildAlertsJsonFeed,
@@ -482,6 +483,7 @@ app.use('/api/public/lopdp/arco-requests', createRateLimiter('arco', 6, 60_000))
 app.use('/api/public/validate-ecuador-id', createRateLimiter('idcheck', 20, 60_000));
 app.use('/api/integrations/paquidermus/sync', createRateLimiter('pq_sync', 6, 60_000));
 app.use('/api/integrations/paquidermus/search', createRateLimiter('pq_search', 30, 60_000));
+app.use('/api/v1/public/search', createRateLimiter('public_search', 20, 60_000));
 app.use('/api/v1/donations', createRateLimiter('donations', 40, 60_000));
 app.use('/api/v1/emergencies', createRateLimiter('emergencies', 40, 60_000));
 app.use('/api/v1/factcheck', createRateLimiter('factcheck', 30, 60_000));
@@ -4425,6 +4427,79 @@ app.get('/api/v1/public/offline-pack.lnd', (_req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=60');
   res.setHeader('X-AyudaEC-SHA256', fullSha);
   res.send(output);
+});
+
+// ---------------------------------------------------------------------------
+// Búsqueda pública sobre los datos verificados (namespace público de Paquidermus)
+//
+// A diferencia de /api/integrations/paquidermus/search (que es interna y lee el
+// namespace `ayudaecuador` con la memoria del proyecto), esta consulta va al
+// namespace público `ayuda`: solo centros de acopio, alertas y el paquete
+// offline, sin PII. El token está acotado a ese namespace en el servidor, así
+// que aunque esta ruta fuera abierta no puede leer la memoria interna.
+// ---------------------------------------------------------------------------
+app.post('/api/v1/public/search', async (req, res) => {
+  const cfg = resolvePaquidermusPublicConfig();
+  const query = typeof req.body?.query === 'string' ? req.body.query.trim().slice(0, 200) : '';
+  const rawLimit = asNumber(req.body?.limit);
+  const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(10, Math.floor(rawLimit))) : 6;
+
+  if (query.length < 2) {
+    res.status(400).json({ error: 'Escribe al menos 2 caracteres para buscar.' });
+    return;
+  }
+  if (!cfg) {
+    res.status(503).json({ connected: false, error: 'La búsqueda pública no está configurada.' });
+    return;
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const upstream = await fetch(cfg.mcpUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+        Authorization: `Bearer ${cfg.readToken}`,
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: { name: 'search', arguments: { query, max: limit } },
+      }),
+      redirect: 'manual',
+      signal: controller.signal,
+    });
+
+    const rawText = await upstream.text();
+    const envelope = decodeMcpResponsePayload(rawText);
+    const resultObj = (envelope?.result && typeof envelope.result === 'object'
+      ? envelope.result
+      : null) as { content?: Array<{ type?: string; text?: string }>; isError?: boolean } | null;
+    const firstText = resultObj?.content?.[0]?.text;
+    let parsedContent: unknown = firstText ?? resultObj ?? null;
+    if (typeof firstText === 'string' && (firstText.trim().startsWith('{') || firstText.trim().startsWith('['))) {
+      try {
+        parsedContent = JSON.parse(firstText);
+      } catch {
+        parsedContent = firstText;
+      }
+    }
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(upstream.ok ? 200 : 502).json({
+      connected: upstream.ok && !resultObj?.isError,
+      namespace: cfg.namespace,
+      query,
+      result: parsedContent,
+    });
+  } catch {
+    res.status(502).json({ connected: false, error: 'No se pudo consultar la búsqueda de ayuda.' });
+  } finally {
+    clearTimeout(timeout);
+  }
 });
 
 // ---------------------------------------------------------------------------
