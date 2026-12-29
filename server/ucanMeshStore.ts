@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { loadPersisted, savePersisted } from './persistence.ts';
 
 export type UcanAbility =
   | 'identity/verify'
@@ -242,6 +243,53 @@ const MAX_TTL_HOURS = 24 * 90;
 const DID_KEY = /^did:key:z[1-9A-HJ-NP-Za-km-z]{40,60}$/;
 const issuedSummaries = new Map<string, IssuedCapabilitySummary>();
 const revocations = new Map<string, RevocationEntry>();
+
+// Lo que sobrevive al reinicio: las anulaciones (si se pierden, un permiso
+// revocado vuelve a valer) y el resumen de lo emitido. Nunca se guarda el
+// token entero, ni la semilla del nodo, ni la clave raiz.
+const PERSIST_NAME = 'ucan-mesh';
+interface UcanPersistedState {
+  revocations: RevocationEntry[];
+  summaries: IssuedCapabilitySummary[];
+}
+const PERSISTABLE_KEYS = new Set<string>([
+  'nnc', 'did', 'can', 'with', 'issued_at', 'expires_at', 'label', 'token_sha256',
+  'token_bytes', 'phase2_isolated', 'revoked_at', 'reason', 'actor_role', 'revoked_by_did',
+]);
+
+/** Copia solo los campos permitidos: deja fuera cualquier cosa que no sea del resumen. */
+function sinDatosSensibles<T extends object>(entry: T): Partial<T> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(entry)) {
+    if (PERSISTABLE_KEYS.has(k)) out[k] = v;
+  }
+  return out as Partial<T>;
+}
+
+function persistUcanState(): void {
+  const state: UcanPersistedState = {
+    revocations: Array.from(revocations.values()).map((e) => sinDatosSensibles(e) as RevocationEntry),
+    summaries: Array.from(issuedSummaries.values()).map((e) => sinDatosSensibles(e) as IssuedCapabilitySummary),
+  };
+  savePersisted(PERSIST_NAME, state);
+}
+
+function loadUcanState(): void {
+  const saved = loadPersisted<UcanPersistedState>(PERSIST_NAME);
+  if (!saved) return;
+  for (const rev of saved.revocations ?? []) {
+    if (rev && typeof rev.nnc === 'string' && /^[a-zA-Z0-9_-]{4,48}$/.test(rev.nnc)) {
+      revocations.set(rev.nnc, rev);
+    }
+  }
+  for (const sum of saved.summaries ?? []) {
+    if (sum && typeof sum.nnc === 'string' && /^[a-zA-Z0-9_-]{4,48}$/.test(sum.nnc)) {
+      issuedSummaries.set(sum.nnc, sum);
+    }
+  }
+}
+
+loadUcanState();
 
 function canonicalStringify(value: unknown): string {
   if (value === null || typeof value !== 'object') return JSON.stringify(value);
@@ -503,6 +551,7 @@ export function issueCapabilityToken(input: {
 
   issuedSummaries.set(nonce, summary);
   trimMapsIfNeeded();
+  persistUcanState();
 
   return {
     token,
@@ -770,6 +819,7 @@ export function revokeCapability(
   };
   revocations.set(targetNnc, entry);
   trimMapsIfNeeded();
+  persistUcanState();
   return entry;
 }
 
@@ -914,6 +964,7 @@ export function importMeshBundle(raw: unknown): {
   }
 
   trimMapsIfNeeded();
+  persistUcanState();
 
   return {
     accepted: true,
