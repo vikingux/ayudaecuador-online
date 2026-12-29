@@ -3,9 +3,9 @@ import type { CuratedTimelineRecord } from './elNino2026Seed.ts';
 /** Informe de situación del que salen estos albergues. Al llegar otro corte se cambian estos datos y la tabla. */
 export const INFORME_ALBERGUES = {
   source_name: 'Secretaría Nacional de Gestión de Riesgos',
-  source_uri: 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/SitRep_No_170_Lluvias_29082026_al_27122026_19h30.pdf',
-  published_at: '2026-12-27T19:32:24-05:00',
-  dia: '27 de diciembre',
+  source_uri: 'https://www.gestionderiesgos.gob.ec/wp-content/uploads/2026/12/SitRep_No_171_Lluvias_29082026_al_28122026_15h42.pdf',
+  published_at: '2026-12-28T15:46:07-05:00',
+  dia: '28 de diciembre',
 } as const;
 
 interface AlbergueOficial {
@@ -36,13 +36,13 @@ const ALBERGUES: AlbergueOficial[] = [
   { id: 'a-50', title: 'Refugio en la Unidad Educativa María Esperanza (Chamanga)', province: 'Esmeraldas', city: 'Muisne', address: 'Unidad Educativa María Esperanza, parroquia San José de Chamanga', parroquia: '080358', abierto: '25 de diciembre', cerrado: '26 de diciembre', familias: 0, personas: 0 },
   { id: 'a-51', title: 'Albergue en la Iglesia Divino Niño (Bellavista)', province: 'Galápagos', city: 'Santa Cruz', address: 'Iglesia Divino Niño, parroquia Bellavista', parroquia: '200351', abierto: '1 de noviembre', familias: 6, personas: 16 },
   { id: 'a-52', title: 'Refugio Las Palmas (Bellavista)', province: 'Galápagos', city: 'Santa Cruz', address: 'Las Palmas, parroquia Bellavista', parroquia: '200351', abierto: '13 de noviembre', familias: 8, personas: 23 },
-  { id: 'a-53', title: 'Albergue en la Unidad Educativa Miguel Ángel Cazares (Puerto Ayora)', province: 'Galápagos', city: 'Santa Cruz', address: 'Unidad Educativa Miguel Ángel Cazares, Puerto Ayora', parroquia: '200350', abierto: '3 de noviembre', familias: 38, personas: 86 },
+  { id: 'a-53', title: 'Albergue en la Unidad Educativa Miguel Ángel Cazares (Puerto Ayora)', province: 'Galápagos', city: 'Santa Cruz', address: 'Unidad Educativa Miguel Ángel Cazares, Puerto Ayora', parroquia: '200350', abierto: '3 de noviembre', familias: 32, personas: 71 },
   { id: 'a-54', title: 'Albergue en la Unidad Educativa José de la Cuadra (Balao)', province: 'Guayas', city: 'Balao', address: 'Unidad Educativa José de la Cuadra', parroquia: '090350', abierto: '13 de octubre', familias: 11, personas: 38, punto: [-2.911366, -79.820743] },
   { id: 'a-55', title: 'Albergue Dauvin (Balzar)', province: 'Guayas', city: 'Balzar', address: 'Albergue Dauvin', parroquia: '090450', abierto: '9 de diciembre', familias: 29, personas: 117 },
-  { id: 'a-56', title: 'Albergue en la Unidad Educativa 17 de Septiembre (Milagro)', province: 'Guayas', city: 'Milagro', address: 'Unidad Educativa 17 de Septiembre', parroquia: '091050', abierto: '14 de noviembre', familias: 39, personas: 118 },
+  { id: 'a-56', title: 'Albergue en la Unidad Educativa 17 de Septiembre (Milagro)', province: 'Guayas', city: 'Milagro', address: 'Unidad Educativa 17 de Septiembre', parroquia: '091050', abierto: '14 de noviembre', familias: 6, personas: 17 },
   { id: 'a-57', title: 'Refugio en la Escuela Manuela de Ascázubi (La Victoria)', province: 'Guayas', city: 'Salitre', address: 'Escuela Manuela de Ascázubi, parroquia La Victoria', parroquia: '091952', abierto: '20 de diciembre', familias: 4, personas: 11 },
   { id: 'a-58', title: 'Albergue Municipal Santa Rosa (Santa Lucía)', province: 'Guayas', city: 'Santa Lucía', address: 'Albergue Municipal Santa Rosa', parroquia: '091850', abierto: '11 de diciembre', familias: 14, personas: 50 },
-  { id: 'a-59', title: 'Albergue en la Unidad Educativa Juan E. Verdezoto (Babahoyo)', province: 'Los Ríos', city: 'Babahoyo', address: 'Unidad Educativa Juan E. Verdezoto', parroquia: '120150', abierto: '23 de diciembre', familias: 45, personas: 127 },
+  { id: 'a-59', title: 'Albergue en la Unidad Educativa Juan E. Verdezoto (Babahoyo)', province: 'Los Ríos', city: 'Babahoyo', address: 'Unidad Educativa Juan E. Verdezoto', parroquia: '120150', abierto: '23 de diciembre', familias: 43, personas: 122 },
   { id: 'a-60', title: 'Refugio en la antigua escuela de San Fernando (Pimocha)', province: 'Los Ríos', city: 'Babahoyo', address: 'Antigua escuela del recinto San Fernando, parroquia Pimocha', parroquia: '120154', abierto: '26 de noviembre', familias: 13, personas: 34 },
   { id: 'a-61', title: 'Albergue en la iglesia San Juan Bautista (Pimocha)', province: 'Los Ríos', city: 'Babahoyo', address: 'Sala de catequesis de la iglesia San Juan Bautista, parroquia Pimocha', parroquia: '120154', abierto: '26 de noviembre', familias: 6, personas: 16 },
   { id: 'a-62', title: 'Albergue en la UPC de Pimocha', province: 'Los Ríos', city: 'Babahoyo', address: 'Unidad de Policía Comunitaria (UPC) de Pimocha', parroquia: '120154', abierto: '27 de noviembre', familias: 13, personas: 33 },
@@ -60,6 +60,7 @@ const ALBERGUES: AlbergueOficial[] = [
   { id: 'a-74', title: 'Albergue en la sede barrial Tipán Nizza (Santa Elena)', province: 'Santa Elena', city: 'Santa Elena', address: 'Sede barrial Tipán Nizza', parroquia: '240150', abierto: '18 de diciembre', familias: 8, personas: 20 },
   { id: 'a-76', title: 'Albergue en la Unidad Educativa Tabiazo (Esmeraldas)', province: 'Esmeraldas', city: 'Esmeraldas', address: 'Unidad Educativa Tabiazo, parroquia Tabiazo', parroquia: '080165', abierto: '26 de diciembre', familias: 8, personas: 25 },
   { id: 'a-77', title: 'Refugio en la Casa de Acogida de Boca del Sucio (San Gregorio)', province: 'Esmeraldas', city: 'Muisne', address: 'Casa de Acogida de Boca del Sucio, parroquia San Gregorio', parroquia: '080357', abierto: '18 de diciembre', familias: 6, personas: 25 },
+  { id: 'a-91', title: 'Refugio en la Casa de la Mujer Caemba (Tonchigüe)', province: 'Esmeraldas', city: 'Atacames', address: 'Casa de la Mujer Caemba, parroquia Tonchigüe', parroquia: '080653', abierto: '26 de diciembre', familias: 20, personas: 60 },
   { id: 'a-78', title: 'Refugio en la iglesia Santa Rita de Casia (Colonche)', province: 'Santa Elena', city: 'Santa Elena', address: 'Iglesia Santa Rita de Casia, parroquia Colonche', parroquia: '240152', abierto: '25 de diciembre', familias: 5, personas: 14 },
 ];
 
