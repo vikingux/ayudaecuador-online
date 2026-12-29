@@ -406,16 +406,16 @@
     },
     {
       "id": "guayaquil-14-sectores-29-dic",
-      "title": "Guayaquil: agua acumulada en 14 sectores, sobre todo del centro y el sur",
-      "summary": "Reporte de Segura EP de las 04:30 del 29 de diciembre. Hay agua en la Floresta 1, 2 y 3, Guasmo Central, barrio Centenario, Los Almendros, Kennedy, la Perimetral en la Isla Trinitaria, la 25 de Julio y calle 56 SO, y el centro (Tungurahua y Quisquís, calle Riobamba). La marea sube a 4,35 metros a las 11:11 y el agua puede tardar más en salir. No cruces calles inundadas y confirma antes de salir.",
+      "title": "Guayaquil: calles con agua en al menos 17 zonas",
+      "summary": "Reportes de 04:30 a 06:40 del 29 de diciembre. Hay agua en la Floresta 1, 2 y 3, Guasmo Central, barrio Centenario, Los Almendros, Kennedy, Quisquís, Isla Trinitaria, la 25 de Julio y calle 56 SO, Matilde Hidalgo y Louis Braille, y el centro. Pasadas las 07:00 seguía lloviendo en el norte. La marea sube a las 11:11 y el agua puede tardar más en salir. No cruces calles inundadas y maneja despacio.",
       "province": "Guayas",
       "city": "Guayaquil",
-      "address_or_ref": "Floresta, Guasmo Central, Centenario, Los Almendros, Kennedy, Isla Trinitaria y centro",
+      "address_or_ref": "Floresta, Guasmo Central, Centenario, Los Almendros, Kennedy, Quisquís, Isla Trinitaria y centro",
       "category": "alerta",
       "operational_status": "vigente",
-      "source_name": "Primicias",
-      "source_uri": "https://www.primicias.ec/sociedad/lluvias-fenomeno-elnino-guayaquil-duran-samborondon-29diciembre-140461/",
-      "published_at": "2026-12-29T06:30:44-05:00"
+      "source_name": "El Universo",
+      "source_uri": "https://eluniverso.com/comunidad/guayaquil/guayaquil-amanecio-con-calles-anegadas-este-martes-29-de-diciembre-nota/",
+      "published_at": "2026-12-29T08:02:36-05:00"
     },
     {
       "id": "santa-elena-libertador-bolivar-san-pedro-29-dic",
