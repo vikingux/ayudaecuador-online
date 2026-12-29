@@ -429,6 +429,71 @@
       "source_name": "Teleamazonas",
       "source_uri": "https://www.teleamazonas.com/actualidad/reportajes-24horas/socavon-palizada-afectaciones-santa-elena-137173/",
       "published_at": "2026-12-29T06:44:35-05:00"
+    },
+    {
+      "id": "atacames-sua-colegio-29-dic",
+      "title": "Vía cerrada: Atacames – Súa, a la altura del colegio Atacames",
+      "summary": "Un deslizamiento cubre entre 300 y 400 metros de la vía y despejarla tomará tiempo. No viajes por esa zona y aléjate de las laderas. Reporte del 29 de diciembre.",
+      "province": "Esmeraldas",
+      "city": "Atacames",
+      "address_or_ref": "Atacames – Súa, a la altura del colegio Atacames",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "source_name": "Primicias",
+      "source_uri": "https://www.primicias.ec/sociedad/vias-cerradas-ecuador-29diciembre-lluvias-fenomeno-nino-feriado-140463/",
+      "published_at": "2026-12-29T08:35:38-05:00"
+    },
+    {
+      "id": "manta-san-mateo-piedra-larga-29-dic",
+      "title": "Vía cerrada: Manta – San Mateo, en Piedra Larga",
+      "summary": "No hay paso por un deslizamiento de tierra. La nota no menciona ruta alterna. Reporte del 29 de diciembre. Confirma antes de salir.",
+      "province": "Manabí",
+      "city": "Manta",
+      "address_or_ref": "Manta – San Mateo, sector Piedra Larga",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "source_name": "Primicias",
+      "source_uri": "https://www.primicias.ec/sociedad/vias-cerradas-ecuador-29diciembre-lluvias-fenomeno-nino-feriado-140463/",
+      "published_at": "2026-12-29T08:35:38-05:00"
+    },
+    {
+      "id": "balsapamba-chimbo-el-torneado-29-dic",
+      "title": "Vía cerrada: Balsapamba – Chimbo, en El Torneado",
+      "summary": "No hay paso. También hay afectaciones en la E491 entre Chimbo y Guaranda, a la altura del recinto El Tejar. Reporte del 29 de diciembre. Confirma antes de salir.",
+      "province": "Bolívar",
+      "city": "Chimbo",
+      "address_or_ref": "Balsapamba – Chimbo, sector El Torneado",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "source_name": "Primicias",
+      "source_uri": "https://www.primicias.ec/sociedad/vias-cerradas-ecuador-29diciembre-lluvias-fenomeno-nino-feriado-140463/",
+      "published_at": "2026-12-29T08:35:38-05:00"
+    },
+    {
+      "id": "loja-el-empalme-macara-29-dic",
+      "title": "Vía cerrada: El Empalme – Macará, Loja",
+      "summary": "Hay deslizamientos de tierra en Larama, Paccha y Gualanga. Ruta alterna: Macará – Saucillo – Celica. Reporte del 29 de diciembre. Confirma antes de salir.",
+      "province": "Loja",
+      "city": "Macará",
+      "address_or_ref": "El Empalme – Macará: Larama, Paccha y Gualanga",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "source_name": "Primicias",
+      "source_uri": "https://www.primicias.ec/sociedad/vias-cerradas-ecuador-29diciembre-lluvias-fenomeno-nino-feriado-140463/",
+      "published_at": "2026-12-29T08:35:38-05:00"
+    },
+    {
+      "id": "los-rios-caracol-la-union-e25-29-dic",
+      "title": "Vía cerrada: ingreso de la E25 a Caracol y La Unión, Los Ríos",
+      "summary": "El agua erosionó la vía. Rutas alternas: Barreiro – El Cuatro – La Unión, y Babahoyo – cruce de Caracol – Panigón – Caracol. Reporte del 29 de diciembre. Confirma antes de salir.",
+      "province": "Los Ríos",
+      "city": "Babahoyo",
+      "address_or_ref": "Ingreso desde la E25 a las parroquias Caracol y La Unión",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "source_name": "Primicias",
+      "source_uri": "https://www.primicias.ec/sociedad/vias-cerradas-ecuador-29diciembre-lluvias-fenomeno-nino-feriado-140463/",
+      "published_at": "2026-12-29T08:35:38-05:00"
     }
   ]
 }
