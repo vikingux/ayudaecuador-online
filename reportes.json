@@ -3,16 +3,16 @@
   "reportes": [
     {
       "id": "guayaquil-mareas-28-dic",
-      "title": "Guayaquil: marea muy alta el martes 29 de diciembre",
-      "summary": "La marea llega a 4,73 metros el martes 29. Con lluvia, el agua puede tardar más en salir y se pueden inundar las zonas bajas. No cruces calles con agua.",
+      "title": "Guayaquil: dos mareas altas el martes 29, a las 11:11 y a las 23:39",
+      "summary": "La de la noche es la más alta, con 4,73 metros. Con la marea de la noche del 28 hubo agua en la avenida Malecón, la bajada del puente del Velero y puntos del Suburbio. Con lluvia, el agua puede tardar más en salir. No cruces calles con agua.",
       "province": "Guayas",
       "city": "Guayaquil",
       "address_or_ref": "Zonas bajas y sectores cercanos a esteros y ríos",
       "category": "alerta",
       "operational_status": "vigente",
       "source_name": "Teleamazonas",
-      "source_uri": "https://www.teleamazonas.com/actualidad/reportajes-24horas/lluvias-marea-alta-guayaquil-137135/",
-      "published_at": "2026-12-28T18:58:16-05:00"
+      "source_uri": "https://www.teleamazonas.com/actualidad/reportajes-24horas/pleamar-acumulacion-agua-guayaquil-137171/",
+      "published_at": "2026-12-29T06:33:34-05:00"
     },
     {
       "id": "cuenca-culebrillas-tomebamba-28-dic",
@@ -416,6 +416,19 @@
       "source_name": "Primicias",
       "source_uri": "https://www.primicias.ec/sociedad/lluvias-fenomeno-elnino-guayaquil-duran-samborondon-29diciembre-140461/",
       "published_at": "2026-12-29T06:30:44-05:00"
+    },
+    {
+      "id": "santa-elena-libertador-bolivar-san-pedro-29-dic",
+      "title": "Santa Elena: paso parcial en Libertador Bolívar y San Pedro",
+      "summary": "En Libertador Bolívar, un socavón inhabilita el carril izquierdo de la vía. En San Pedro, una gran palizada cubre parte de la vía principal del malecón y los vehículos pasan con dificultad. Maneja despacio y confirma antes de salir.",
+      "province": "Santa Elena",
+      "city": "Santa Elena",
+      "address_or_ref": "Libertador Bolívar y malecón de San Pedro",
+      "category": "via",
+      "operational_status": "paso_parcial",
+      "source_name": "Teleamazonas",
+      "source_uri": "https://www.teleamazonas.com/actualidad/reportajes-24horas/socavon-palizada-afectaciones-santa-elena-137173/",
+      "published_at": "2026-12-29T06:44:35-05:00"
     }
   ]
 }
