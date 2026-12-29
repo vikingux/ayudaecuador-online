@@ -2,6 +2,19 @@
   "pausa": false,
   "reportes": [
     {
+      "id": "guayaquil-mareas-28-dic",
+      "title": "Guayaquil: marea muy alta el martes 29 de diciembre",
+      "summary": "La marea llega a 4,73 metros el martes 29. Con lluvia, el agua puede tardar más en salir y se pueden inundar las zonas bajas. No cruces calles con agua.",
+      "province": "Guayas",
+      "city": "Guayaquil",
+      "address_or_ref": "Zonas bajas y sectores cercanos a esteros y ríos",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "Teleamazonas",
+      "source_uri": "https://www.teleamazonas.com/actualidad/reportajes-24horas/lluvias-marea-alta-guayaquil-137135/",
+      "published_at": "2026-12-28T18:58:16-05:00"
+    },
+    {
       "id": "cuenca-culebrillas-tomebamba-28-dic",
       "title": "Cuenca: río Culebrillas desbordado y río Tomebamba en alerta",
       "summary": "El río Culebrillas se desbordó en Sayausí. El Tomebamba, donde desemboca, creció de golpe y entró en estado de alerta: pasó de 11 a 55 metros cúbicos por segundo entre las 19:20 y las 19:45 del 28 de diciembre. Aléjate de las orillas y no cruces zonas inundadas. En una emergencia, llama al 911.",
