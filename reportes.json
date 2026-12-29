@@ -2,6 +2,19 @@
   "pausa": false,
   "reportes": [
     {
+      "id": "cuenca-culebrillas-tomebamba-28-dic",
+      "title": "Cuenca: río Culebrillas desbordado y río Tomebamba en alerta",
+      "summary": "El río Culebrillas se desbordó en Sayausí. El Tomebamba, donde desemboca, creció de golpe y entró en estado de alerta: pasó de 11 a 55 metros cúbicos por segundo entre las 19:20 y las 19:45 del 28 de diciembre. Aléjate de las orillas y no cruces zonas inundadas. En una emergencia, llama al 911.",
+      "province": "Azuay",
+      "city": "Cuenca",
+      "address_or_ref": "Río Culebrillas, en Sayausí, y orillas del río Tomebamba",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "El Universo",
+      "source_uri": "https://eluniverso.com/comunidad/ecuador/gestion-de-riesgos-reporta-el-desbordamiento-del-rio-culebrillas-y-monitorea-el-tomebamba-en-cuenca-nota/",
+      "published_at": "2026-12-28T22:31:23-05:00"
+    },
+    {
       "id": "guayaquil-garzota-don-bosco-28-dic",
       "title": "Guayaquil: al menos 10 sectores con problemas por la lluvia",
       "summary": "También hay agua acumulada en Garzota 3, en el norte, y en la avenida Don Bosco, sector Los Esteros, en el sur. La marea sube a 4,74 metros a las 22:52 y puede hacer que el agua tarde más en bajar. No cruces calles inundadas.",
