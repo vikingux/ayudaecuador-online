@@ -494,6 +494,19 @@
       "source_name": "Primicias",
       "source_uri": "https://www.primicias.ec/sociedad/vias-cerradas-ecuador-29diciembre-lluvias-fenomeno-nino-feriado-140463/",
       "published_at": "2026-12-29T08:35:38-05:00"
+    },
+    {
+      "id": "santa-ana-rio-grande-29-dic",
+      "title": "Santa Ana (Manabí): centro inundado por la creciente del río Grande",
+      "summary": "El centro y los alrededores del mercado municipal amanecieron con agua el 29 de diciembre. En algunos puntos pasaba de las rodillas. También se desbordaron varias quebradas, y nuevas lluvias pueden hacer crecer el río otra vez. No cruces calles inundadas. Si el agua entra a tu casa o local, sal a un lugar seguro.",
+      "province": "Manabí",
+      "city": "Santa Ana",
+      "address_or_ref": "Centro de Santa Ana y alrededores del mercado municipal",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "Extra",
+      "source_uri": "https://www.extra.ec/noticia/ecuador/santa-ana-amanece-agua-creciente-rio-grande-172178.html",
+      "published_at": "2026-12-29T08:49:13-05:00"
     }
   ]
 }
