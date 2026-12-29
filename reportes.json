@@ -406,16 +406,16 @@
     },
     {
       "id": "guayaquil-14-sectores-29-dic",
-      "title": "Guayaquil: calles con agua en al menos 17 zonas",
-      "summary": "Reportes de 04:30 a 06:40 del 29 de diciembre. Hay agua en la Floresta 1, 2 y 3, Guasmo Central, barrio Centenario, Los Almendros, Kennedy, Quisquís, Isla Trinitaria, la 25 de Julio y calle 56 SO, Matilde Hidalgo y Louis Braille, y el centro. Pasadas las 07:00 seguía lloviendo en el norte. La marea sube a las 11:11 y el agua puede tardar más en salir. No cruces calles inundadas y maneja despacio.",
+      "title": "Guayaquil: avenidas con agua, entre ellas la Barcelona, junto al estadio",
+      "summary": "Pasadas las 09:30 del 29 de diciembre seguía lloviendo. Hay agua en la avenida Barcelona, a la altura del estadio Banco Pichincha, donde se pasa por una o dos filas; en Antonio Parra Velasco, en José María Egas (Sauces 4) y en la Narcisa de Jesús, a la altura de Limonal 2. En la madrugada hubo al menos 17 calles anegadas. La marea sube a las 11:11. No cruces calles inundadas.",
       "province": "Guayas",
       "city": "Guayaquil",
-      "address_or_ref": "Floresta, Guasmo Central, Centenario, Los Almendros, Kennedy, Quisquís, Isla Trinitaria y centro",
+      "address_or_ref": "Av. Barcelona, Antonio Parra Velasco, José María Egas (Sauces 4) y Narcisa de Jesús (Limonal 2)",
       "category": "alerta",
       "operational_status": "vigente",
       "source_name": "El Universo",
-      "source_uri": "https://eluniverso.com/comunidad/guayaquil/guayaquil-amanecio-con-calles-anegadas-este-martes-29-de-diciembre-nota/",
-      "published_at": "2026-12-29T08:02:36-05:00"
+      "source_uri": "https://eluniverso.com/comunidad/guayaquil/lluvias-causan-deslizamiento-en-puerto-santa-ana-y-obligan-a-evacuaciones-preventivas-de-20-familias-nota/",
+      "published_at": "2026-12-29T09:48:45-05:00"
     },
     {
       "id": "santa-elena-libertador-bolivar-san-pedro-29-dic",
@@ -537,15 +537,15 @@
     {
       "id": "guayaquil-puerto-santa-ana-deslizamiento-29-dic",
       "title": "Guayaquil: acceso restringido en Puerto Santa Ana por un deslizamiento",
-      "summary": "Hay tierra del cerro Santa Ana sobre la vía, a la altura del redondel que está a menos de 200 metros del edificio El Astillero. Volquetas retiran el material. Evita la zona y sigue a los agentes de tránsito. Reporte de la mañana del 29 de diciembre.",
+      "summary": "Hay tierra del cerro Santa Ana sobre la vía, a la altura del redondel del Paseo España. Se reportó a las 08:22 del 29 de diciembre. Volquetas y maquinaria limpian la zona. No transites por ahí y sigue a los agentes de tránsito.",
       "province": "Guayas",
       "city": "Guayaquil",
-      "address_or_ref": "Puerto Santa Ana, redondel cercano al edificio El Astillero",
+      "address_or_ref": "Puerto Santa Ana, redondel del Paseo España",
       "category": "via",
       "operational_status": "cerrada_total",
-      "source_name": "Extra",
-      "source_uri": "https://www.extra.ec/noticia/guayaquil/deslizamiento-puerto-santa-ana-guayaquil-zona-cerrada-evitar-riesgos-172180.html",
-      "published_at": "2026-12-29T09:24:48-05:00"
+      "source_name": "El Universo",
+      "source_uri": "https://eluniverso.com/comunidad/guayaquil/lluvias-causan-deslizamiento-en-puerto-santa-ana-y-obligan-a-evacuaciones-preventivas-de-20-familias-nota/",
+      "published_at": "2026-12-29T09:48:45-05:00"
     },
     {
       "id": "oleaje-santa-elena-29-31-dic",
@@ -589,15 +589,15 @@
     {
       "id": "guayaquil-cerro-santa-ana-evacuar-29-dic",
       "title": "Guayaquil: piden evacuar a 20 familias sobre Puerto Santa Ana",
-      "summary": "Es una medida preventiva para las casas de la zona alta del deslizamiento. El Municipio ofrece alojamiento temporal o traslado con familias que las acojan. Si sigue la lluvia puede caer más tierra. Si vives en un cerro con riesgo, prepárate para salir cuando llueva fuerte.",
+      "summary": "Es preventivo y para las casas de la parte alta del cerro; no hay viviendas afectadas. Hay alojamiento temporal para las familias. Si vives en un cerro, sal si ves grietas en paredes o en el suelo, tierra o plantas que caen, o árboles y postes inclinados.",
       "province": "Guayas",
       "city": "Guayaquil",
       "address_or_ref": "Zona alta del cerro Santa Ana, sobre Puerto Santa Ana",
       "category": "alerta",
       "operational_status": "vigente",
-      "source_name": "Extra",
-      "source_uri": "https://www.extra.ec/noticia/guayaquil/deslizamiento-puerto-santa-ana-guayaquil-zona-cerrada-evitar-riesgos-172180.html",
-      "published_at": "2026-12-29T09:24:48-05:00"
+      "source_name": "El Universo",
+      "source_uri": "https://eluniverso.com/comunidad/guayaquil/lluvias-causan-deslizamiento-en-puerto-santa-ana-y-obligan-a-evacuaciones-preventivas-de-20-familias-nota/",
+      "published_at": "2026-12-29T09:48:45-05:00"
     },
     {
       "id": "cuenca-agua-potable-29-dic",
