@@ -403,6 +403,19 @@
       "address_or_ref": "Vía Bahía – Tosagua – La Margarita, y sector El Verdún",
       "source_uri": "https://www.extra.ec/noticia/ecuador/fuera-terremoto-via-bahia-tosagua-presenta-graves-danos-172110.html",
       "published_at": "2026-12-28T12:29:31-05:00"
+    },
+    {
+      "id": "guayaquil-14-sectores-29-dic",
+      "title": "Guayaquil: agua acumulada en 14 sectores, sobre todo del centro y el sur",
+      "summary": "Reporte de Segura EP de las 04:30 del 29 de diciembre. Hay agua en la Floresta 1, 2 y 3, Guasmo Central, barrio Centenario, Los Almendros, Kennedy, la Perimetral en la Isla Trinitaria, la 25 de Julio y calle 56 SO, y el centro (Tungurahua y Quisquís, calle Riobamba). La marea sube a 4,35 metros a las 11:11 y el agua puede tardar más en salir. No cruces calles inundadas y confirma antes de salir.",
+      "province": "Guayas",
+      "city": "Guayaquil",
+      "address_or_ref": "Floresta, Guasmo Central, Centenario, Los Almendros, Kennedy, Isla Trinitaria y centro",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "Primicias",
+      "source_uri": "https://www.primicias.ec/sociedad/lluvias-fenomeno-elnino-guayaquil-duran-samborondon-29diciembre-140461/",
+      "published_at": "2026-12-29T06:30:44-05:00"
     }
   ]
 }
