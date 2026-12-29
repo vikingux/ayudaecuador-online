@@ -133,3 +133,21 @@ Cómo se usan: [README](README.md).
 - **Rol:** coordinación
 - **Pasos:** en «Agregar», elegir la foto de un afiche y pulsar «Leer el texto de la foto». Corregir lo que haga falta y enviar a revisión.
 - **Resultado esperado:** la foto se lee en el equipo, sin enviarla a ningún servicio. El texto llega a «Lo que dice el afiche», donde se puede corregir, con un aviso para compararlo con la foto. Si la foto se lee mal o no tiene texto, lo dice. Quien no ha iniciado sesión no ve el botón.
+
+## OPE-23 · Revisar una decisión más reciente
+
+- **Rol:** coordinación
+- **Pasos:** abrir un pedido nuevo. Otra persona lo pasa a «En atención». Pulsar «Actualizar» y, mientras carga, intentar resolver el pedido que aún figura como nuevo. Cambiar de filtro y volver a Pendientes. Pulsar «Actualizar» otra vez.
+- **Resultado esperado:** se rechaza el cambio y aparece encima de la lista un aviso con el código del pedido para actualizar y revisar el historial. El aviso sigue visible cuando termina la actualización que ya estaba en curso y al cambiar de filtro. Tras la segunda actualización desaparece el aviso. El pedido sigue «En atención» y solo figura el cambio aceptado en el historial.
+
+## OPE-24 · Confirmar el borrado de la versión revisada
+
+- **Rol:** administración y coordinación
+- **Pasos:** como administración, abrir la confirmación para borrar un pedido archivado. Coordinación cambia su estado. Esperar la actualización automática y confirmar el borrado.
+- **Resultado esperado:** se rechaza el borrado de la versión que se confirmó y aparece encima de la lista el aviso con el código del pedido para actualizar. El pedido, su foto y su historial se conservan. Al pulsar «Actualizar», desaparece el aviso.
+
+## OPE-25 · Conservar el aviso al salir el pedido de la lista
+
+- **Rol:** coordinación
+- **Pasos:** abrir un pedido nuevo. Otra persona lo resuelve. Sin actualizar la bandeja, intentar pasarlo a «En atención». La actualización automática retira el pedido de Pendientes antes de que llegue el rechazo del cambio. Esperar otra actualización automática, abrir Resueltos y pulsar «Actualizar».
+- **Resultado esperado:** aparece encima de la lista un aviso con el código del pedido para actualizar y revisar el historial, aunque el pedido ya no esté en Pendientes. El aviso sobrevive a la actualización automática y al cambio de filtro. Solo el cambio a «Resuelto» queda guardado y aparece en el historial. El aviso desaparece cuando la actualización manual termina correctamente.

@@ -100,6 +100,7 @@ La portada se actualiza cada dos minutos.
 2. Revisa primero **Reportes → Pedidos de ayuda**. La campana de arriba muestra cuántos siguen sin atender y avisa cuando llega otro, desde cualquier sección. Solo funciona con el panel abierto: túrnense para que siempre haya alguien.
 3. Al atender un pedido, cambia su estado para que nadie lo repita. El historial muestra quién hizo cada cambio.
    - Los falsos o repetidos se **archivan**: salen de la bandeja, pero se conservan y se pueden recuperar.
+   - Si aparece un aviso de que el pedido cambió, pulsa **Actualizar**. Revisa su estado y su historial antes de decidir otra vez. El cambio rechazado no se repite automáticamente.
 4. Para aprobar un centro, abre **Centros y mapa → Por aprobar**, llama al contacto y comprueba el punto en el mapa. Si dice ser una institución pública, llama a su número oficial.
 5. Para asignar un gestor, abre **Actualizar un centro**, elige el centro y busca **Quién lo gestiona**.
 6. En **Actualizar un centro → Qué entrega a la gente** publicas a dónde puede ir quien necesita agua, comida, salud o techo. Antes de publicarlo, confirma con el lugar qué da y a qué hora. No escribas teléfonos ni nombres.

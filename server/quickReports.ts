@@ -45,7 +45,7 @@ function ensureLoaded(): Promise<void> {
         lost += 1;
         return null;
       })));
-      for (const report of records) if (report) reports.set(report.id, report);
+      for (const report of records) if (report) reports.set(report.id, { ...report, revision: report.revision ?? 0 });
     }
     for (const file of await storage.list('erased')) {
       const mark = await readRecord<{ id: string; idempotency_key: string }>(file).catch((err: Error) => {
@@ -75,20 +75,35 @@ function inTurn<T>(task: () => Promise<T>): Promise<T> {
   turn = run.catch(() => undefined);
   return run;
 }
-function change(id: string, by: string, edit: (r: StoredQuickReport) => { set: Partial<StoredQuickReport>; action: NonNullable<QuickReport['history']>[number]['action'] } | null): Promise<StoredQuickReport | null> {
+class RevisionConflict extends Error {}
+
+function checkRevision(report: StoredQuickReport, expectedRevision?: number): void {
+  if (expectedRevision !== undefined && report.revision !== expectedRevision) throw new RevisionConflict();
+}
+
+function readExpectedRevision(value: unknown, res: Response): number | undefined | false {
+  if (value === undefined) return undefined;
+  if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) return value;
+  res.status(422).json({ error: 'Revisión inválida.' });
+  return false;
+}
+
+function change(id: string, by: string, edit: (r: StoredQuickReport) => { set: Partial<StoredQuickReport>; action: NonNullable<QuickReport['history']>[number]['action'] } | null, expectedRevision?: number): Promise<StoredQuickReport | null> {
   return inTurn(async () => {
     const current = reports.get(id);
-    const next = current && edit(current);
-    if (!current || !next) return current ?? null;
+    if (!current) return null;
+    checkRevision(current, expectedRevision);
+    const next = edit(current);
+    if (!next) return current;
     const at = new Date().toISOString();
-    const report = { ...current, ...next.set, updated_at: at, history: [...(current.history ?? []), { at, by, action: next.action }].slice(-200) };
+    const report = { ...current, ...next.set, revision: current.revision + 1, updated_at: at, history: [...(current.history ?? []), { at, by, action: next.action }].slice(-200) };
     await save(report);
     return report;
   });
 }
 
 type Photo = { body: Buffer; type: string };
-type Draft = Omit<StoredQuickReport, 'archived_at' | 'history' | 'id' | 'photos' | 'relayed' | 'status' | 'published_code' | 'created_at' | 'updated_at'>;
+type Draft = Omit<StoredQuickReport, 'archived_at' | 'history' | 'id' | 'photos' | 'relayed' | 'status' | 'revision' | 'published_code' | 'created_at' | 'updated_at'>;
 
 function parseBody(raw: unknown): { error: string } | { draft: Draft; photos: Photo[] } {
   const body = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
@@ -183,7 +198,7 @@ async function createReport(draft: Draft, photos: Photo[], left?: Left): Promise
   const stored = await storePhotos(id, photos);
   const now = new Date().toISOString();
   const report: StoredQuickReport = {
-    ...draft, id, photos: stored, status: 'nuevo', published_code: null, created_at: now, updated_at: now,
+    ...draft, id, photos: stored, status: 'nuevo', revision: 0, published_code: null, created_at: now, updated_at: now,
     ...(left && { relayed: { at: now, ...left } }),
   };
   await save(report);
@@ -245,6 +260,10 @@ export async function submitQuickReport(raw: unknown, ip: string, left?: Left): 
 }
 
 function storageError(res: Response, err: unknown): void {
+  if (err instanceof RevisionConflict) {
+    res.status(409).json({ error: 'Otra persona cambió este reporte. Pulsa «Actualizar» y revisa el estado y el historial antes de volver a intentarlo.' });
+    return;
+  }
   console.error('[quick-reports]', (err as Error).message);
   res.status(503).json({ error: 'No pudimos guardar o leer los datos. Intenta otra vez en un momento.' });
 }
@@ -372,6 +391,8 @@ export function createQuickReportsRouter(submitLimiter: RequestHandler): Router 
   });
 
   router.patch('/:id', async (req, res) => {
+    const expectedRevision = readExpectedRevision(req.body?.expected_revision, res);
+    if (expectedRevision === false) return;
     const { status, archived } = (req.body ?? {}) as { status?: QuickReportStatus; archived?: unknown };
     if (status !== undefined ? !STATUSES.has(status) : typeof archived !== 'boolean') {
       res.status(422).json({ error: 'Estado inválido.' });
@@ -384,7 +405,7 @@ export function createQuickReportsRouter(submitLimiter: RequestHandler): Router 
         return archived
           ? { set: { archived_at: new Date().toISOString() }, action: 'archivado' }
           : { set: { archived_at: null }, action: 'recuperado' };
-      });
+      }, expectedRevision);
       if (!report) res.status(404).json({ error: 'Reporte no encontrado.' });
       else res.json({ report: withoutTracking(report) });
     } catch (err) {
@@ -394,26 +415,23 @@ export function createQuickReportsRouter(submitLimiter: RequestHandler): Router 
 
   // Pasa un reporte a la cola editorial existente, sin teléfono, fotos ni coordenadas.
   router.post('/:id/publish', async (req, res) => {
-    const current = reports.get(req.params.id)!;
-    if (current.kind !== 'reporte') {
-      res.status(422).json({ error: 'Los pedidos de ayuda son privados y no se publican.' });
-      return;
-    }
-    if (current.published_code) {
-      res.json({ report: withoutTracking(current) });
-      return;
-    }
+    const expectedRevision = readExpectedRevision(req.body?.expected_revision, res);
+    if (expectedRevision === false) return;
     try {
-      const { item } = createIntakeReport({
-        raw_input: `${topicLabel(current.kind, current.topic)}: ${current.details || current.place || current.province}`,
-        category: INTAKE_CATEGORY[current.topic] || 'alerta',
-        province: current.province || null,
-        address_or_ref: current.place || null,
-        idempotency_key: `quick_${current.id}`,
-      });
-      const report = await change(current.id, actorLabel(res.locals.actor as ResolvedActor), (r) =>
-        r.published_code ? null : { set: { published_code: item.code }, action: 'a_revision' });
-      res.json({ report: report && withoutTracking(report) });
+      const report = await change(req.params.id, actorLabel(res.locals.actor as ResolvedActor), (r) => {
+        if (r.kind !== 'reporte' || r.published_code) return null;
+        const { item } = createIntakeReport({
+          raw_input: `${topicLabel(r.kind, r.topic)}: ${r.details || r.place || r.province}`,
+          category: INTAKE_CATEGORY[r.topic] || 'alerta',
+          province: r.province || null,
+          address_or_ref: r.place || null,
+          idempotency_key: `quick_${r.id}`,
+        });
+        return { set: { published_code: item.code }, action: 'a_revision' };
+      }, expectedRevision);
+      if (!report) res.status(404).json({ error: 'Reporte no encontrado.' });
+      else if (report.kind !== 'reporte') res.status(422).json({ error: 'Los pedidos de ayuda son privados y no se publican.' });
+      else res.json({ report: withoutTracking(report) });
     } catch (err) {
       storageError(res, err);
     }
@@ -426,10 +444,14 @@ export function createQuickReportsRouter(submitLimiter: RequestHandler): Router 
       res.status(403).json({ error: 'Solo administración puede borrar un pedido. Puedes archivarlo.' });
       return;
     }
+    const expectedRevision = readExpectedRevision(req.body?.expected_revision, res);
+    if (expectedRevision === false) return;
     try {
       const done = await inTurn(async () => {
         const report = reports.get(req.params.id);
-        if (!report?.archived_at) return false;
+        if (!report) return null;
+        checkRevision(report, expectedRevision);
+        if (!report.archived_at) return false;
         const { id, idempotency_key } = report;
         // Solo quedan el código y la clave al azar: nada de la persona.
         if (idempotency_key) await storage.put(`erased/${id}.json`, Buffer.from(JSON.stringify({ id, idempotency_key })));
@@ -438,6 +460,10 @@ export function createQuickReportsRouter(submitLimiter: RequestHandler): Router 
         if (idempotency_key) erased.set(idempotency_key, id);
         return reports.delete(id);
       });
+      if (done === null) {
+        res.status(404).json({ error: 'Reporte no encontrado.' });
+        return;
+      }
       if (!done) {
         res.status(409).json({ error: 'Archívalo primero.' });
         return;

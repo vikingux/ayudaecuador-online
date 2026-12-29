@@ -70,6 +70,137 @@ test('OPE-02 · Borrar un pedido para siempre', async ({ page, app, abrir, entra
   expect((await app.api('GET', `/api/v1/quick-reports/${id}/photos/0`, { rol: 'super_admin' })).status).toBe(404);
 });
 
+test('OPE-23 · Revisar una decisión más reciente', async ({ page, app, abrir, entrar, vigilante }) => {
+  const id = await crearPedido(app);
+  vigilante.permitir(new RegExp(`^409 PATCH /api/v1/quick-reports/${id}$`));
+  await page.clock.install();
+  await entrar('coordinator');
+  await abrir('reportes');
+  const fila = await abrirFila(page, 'Pedidos y reportes', /Agua o comida/);
+  const estado = fila.getByRole('group', { name: `Estado del reporte ${id}` });
+  const aviso = main(page).getByRole('alert').filter({ hasText: id });
+  await expect(estado.getByRole('button', { name: 'Nuevo', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  const [anterior] = await pedidos(app);
+
+  const atendido = await app.api('PATCH', `/api/v1/quick-reports/${id}`, {
+    rol: 'coordinator', body: { status: 'en_atencion', expected_revision: anterior.revision },
+  });
+  expect(atendido.status, atendido.texto).toBe(200);
+  let liberar!: () => void;
+  const retenida = new Promise<void>((resolve) => { liberar = resolve; });
+  await page.route('**/api/v1/quick-reports', async (route) => {
+    await retenida;
+    await route.continue();
+  }, { times: 1 });
+  try {
+    await page.getByRole('button', { name: 'Actualizar', exact: true }).click();
+    const rechazada = page.waitForResponse((r) => r.request().method() === 'PATCH' && r.url().endsWith(`/quick-reports/${id}`));
+    await estado.getByRole('button', { name: 'Resuelto' }).click();
+    expect((await rechazada).status()).toBe(409);
+    await expect(aviso).toContainText(/Actualizar/);
+    await expect(aviso).toContainText(/historial/i);
+    await expect(fila.getByRole('alert')).toHaveCount(0);
+    await expect(estado.getByRole('button', { name: 'Nuevo', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  } finally {
+    liberar();
+  }
+  await expect(estado.getByRole('button', { name: 'En atención' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(aviso).toBeVisible();
+  expect(await pedidos(app)).toEqual([atendido.body.report]);
+
+  await filtro(page, 'Archivados').click();
+  await expect(aviso).toBeVisible();
+  await filtro(page, 'Pendientes').click();
+  await page.getByRole('button', { name: 'Actualizar', exact: true }).click();
+  await expect(estado.getByRole('button', { name: 'En atención' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(aviso).toHaveCount(0);
+  await expect(fila.getByText(/En atención, por /)).toBeVisible();
+  await expect(fila.getByText(/Resuelto, por /)).toHaveCount(0);
+});
+
+test('OPE-24 · Confirmar el borrado de la versión revisada', async ({ page, app, abrir, entrar, vigilante }) => {
+  const id = await crearPedido(app);
+  vigilante.permitir(new RegExp(`^409 DELETE /api/v1/quick-reports/${id}$`));
+  const [nuevo] = await pedidos(app);
+  expect((await app.api('PATCH', `/api/v1/quick-reports/${id}`, {
+    rol: 'coordinator', body: { archived: true, expected_revision: nuevo.revision },
+  })).status).toBe(200);
+  await page.clock.install();
+  await entrar('super_admin');
+  await abrir('reportes');
+  await filtro(page, 'Archivados').click();
+  const fila = await abrirFila(page, 'Pedidos y reportes', /Agua o comida/);
+  const aviso = main(page).getByRole('alert').filter({ hasText: id });
+  await fila.getByRole('button', { name: 'Borrar para siempre' }).click();
+  const [archivado] = await pedidos(app);
+  const atendido = await app.api('PATCH', `/api/v1/quick-reports/${id}`, {
+    rol: 'coordinator', body: { status: 'en_atencion', expected_revision: archivado.revision },
+  });
+  expect(atendido.status, atendido.texto).toBe(200);
+
+  await page.clock.runFor(61_000);
+  await expect(fila.getByRole('group', { name: `Estado del reporte ${id}` }).getByRole('button', { name: 'En atención' })).toHaveAttribute('aria-pressed', 'true');
+  const rechazada = page.waitForResponse((r) => r.request().method() === 'DELETE' && r.url().endsWith(`/quick-reports/${id}`));
+  await fila.getByRole('button', { name: 'Sí, borrar' }).click();
+  expect((await rechazada).status()).toBe(409);
+  await expect(aviso).toContainText(/Actualizar/);
+  await expect(fila.getByRole('alert')).toHaveCount(0);
+  expect(await pedidos(app)).toEqual([atendido.body.report]);
+  expect((await app.api('GET', `/api/v1/quick-reports/${id}/photos/0`, { rol: 'super_admin' })).status).toBe(200);
+  await page.getByRole('button', { name: 'Actualizar', exact: true }).click();
+  await expect(aviso).toHaveCount(0);
+  await expect(fila.getByText(/En atención, por /)).toBeVisible();
+});
+
+test('OPE-25 · Conservar el aviso al salir el pedido de la lista', async ({ page, app, abrir, entrar, vigilante }) => {
+  const id = await crearPedido(app);
+  vigilante.permitir(new RegExp(`^409 PATCH /api/v1/quick-reports/${id}$`));
+  await page.clock.install();
+  await entrar('coordinator');
+  await abrir('reportes');
+  const fila = await abrirFila(page, 'Pedidos y reportes', /Agua o comida/);
+  const [anterior] = await pedidos(app);
+  const resuelto = await app.api('PATCH', `/api/v1/quick-reports/${id}`, {
+    rol: 'coordinator', body: { status: 'resuelto', expected_revision: anterior.revision },
+  });
+  expect(resuelto.status, resuelto.texto).toBe(200);
+
+  let liberar!: () => void;
+  const retenida = new Promise<void>((resolve) => { liberar = resolve; });
+  let recibida!: (status: number) => void;
+  const enviada = new Promise<number>((resolve) => { recibida = resolve; });
+  await page.route(`**/api/v1/quick-reports/${id}`, async (route) => {
+    if (route.request().method() !== 'PATCH') return route.fallback();
+    const response = await route.fetch();
+    recibida(response.status());
+    await retenida;
+    await route.fulfill({ response });
+  });
+  try {
+    await fila.getByRole('group', { name: `Estado del reporte ${id}` }).getByRole('button', { name: 'En atención' }).click();
+    expect(await enviada).toBe(409);
+    await page.clock.runFor(61_000);
+    await expect(filtro(page, 'Resueltos')).toContainText('(1)');
+    await expect(bandeja(page)).toHaveCount(0);
+  } finally {
+    liberar();
+  }
+  const aviso = main(page).getByRole('alert').filter({ hasText: id });
+  await expect(aviso).toContainText(/Actualizar/);
+  await expect(aviso).toContainText(/historial/i);
+  await page.clock.runFor(61_000);
+  await expect(aviso).toBeVisible();
+  await filtro(page, 'Resueltos').click();
+  await expect(aviso).toBeVisible();
+  const actual = await abrirFila(page, 'Pedidos y reportes', /Agua o comida/);
+  await expect(actual.getByRole('alert')).toHaveCount(0);
+  await expect(actual.getByText(/Resuelto, por /)).toBeVisible();
+  await expect(actual.getByText(/En atención, por /)).toHaveCount(0);
+  expect(await pedidos(app)).toEqual([resuelto.body.report]);
+  await page.getByRole('button', { name: 'Actualizar', exact: true }).click();
+  await expect(aviso).toHaveCount(0);
+});
+
 test('OPE-03 · Campana de pedidos nuevos', async ({ page, app, abrir, entrar }) => {
   await page.clock.install();
   await entrar('coordinator');
