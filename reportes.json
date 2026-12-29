@@ -2,6 +2,19 @@
   "pausa": false,
   "reportes": [
     {
+      "id": "guayaquil-garzota-don-bosco-28-dic",
+      "title": "Guayaquil: al menos 10 sectores con problemas por la lluvia",
+      "summary": "También hay agua acumulada en Garzota 3, en el norte, y en la avenida Don Bosco, sector Los Esteros, en el sur. La marea sube a 4,74 metros a las 22:52 y puede hacer que el agua tarde más en bajar. No cruces calles inundadas.",
+      "province": "Guayas",
+      "city": "Guayaquil",
+      "address_or_ref": "Garzota 3 y avenida Don Bosco (Los Esteros)",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "Teleamazonas",
+      "source_uri": "https://www.teleamazonas.com/actualidad/reportajes-24horas/lluvias-marea-alta-guayaquil-137135/",
+      "published_at": "2026-12-28T18:58:16-05:00"
+    },
+    {
       "id": "santa-elena-puente-clementina-salanguillo-28-dic",
       "title": "Vía cerrada: puente caído entre Clementina y Salanguillo, Santa Elena",
       "summary": "La corriente tumbó un puente y destruyó la vía. El río cubre el camino, no pasan vehículos y hay comunidades aisladas. Los vecinos dicen que llevan cerca de un mes así. No cruces a pie: dos personas casi fueron arrastradas. La nota no menciona ruta alterna.",
