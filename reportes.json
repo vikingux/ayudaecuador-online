@@ -16,16 +16,16 @@
     },
     {
       "id": "cuenca-culebrillas-tomebamba-28-dic",
-      "title": "Cuenca: río Culebrillas desbordado y río Tomebamba en alerta",
-      "summary": "El río Culebrillas se desbordó en la parroquia Sayausí y el agua afectó una vivienda en Santa María de Sayausí. El Tomebamba siguió en alerta durante la madrugada del 29 de diciembre. Gestión de Riesgos vigila los ríos de la ciudad. Aléjate de las orillas y no cruces zonas inundadas. En una emergencia, llama al 911.",
+      "title": "Cuenca: los ríos volvieron a su estado normal tras la creciente del 28",
+      "summary": "Los cuatro ríos que se vigilan en Cuenca estaban en estado normal a las 06:30 del 29 de diciembre. La noche del 28, la creciente afectó a dos familias en Santa María de Sayausí. Sigue el pronóstico de lluvia: aléjate de las orillas.",
       "province": "Azuay",
       "city": "Cuenca",
       "address_or_ref": "Río Culebrillas, en Sayausí, y orillas del río Tomebamba",
       "category": "alerta",
       "operational_status": "vigente",
-      "source_name": "Teleamazonas",
-      "source_uri": "https://www.teleamazonas.com/actualidad/noticias/ecuador/rio-culebrillas-desbordado-tomebamba-cuenca-137166/",
-      "published_at": "2026-12-29T03:45:02-05:00"
+      "source_name": "Metro Ecuador",
+      "source_uri": "https://www.metroecuador.com.ec/noticias/2026/12/29/cuenca-desbordamiento-del-tomebamba-afecta-a-familias-en-sayausi/",
+      "published_at": "2026-12-29T08:52:47-05:00"
     },
     {
       "id": "guayaquil-garzota-don-bosco-28-dic",
@@ -68,42 +68,42 @@
     },
     {
       "id": "milagro-rio-milagro-28-dic",
-      "title": "Milagro: río Milagro desbordado en la cabecera cantonal",
-      "summary": "El río Milagro está desbordado en la ciudad de Milagro y en varios sectores. No cruces ríos, esteros ni vías inundadas. Reporte de la Secretaría de Gestión de Riesgos, con corte a las 15:00 del 28 de diciembre.",
+      "title": "Milagro: el río Milagro sigue desbordado",
+      "summary": "El río Milagro sigue desbordado en varios sectores del cantón. No cruces ríos, esteros ni vías inundadas. Reporte de la Secretaría de Gestión de Riesgos, con corte a las 07:00 del 29 de diciembre.",
       "province": "Guayas",
       "city": "Milagro",
       "address_or_ref": "Cabecera cantonal y varios sectores",
       "category": "alerta",
       "operational_status": "vigente",
       "source_name": "El Comercio",
-      "source_uri": "https://www.elcomercio.com/actualidad/ecuador/cinco-rios-esteros-permanecen-desbordados-tres-provincias-ecuador/",
-      "published_at": "2026-12-28T17:33:43-05:00"
+      "source_uri": "https://www.elcomercio.com/actualidad/ecuador/cinco-provincias-reportan-desbordamientos-aumento-rios-nino/",
+      "published_at": "2026-12-29T08:56:25-05:00"
     },
     {
       "id": "los-rios-tres-desbordados-28-dic",
-      "title": "Los Ríos: desbordados dos ríos y un estero",
-      "summary": "Babahoyo: río Chilintomo, en Las Juntas y La Golconda (Febres Cordero), y río La Clementina, en La Unión, hacienda La Clementina y recinto La Puntilla. Puebloviejo: estero Hondo, en Puerto Pechiche. No cruces ríos, esteros ni vías inundadas. Reporte de la Secretaría de Gestión de Riesgos, con corte a las 15:00 del 28 de diciembre.",
+      "title": "Los Ríos: siguen desbordados dos ríos y un estero",
+      "summary": "Babahoyo: ríos Chilintomo y La Clementina. Puebloviejo: estero Hondo, en Puerto Pechiche. También hay 12 registros de ríos y esteros que tienden a subir, entre ellos el Babahoyo, el Caracol y el Vinces. No cruces ríos, esteros ni vías inundadas. Reporte de la Secretaría de Gestión de Riesgos, con corte a las 07:00 del 29 de diciembre.",
       "province": "Los Ríos",
       "city": "Babahoyo",
       "address_or_ref": "Febres Cordero y La Unión, en Babahoyo; Puerto Pechiche, en Puebloviejo",
       "category": "alerta",
       "operational_status": "vigente",
       "source_name": "El Comercio",
-      "source_uri": "https://www.elcomercio.com/actualidad/ecuador/cinco-rios-esteros-permanecen-desbordados-tres-provincias-ecuador/",
-      "published_at": "2026-12-28T17:33:43-05:00"
+      "source_uri": "https://www.elcomercio.com/actualidad/ecuador/cinco-provincias-reportan-desbordamientos-aumento-rios-nino/",
+      "published_at": "2026-12-29T08:56:25-05:00"
     },
     {
       "id": "atacames-rio-18-de-septiembre-28-dic",
-      "title": "Atacames: el río sigue desbordado en 18 de Septiembre",
-      "summary": "El río Atacames sigue desbordado en el sector 18 de Septiembre. No cruces ríos, esteros ni vías inundadas. Reporte de la Secretaría de Gestión de Riesgos, con corte a las 15:00 del 28 de diciembre.",
+      "title": "Atacames: el río y dos esteros tienden a subir",
+      "summary": "El río Atacames ya no aparece como desbordado, pero tiende a subir. También el estero Tigre, el estero Same y el río Tonchigüe. No cruces ríos, esteros ni vías inundadas. Reporte de la Secretaría de Gestión de Riesgos, con corte a las 07:00 del 29 de diciembre.",
       "province": "Esmeraldas",
       "city": "Atacames",
       "address_or_ref": "Sector 18 de Septiembre",
       "category": "alerta",
       "operational_status": "vigente",
       "source_name": "El Comercio",
-      "source_uri": "https://www.elcomercio.com/actualidad/ecuador/cinco-rios-esteros-permanecen-desbordados-tres-provincias-ecuador/",
-      "published_at": "2026-12-28T17:33:43-05:00"
+      "source_uri": "https://www.elcomercio.com/actualidad/ecuador/cinco-provincias-reportan-desbordamientos-aumento-rios-nino/",
+      "published_at": "2026-12-29T08:56:25-05:00"
     },
     {
       "id": "santa-lucia-centro-inundado-28-dic",
@@ -507,6 +507,45 @@
       "source_name": "Extra",
       "source_uri": "https://www.extra.ec/noticia/ecuador/santa-ana-amanece-agua-creciente-rio-grande-172178.html",
       "published_at": "2026-12-29T08:49:13-05:00"
+    },
+    {
+      "id": "guayaquil-samborondon-rios-29-dic",
+      "title": "Guayaquil y Samborondón: cuatro puntos con ríos y esteros desbordados",
+      "summary": "Guayaquil: estero Salado, en Febres Cordero, y río Guayas, en Tarqui. Samborondón: río Daule, en la ciudadela Entre Ríos (La Puntilla), y río Babahoyo, en Tarifa. No cruces ríos, esteros ni vías inundadas. Reporte de la Secretaría de Gestión de Riesgos, con corte a las 07:00 del 29 de diciembre.",
+      "province": "Guayas",
+      "city": "Guayaquil y Samborondón",
+      "address_or_ref": "Febres Cordero, Tarqui, Entre Ríos (La Puntilla) y Tarifa",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "El Comercio",
+      "source_uri": "https://www.elcomercio.com/actualidad/ecuador/cinco-provincias-reportan-desbordamientos-aumento-rios-nino/",
+      "published_at": "2026-12-29T08:56:25-05:00"
+    },
+    {
+      "id": "el-oro-rios-suben-29-dic",
+      "title": "El Oro: cinco ríos y canales tienden a subir",
+      "summary": "Machala: canales El Macho y La Puentecita. Pasaje: río Casacay. Portovelo: río Amarillo. Santa Rosa: río Santa Rosa. No se reportan como desbordados. Aléjate de las orillas. No cruces ríos, esteros ni vías inundadas. Reporte de la Secretaría de Gestión de Riesgos, con corte a las 07:00 del 29 de diciembre.",
+      "province": "El Oro",
+      "city": "Machala, Pasaje, Portovelo y Santa Rosa",
+      "address_or_ref": "Canales El Macho y La Puentecita, ríos Casacay, Amarillo y Santa Rosa",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "El Comercio",
+      "source_uri": "https://www.elcomercio.com/actualidad/ecuador/cinco-provincias-reportan-desbordamientos-aumento-rios-nino/",
+      "published_at": "2026-12-29T08:56:25-05:00"
+    },
+    {
+      "id": "guayaquil-puerto-santa-ana-deslizamiento-29-dic",
+      "title": "Guayaquil: acceso restringido en Puerto Santa Ana por un deslizamiento",
+      "summary": "Hay tierra del cerro Santa Ana sobre la vía, a la altura del redondel que está a menos de 200 metros del edificio El Astillero. Volquetas retiran el material. Evita la zona y sigue a los agentes de tránsito. Reporte de la mañana del 29 de diciembre.",
+      "province": "Guayas",
+      "city": "Guayaquil",
+      "address_or_ref": "Puerto Santa Ana, redondel cercano al edificio El Astillero",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "source_name": "Extra",
+      "source_uri": "https://www.extra.ec/noticia/guayaquil/deslizamiento-puerto-santa-ana-guayaquil-zona-cerrada-evitar-riesgos-172180.html",
+      "published_at": "2026-12-29T08:56:59-05:00"
     }
   ]
 }
