@@ -545,7 +545,72 @@
       "operational_status": "cerrada_total",
       "source_name": "Extra",
       "source_uri": "https://www.extra.ec/noticia/guayaquil/deslizamiento-puerto-santa-ana-guayaquil-zona-cerrada-evitar-riesgos-172180.html",
-      "published_at": "2026-12-29T08:56:59-05:00"
+      "published_at": "2026-12-29T09:24:48-05:00"
+    },
+    {
+      "id": "oleaje-santa-elena-29-31-dic",
+      "title": "Playas de Santa Elena: bandera amarilla por oleaje hasta el 31 de diciembre",
+      "summary": "Bandera amarilla en Salinas, Montañita, San Pablo y Punta Carnero, entre otras: entra al mar con precaución. El Inocar pronostica olas de hasta 1,50 metros. Cuidado con las corrientes que arrastran mar adentro. Sigue a los salvavidas.",
+      "province": "Santa Elena",
+      "city": "Salinas y Santa Elena",
+      "address_or_ref": "Salinas, Montañita, San Pablo y Punta Carnero",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "Extra",
+      "source_uri": "https://www.extra.ec/noticia/ecuador/playas-ecuador-estara-oleaje-feriado-ano-nuevo-172184.html",
+      "published_at": "2026-12-29T09:33:27-05:00"
+    },
+    {
+      "id": "oleaje-manabi-29-31-dic",
+      "title": "Playas de Manabí: bandera amarilla por oleaje hasta el 31 de diciembre",
+      "summary": "Bandera amarilla en Manta, Canoa, Crucita, Puerto López y Pedernales, entre otras: entra al mar con precaución. El Inocar pronostica olas de hasta 1,40 metros. Cuidado con las corrientes que arrastran mar adentro. Sigue a los salvavidas.",
+      "province": "Manabí",
+      "city": "Manta, Puerto López, Pedernales y otros",
+      "address_or_ref": "Manta, Canoa, Crucita, Puerto López y Pedernales",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "Extra",
+      "source_uri": "https://www.extra.ec/noticia/ecuador/playas-ecuador-estara-oleaje-feriado-ano-nuevo-172184.html",
+      "published_at": "2026-12-29T09:33:27-05:00"
+    },
+    {
+      "id": "oleaje-esmeraldas-29-31-dic",
+      "title": "Playas de Esmeraldas: bandera amarilla por oleaje hasta el 31 de diciembre",
+      "summary": "Bandera amarilla en Atacames, Tonsupa, Same y Mompiche, entre otras: entra al mar con precaución. El Inocar pronostica olas de hasta 1,30 metros. Cuidado con las corrientes que arrastran mar adentro. Sigue a los salvavidas.",
+      "province": "Esmeraldas",
+      "city": "Atacames y Muisne",
+      "address_or_ref": "Atacames, Tonsupa, Same y Mompiche",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "Extra",
+      "source_uri": "https://www.extra.ec/noticia/ecuador/playas-ecuador-estara-oleaje-feriado-ano-nuevo-172184.html",
+      "published_at": "2026-12-29T09:33:27-05:00"
+    },
+    {
+      "id": "guayaquil-cerro-santa-ana-evacuar-29-dic",
+      "title": "Guayaquil: piden evacuar a 20 familias sobre Puerto Santa Ana",
+      "summary": "Es una medida preventiva para las casas de la zona alta del deslizamiento. El Municipio ofrece alojamiento temporal o traslado con familias que las acojan. Si sigue la lluvia puede caer más tierra. Si vives en un cerro con riesgo, prepárate para salir cuando llueva fuerte.",
+      "province": "Guayas",
+      "city": "Guayaquil",
+      "address_or_ref": "Zona alta del cerro Santa Ana, sobre Puerto Santa Ana",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "Extra",
+      "source_uri": "https://www.extra.ec/noticia/guayaquil/deslizamiento-puerto-santa-ana-guayaquil-zona-cerrada-evitar-riesgos-172180.html",
+      "published_at": "2026-12-29T09:24:48-05:00"
+    },
+    {
+      "id": "cuenca-agua-potable-29-dic",
+      "title": "Cuenca: servicio limitado de agua potable en Sayausí y San Pedro",
+      "summary": "La planta El Cebollar no puede producir agua potable porque la creciente dejó tierra en el agua y dañó conducciones. La suspensión también afectó al inicio a Balzay, Los Adobes, Putushí, Buenos Aires, La Ermita, La Floresta y Bellavista, entre otros. No hay hora de normalización. Guarda agua y úsala con cuidado.",
+      "province": "Azuay",
+      "city": "Cuenca",
+      "address_or_ref": "Sayausí y San Pedro",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "Extra",
+      "source_uri": "https://www.extra.ec/noticia/ecuador/rios-cuenca-aumentan-caudal-afecta-produccion-agua-potable-172187.html",
+      "published_at": "2026-12-29T09:32:49-05:00"
     }
   ]
 }
