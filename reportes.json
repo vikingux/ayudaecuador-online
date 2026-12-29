@@ -483,19 +483,6 @@
       "published_at": "2026-12-29T08:35:38-05:00"
     },
     {
-      "id": "santa-ana-rio-grande-29-dic",
-      "title": "Santa Ana (Manabí): centro inundado por la creciente del río Grande",
-      "summary": "El centro y los alrededores del mercado municipal amanecieron con agua el 29 de diciembre. En algunos puntos pasaba de las rodillas. También se desbordaron varias quebradas, y nuevas lluvias pueden hacer crecer el río otra vez. No cruces calles inundadas. Si el agua entra a tu casa o local, sal a un lugar seguro.",
-      "province": "Manabí",
-      "city": "Santa Ana",
-      "address_or_ref": "Centro de Santa Ana y alrededores del mercado municipal",
-      "category": "alerta",
-      "operational_status": "vigente",
-      "source_name": "Extra",
-      "source_uri": "https://www.extra.ec/noticia/ecuador/santa-ana-amanece-agua-creciente-rio-grande-172178.html",
-      "published_at": "2026-12-29T08:49:13-05:00"
-    },
-    {
       "id": "guayaquil-samborondon-rios-29-dic",
       "title": "Guayaquil y Samborondón: cuatro puntos con ríos y esteros desbordados",
       "summary": "Guayaquil: estero Salado, en Febres Cordero, y río Guayas, en Tarqui. Samborondón: río Daule, en la ciudadela Entre Ríos (La Puntilla), y río Babahoyo, en Tarifa. No cruces ríos, esteros ni vías inundadas. Reporte de la Secretaría de Gestión de Riesgos, con corte a las 07:00 del 29 de diciembre.",
@@ -598,19 +585,6 @@
       "source_name": "Extra",
       "source_uri": "https://www.extra.ec/noticia/ecuador/rios-cuenca-aumentan-caudal-afecta-produccion-agua-potable-172187.html",
       "published_at": "2026-12-29T09:32:49-05:00"
-    },
-    {
-      "id": "guayaquil-14-sectores-29-dic",
-      "title": "Guayaquil: al menos 25 puntos con agua acumulada por la lluvia",
-      "summary": "Corte de las 09:45 del 29 de diciembre. Hay puntos en Atarazana, Centenario, avenida Barcelona y Modesto Apolo, Sauces 6 (Gabriel Roldós), Kennedy Norte (Juan Tanca Marengo), Brisas del Río y La Garzota 2. No cruces calles inundadas y confirma antes de salir.",
-      "province": "Guayas",
-      "city": "Guayaquil",
-      "address_or_ref": "Atarazana, Centenario, avenida Barcelona, Sauces 6, Kennedy Norte, La Garzota",
-      "source_uri": "https://www.metroecuador.com.ec/noticias/2026/12/29/que-sectores-de-guayaquil-estan-inundados-hoy-martes-29-de-diciembre-de-2026/",
-      "category": "alerta",
-      "operational_status": "vigente",
-      "source_name": "Metro Ecuador",
-      "published_at": "2026-12-29T11:04:30-05:00"
     },
     {
       "id": "santa-elena-e15-san-pablo-29-12",
@@ -741,6 +715,58 @@
       "operational_status": "vigente",
       "source_name": "Extra",
       "published_at": "2026-12-29T09:33:27-05:00"
+    },
+    {
+      "id": "guayaquil-14-sectores-29-dic",
+      "title": "Guayaquil: al menos 31 sectores anegados por la lluvia del 29 de diciembre",
+      "summary": "Hay agua en la ciudadela 9 de Octubre, Atarazana, Urdesa central, Kennedy Norte, Brisas del Río, La Garzota 2, Sauces 3 y Acuarelas del Río, y en tramos de las avenidas Barcelona, Antonio Parra Velasco, José María Egas y Pedro Menéndez Gilbert, cerca de la Base Naval. No cruces calles inundadas y confirma antes de salir.",
+      "province": "Guayas",
+      "city": "Guayaquil",
+      "address_or_ref": "Norte y sur de Guayaquil; avenida Pedro Menéndez Gilbert, cerca de la Base Naval",
+      "source_uri": "https://eluniverso.com/comunidad/guayaquil/lluvias-en-guayaquil-causan-tres-deslizamientos-y-al-menos-31-sectores-anegados-nota/",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "El Universo",
+      "published_at": "2026-12-29T15:09:57-05:00"
+    },
+    {
+      "id": "santa-ana-rio-grande-29-dic",
+      "title": "Santa Ana (Manabí): agua hasta la cintura en puntos del centro por el río Grande",
+      "summary": "El río Grande y varias quebradas se desbordaron y anegaron calles, viviendas y comercios, incluido el mercado mayorista de legumbres. Hay afectaciones en la ciudadela Vuelta Larga y el Malecón. En algunos puntos el agua llegó a la cintura. Reporte del 29 de diciembre. No cruces calles inundadas y, si el agua entra a tu casa o local, sal a un lugar seguro.",
+      "province": "Manabí",
+      "city": "Santa Ana",
+      "address_or_ref": "Centro, mercado mayorista de legumbres, ciudadela Vuelta Larga y Malecón",
+      "source_uri": "https://www.primicias.ec/sociedad/santa-ana-manabi-inundacion-lluvias-fenomeno-nino-ecuador-inamhi-140487/",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "Primicias",
+      "published_at": "2026-12-29T12:40:09-05:00"
+    },
+    {
+      "id": "esmeraldas-winchele-29-12",
+      "title": "Vía cerrada: deslave en el sector Wínchele, Esmeraldas",
+      "summary": "Un deslave cubrió la vía con lodo, tierra y piedras, y no hay paso. Reporte del 29 de diciembre. La nota no menciona ruta alterna ni hora de apertura. No intentes pasar y confirma antes de salir.",
+      "province": "Esmeraldas",
+      "city": "Esmeraldas",
+      "address_or_ref": "Sector Wínchele",
+      "source_uri": "https://www.extra.ec/noticia/ecuador/deslave-winchele-deja-atrapado-recolector-basura-afecta-tres-rutas-esmeraldas-172215.html",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "source_name": "Extra",
+      "published_at": "2026-12-29T13:25:07-05:00"
+    },
+    {
+      "id": "salinas-calles-anegadas-29-12",
+      "title": "Salinas: calles anegadas en La Diablica y cerca del malecón",
+      "summary": "Las lluvias del 29 de diciembre dejaron agua acumulada en el sector La Diablica, por Mar Bravo, en la Segunda avenida, cerca del malecón, y en el barrio Pedro José Rodríguez. Cuadrillas municipales limpian el drenaje. No cruces calles inundadas y confirma antes de salir.",
+      "province": "Santa Elena",
+      "city": "Salinas",
+      "address_or_ref": "La Diablica (Mar Bravo), Segunda avenida y barrio Pedro José Rodríguez",
+      "source_uri": "https://eluniverso.com/comunidad/ecuador/lluvias-causan-desbordamiento-de-rios-y-anegacion-en-calles-de-santa-elena-nota/",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "El Universo",
+      "published_at": "2026-12-29T15:30:29-05:00"
     }
   ]
 }
