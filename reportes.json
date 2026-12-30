@@ -80,19 +80,6 @@
       "published_at": "2026-12-29T08:56:25-05:00"
     },
     {
-      "id": "los-rios-tres-desbordados-28-dic",
-      "title": "Los Ríos: siguen desbordados dos ríos y un estero",
-      "summary": "Babahoyo: ríos Chilintomo y La Clementina. Puebloviejo: estero Hondo, en Puerto Pechiche. También hay 12 registros de ríos y esteros que tienden a subir, entre ellos el Babahoyo, el Caracol y el Vinces. No cruces ríos, esteros ni vías inundadas. Reporte de la Secretaría de Gestión de Riesgos, con corte a las 07:00 del 29 de diciembre.",
-      "province": "Los Ríos",
-      "city": "Babahoyo",
-      "address_or_ref": "Febres Cordero y La Unión, en Babahoyo; Puerto Pechiche, en Puebloviejo",
-      "category": "alerta",
-      "operational_status": "vigente",
-      "source_name": "El Comercio",
-      "source_uri": "https://www.elcomercio.com/actualidad/ecuador/cinco-provincias-reportan-desbordamientos-aumento-rios-nino/",
-      "published_at": "2026-12-29T08:56:25-05:00"
-    },
-    {
       "id": "atacames-rio-18-de-septiembre-28-dic",
       "title": "Atacames: el río y dos esteros tienden a subir",
       "summary": "El río Atacames ya no aparece como desbordado, pero tiende a subir. También el estero Tigre, el estero Same y el río Tonchigüe. No cruces ríos, esteros ni vías inundadas. Reporte de la Secretaría de Gestión de Riesgos, con corte a las 07:00 del 29 de diciembre.",
@@ -743,19 +730,6 @@
       "published_at": "2026-12-29T12:40:09-05:00"
     },
     {
-      "id": "esmeraldas-winchele-29-12",
-      "title": "Vía cerrada: deslave en el sector Wínchele, Esmeraldas",
-      "summary": "Un deslave cubrió la vía con lodo, tierra y piedras, y no hay paso. Reporte del 29 de diciembre. La nota no menciona ruta alterna ni hora de apertura. No intentes pasar y confirma antes de salir.",
-      "province": "Esmeraldas",
-      "city": "Esmeraldas",
-      "address_or_ref": "Sector Wínchele",
-      "source_uri": "https://www.extra.ec/noticia/ecuador/deslave-winchele-deja-atrapado-recolector-basura-afecta-tres-rutas-esmeraldas-172215.html",
-      "category": "via",
-      "operational_status": "cerrada_total",
-      "source_name": "Extra",
-      "published_at": "2026-12-29T13:25:07-05:00"
-    },
-    {
       "id": "salinas-calles-anegadas-29-12",
       "title": "Salinas: calles anegadas en La Diablica y cerca del malecón",
       "summary": "Las lluvias del 29 de diciembre dejaron agua acumulada en el sector La Diablica, por Mar Bravo, en la Segunda avenida, cerca del malecón, y en el barrio Pedro José Rodríguez. Cuadrillas municipales limpian el drenaje. No cruces calles inundadas y confirma antes de salir.",
@@ -780,6 +754,32 @@
       "operational_status": "vigente",
       "source_name": "Teleamazonas",
       "published_at": "2026-12-29T16:59:51-05:00"
+    },
+    {
+      "id": "esmeraldas-winchele-29-12",
+      "title": "Vía cerrada: E15, sector Wínchele – San Mateo, Esmeraldas",
+      "summary": "La E15 sigue cerrada en el sector Wínchele – San Mateo por un aluvión. Reporte del 30 de diciembre. La nota no menciona ruta alterna ni hora de apertura. No intentes pasar y confirma antes de salir.",
+      "province": "Esmeraldas",
+      "city": "Esmeraldas",
+      "address_or_ref": "E15, sector Wínchele – San Mateo",
+      "source_uri": "https://www.primicias.ec/sociedad/cierres-vias-ecuador-feriado-lluvias-elnino-30diciembre-pichincha-esmeraldas-loja-140551/",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "source_name": "Primicias",
+      "published_at": "2026-12-30T07:31:30-05:00"
+    },
+    {
+      "id": "los-rios-tres-desbordados-28-dic",
+      "title": "Los Ríos: desbordados cinco ríos y un estero",
+      "summary": "Babahoyo: ríos Babahoyo (Barreiro), Chilintomo (La Golconda) y La Clementina (La Unión). Puebloviejo: estero Hondo. Urdaneta: ríos Salampe y Catarama, en Ricaurte. No cruces ríos, esteros ni vías inundadas. Reporte de la Secretaría de Gestión de Riesgos, con corte a las 19:00 del 29 de diciembre.",
+      "province": "Los Ríos",
+      "city": "Babahoyo",
+      "address_or_ref": "Babahoyo, Puebloviejo y Urdaneta",
+      "source_uri": "https://www.teleamazonas.com/actualidad/noticias/ecuador/nueve-rios-desbordados-ecuador-29-diciembre-137283/",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "Teleamazonas",
+      "published_at": "2026-12-29T21:39:06-05:00"
     }
   ]
 }
