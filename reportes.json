@@ -767,6 +767,19 @@
       "operational_status": "vigente",
       "source_name": "El Universo",
       "published_at": "2026-12-29T15:30:29-05:00"
+    },
+    {
+      "id": "manta-rio-pacoche-29-12",
+      "title": "Manta: el río Pacoche se desbordó y hay comunidades aisladas en Santa Marianita",
+      "summary": "El 29 de diciembre el río Pacoche se desbordó en Santa Marianita: hay sectores inundados y comunidades aisladas. También hay afectaciones en San Mateo, y alerta en Barrios Unidos por la subida del río Manta. No cruces ríos ni zonas inundadas. Si el agua se acerca a tu casa, sal a un lugar seguro.",
+      "province": "Manabí",
+      "city": "Manta",
+      "address_or_ref": "Río Pacoche, parroquia Santa Marianita",
+      "source_uri": "https://www.teleamazonas.com/actualidad/noticias/ecuador/lluvias-manta-desbordamiento-rio-pacoche-santa-marianita-inundaciones-137245/",
+      "category": "alerta",
+      "operational_status": "vigente",
+      "source_name": "Teleamazonas",
+      "published_at": "2026-12-29T16:59:51-05:00"
     }
   ]
 }
