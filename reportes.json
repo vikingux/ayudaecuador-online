@@ -265,14 +265,14 @@
       "id": "loja-cuatro-vias-cerradas",
       "category": "via",
       "operational_status": "cerrada_total",
-      "title": "Loja: cuatro vías cerradas por deslizamientos",
-      "summary": "Cerradas: Celica – El Empalme, Macará – Larama, Sozoranga – Cariamanga y Guásimo – Arenal. Reporte del ECU 911 del 28 de diciembre a las 08:26. Confirma antes de salir.",
+      "title": "Loja: Sozoranga – Cariamanga y Guásimo – Arenal, cerradas en el último reporte",
+      "summary": "El último reporte de esas dos vías es del 28 de diciembre y las da por cerradas. Celica – El Empalme, en La Zanja, ya tiene paso con restricciones desde la mañana del 30 de diciembre. Confirma antes de salir.",
       "province": "Loja",
-      "city": "Celica, Macará, Sozoranga y Calvas",
-      "address_or_ref": "Celica – El Empalme, Macará – Larama, Sozoranga – Cariamanga y Guásimo – Arenal",
-      "source_name": "Metro Ecuador",
-      "source_uri": "https://www.metroecuador.com.ec/noticias/2026/12/28/viajes-en-ecuador-estos-son-los-horarios-de-aloagsanto-domingo-y-el-estado-de-otras-vias/",
-      "published_at": "2026-12-28T08:40:01-05:00"
+      "city": "Sozoranga, Calvas y Celica",
+      "address_or_ref": "Sozoranga – Cariamanga, Guásimo – Arenal y Celica – El Empalme",
+      "source_name": "Primicias",
+      "source_uri": "https://www.primicias.ec/sociedad/cierres-vias-ecuador-feriado-lluvias-elnino-30diciembre-pichincha-esmeraldas-loja-140551/",
+      "published_at": "2026-12-30T11:42:58-05:00"
     },
     {
       "id": "el-oro-cerro-azul-paccha",
@@ -445,16 +445,16 @@
     },
     {
       "id": "loja-el-empalme-macara-29-dic",
-      "title": "Vía cerrada: El Empalme – Macará, Loja",
-      "summary": "Hay deslizamientos de tierra en Larama, Paccha y Gualanga. Ruta alterna: Macará – Saucillo – Celica. Reporte del 29 de diciembre. Confirma antes de salir.",
+      "title": "El Empalme – Macará, Loja: hay paso con restricciones",
+      "summary": "La vía se habilitó con restricciones la mañana del 30 de diciembre, después de los deslizamientos en Larama, Paccha y Gualanga. Maneja con precaución y confirma antes de salir. Reporte con corte a las 11:00.",
       "province": "Loja",
       "city": "Macará",
       "address_or_ref": "El Empalme – Macará: Larama, Paccha y Gualanga",
       "category": "via",
-      "operational_status": "cerrada_total",
+      "operational_status": "paso_parcial",
       "source_name": "Primicias",
-      "source_uri": "https://www.primicias.ec/sociedad/vias-cerradas-ecuador-29diciembre-lluvias-fenomeno-nino-feriado-140463/",
-      "published_at": "2026-12-29T08:35:38-05:00"
+      "source_uri": "https://www.primicias.ec/sociedad/cierres-vias-ecuador-feriado-lluvias-elnino-30diciembre-pichincha-esmeraldas-loja-140551/",
+      "published_at": "2026-12-30T11:42:58-05:00"
     },
     {
       "id": "los-rios-caracol-la-union-e25-29-dic",
@@ -497,16 +497,16 @@
     },
     {
       "id": "guayaquil-puerto-santa-ana-deslizamiento-29-dic",
-      "title": "Guayaquil: acceso restringido en Puerto Santa Ana por un deslizamiento",
-      "summary": "Hay tierra del cerro Santa Ana sobre la vía, a la altura del redondel del Paseo España. Se reportó a las 08:22 del 29 de diciembre. Volquetas y maquinaria limpian la zona. No transites por ahí y sigue a los agentes de tránsito.",
+      "title": "Guayaquil: se habilitó el paso en Puerto Santa Ana",
+      "summary": "El sector restringido por el deslizamiento se habilitó el 30 de diciembre. Sigue la recomendación de evacuar a unas 20 familias de la parte alta del cerro Santa Ana. Si llueve fuerte, evita la zona.",
       "province": "Guayas",
       "city": "Guayaquil",
       "address_or_ref": "Puerto Santa Ana, redondel del Paseo España",
       "category": "via",
-      "operational_status": "cerrada_total",
-      "source_name": "El Universo",
-      "source_uri": "https://eluniverso.com/comunidad/guayaquil/lluvias-causan-deslizamiento-en-puerto-santa-ana-y-obligan-a-evacuaciones-preventivas-de-20-familias-nota/",
-      "published_at": "2026-12-29T09:48:45-05:00"
+      "operational_status": "habilitada",
+      "source_name": "El Comercio",
+      "source_uri": "https://www.elcomercio.com/actualidad/guayaquil/familias-resisten-evacuar-deslave-puerto-santa-ana/",
+      "published_at": "2026-12-30T10:56:54-05:00"
     },
     {
       "id": "oleaje-santa-elena-29-31-dic",
@@ -780,6 +780,19 @@
       "operational_status": "vigente",
       "source_name": "Teleamazonas",
       "published_at": "2026-12-29T21:39:06-05:00"
+    },
+    {
+      "id": "aloag-santo-domingo-horario-28-dic",
+      "title": "Alóag – Santo Domingo, km 83: paso con horario el 30 de diciembre",
+      "summary": "Miércoles 30 de diciembre: de 06:00 a 12:00 pasa todo tipo de vehículos; de 12:00 a 18:00, solo livianos y buses. Reporte con corte a las 11:00. Confirma antes de salir.",
+      "province": "Santo Domingo de los Tsáchilas",
+      "city": "Santo Domingo",
+      "address_or_ref": "Alóag – Santo Domingo, km 83",
+      "category": "via",
+      "operational_status": "paso_parcial",
+      "source_name": "Primicias",
+      "source_uri": "https://www.primicias.ec/sociedad/cierres-vias-ecuador-feriado-lluvias-elnino-30diciembre-pichincha-esmeraldas-loja-140551/",
+      "published_at": "2026-12-30T11:42:58-05:00"
     }
   ]
 }
