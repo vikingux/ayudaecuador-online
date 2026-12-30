@@ -236,19 +236,6 @@
       "published_at": "2026-12-29T10:22:58-05:00"
     },
     {
-      "id": "guayaquil-cerro-santa-ana-evacuar-29-dic",
-      "title": "Guayaquil: piden evacuar a 20 familias sobre Puerto Santa Ana",
-      "summary": "Es preventivo y para las casas de la parte alta del cerro; no hay viviendas afectadas. Hay alojamiento temporal para las familias. Si vives en un cerro, sal si ves grietas en paredes o en el suelo, tierra o plantas que caen, o árboles y postes inclinados.",
-      "province": "Guayas",
-      "city": "Guayaquil",
-      "address_or_ref": "Zona alta del cerro Santa Ana, sobre Puerto Santa Ana",
-      "category": "alerta",
-      "operational_status": "vigente",
-      "source_name": "El Universo",
-      "source_uri": "https://eluniverso.com/comunidad/guayaquil/lluvias-causan-deslizamiento-en-puerto-santa-ana-y-obligan-a-evacuaciones-preventivas-de-20-familias-nota/",
-      "published_at": "2026-12-29T09:48:45-05:00"
-    },
-    {
       "id": "oleaje-santa-elena-29-31-dic",
       "title": "Playas de Santa Elena: bandera amarilla por oleaje hasta el 31 de diciembre",
       "summary": "Bandera amarilla en Salinas, Montañita, San Pablo y Punta Carnero, entre otras: entra al mar con precaución. El Inocar pronostica olas de hasta 1,50 metros. Cuidado con las corrientes que arrastran mar adentro. Sigue a los salvavidas.",
@@ -522,56 +509,17 @@
       "published_at": "2026-12-28T16:29:53-05:00"
     },
     {
-      "id": "atacames-agua-potable-28-dic",
+      "id": "guayaquil-cerro-santa-ana-evacuar-29-dic",
+      "title": "Guayaquil: piden evacuar a 20 familias del cerro Santa Ana; el 30 de diciembre seguían en sus casas",
+      "summary": "Hasta la mañana del 30 de diciembre, las familias notificadas seguían en sus casas. Según la gestión de riesgos, al menos siete viviendas, con 20 familias, podrían estar en riesgo. Se ofrece albergue temporal o ayuda para ir donde parientes. Si te notificaron, evacúa, sobre todo si llueve. Sal de inmediato si ves grietas, tierra que cae o postes inclinados.",
+      "province": "Guayas",
+      "city": "Guayaquil",
+      "address_or_ref": "Parte alta del cerro Santa Ana, junto a Puerto Santa Ana",
+      "source_uri": "https://www.extra.ec/noticia/guayaquil/cerro-santa-ana-moradores-advertidos-deslave-no-quieren-evacuar-172325.html",
       "category": "alerta",
       "operational_status": "vigente",
-      "source_name": "El Universo",
-      "source_uri": "https://eluniverso.com/comunidad/ecuador/rehabilitan-la-via-sua-same-y-continuan-los-trabajos-para-recuperar-el-agua-potable-del-canton-en-esmeraldas-nota/",
-      "published_at": "2026-12-28T13:54:41-05:00",
-      "title": "Atacames: el servicio de agua potable está afectado",
-      "summary": "El derrame en el río Teaone afectó el servicio y hay equipos reparando la tubería. La nota no dice cuándo vuelve ni qué sectores están sin agua. Guarda el agua segura que tengas para beber y cocinar.",
-      "province": "Esmeraldas",
-      "city": "Atacames",
-      "address_or_ref": "Cantón Atacames"
-    },
-    {
-      "id": "chimborazo-e35-tixan-alausi",
-      "category": "via",
-      "operational_status": "cerrada_total",
-      "source_name": "El Comercio",
-      "source_uri": "https://www.elcomercio.com/actualidad/ecuador/estado-vias-ecuador-carreteras-cerradas-rutas-alternas-lluvias/",
-      "published_at": "2026-12-28T13:10:39-05:00",
-      "title": "Vía cerrada: E35 Tixán – Alausí, Chimborazo",
-      "summary": "Se perdió la calzada en el sector Casual. Alternas: Guamote – García Moreno – Sibambe – Guasuntos – Cherlo – Charicando; o Tixán – Pueblo Viejo – Alausí, solo hasta 3,5 toneladas. Reporte del Ministerio de Infraestructura, 28 de diciembre, 11:00.",
-      "province": "Chimborazo",
-      "city": "Alausí",
-      "address_or_ref": "E35, tramo Tixán – Alausí, sector Casual"
-    },
-    {
-      "id": "imbabura-e29-golondrinas-cielo-verde",
-      "category": "via",
-      "operational_status": "cerrada_total",
-      "source_name": "El Comercio",
-      "source_uri": "https://www.elcomercio.com/actualidad/ecuador/estado-vias-ecuador-carreteras-cerradas-rutas-alternas-lluvias/",
-      "published_at": "2026-12-28T13:10:39-05:00",
-      "title": "Vía cerrada: E29 Las Golondrinas – Cielo Verde, Imbabura",
-      "summary": "Hay deslizamientos de gran magnitud en Tortugo y Rumiñahui. Alterna: Ibarra – Quito – Puerto Quito – Quinindé – Las Golondrinas. Reporte del Ministerio de Infraestructura, 28 de diciembre, 11:00.",
-      "province": "Imbabura",
-      "city": "Cotacachi",
-      "address_or_ref": "E29, tramo Las Golondrinas – Cielo Verde, sectores Tortugo y Rumiñahui"
-    },
-    {
-      "id": "bahia-tosagua-la-margarita-hundimiento",
-      "category": "via",
-      "operational_status": "cerrada_total",
       "source_name": "Extra",
-      "title": "Vía cerrada: Bahía – Tosagua, tramo a La Margarita",
-      "summary": "La calzada se hundió y no pasan carros ni camiones. No intentes cruzar. También hay grietas y hundimientos en El Verdún, en el límite entre Tosagua y Sucre, y tierra y lodo en otros tramos.",
-      "province": "Manabí",
-      "city": "Tosagua",
-      "address_or_ref": "Vía Bahía – Tosagua – La Margarita, y sector El Verdún",
-      "source_uri": "https://www.extra.ec/noticia/ecuador/fuera-terremoto-via-bahia-tosagua-presenta-graves-danos-172110.html",
-      "published_at": "2026-12-28T12:29:31-05:00"
+      "published_at": "2026-12-30T11:54:09-05:00"
     }
   ]
 }
