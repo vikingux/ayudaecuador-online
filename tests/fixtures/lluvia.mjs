@@ -12,12 +12,10 @@ export function respuesta(url, ahora, mm = () => [0, 0, 0]) {
   const pedidos = new URL(url).searchParams.get('latitude').split(',').length;
   return Array.from({ length: pedidos }, (_, i) => ({
     latitude: -1, longitude: -80, timezone: 'America/Guayaquil',
-    daily_units: { time: 'iso8601', precipitation_sum: 'mm' },
-    daily: { time: [0, 1, 2].map((d) => fecha(ahora, d)), precipitation_sum: mm(i) },
     hourly_units: { time: 'iso8601', precipitation: 'mm' },
     hourly: {
-      time: [0, 1, 2].flatMap((d) => Array.from({ length: 24 }, (_h, h) => `${fecha(ahora, d)}T${String(h).padStart(2, '0')}:00`)),
-      precipitation: mm(i).flatMap((v) => Array.from({ length: 24 }, (_h, h) => (h > 12 && h <= 18 ? v / 6 : 0))),
+      time: [0, 1, 2, 3].flatMap((d) => Array.from({ length: 24 }, (_h, h) => `${fecha(ahora, d)}T${String(h).padStart(2, '0')}:00`)),
+      precipitation: [...mm(i), 0].flatMap((v) => Array.from({ length: 24 }, (_h, h) => (h > 12 && h <= 18 ? v / 6 : 0))),
     },
   }));
 }
