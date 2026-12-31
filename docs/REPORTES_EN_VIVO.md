@@ -1,11 +1,11 @@
 # Reportes en vivo
 
-Una vía se cierra o un río se desborda en minutos. Un PR y un despliegue tardan horas. Los reportes en vivo acortan ese camino: la app lee un archivo público y muestra el peligro en unos 15 minutos como máximo.
+Una vía se cierra o un río se desborda en minutos. Un PR y un despliegue tardan horas. Los reportes en vivo acortan ese camino: la app lee un archivo público y muestra el peligro en unos 10 minutos como máximo.
 
 ## Cómo funciona
 
 1. Polimétrica lee la nota de un medio o de una institución y la escribe en `reportes.json`, en la rama `datos/en-vivo`. Esa rama solo tiene datos: no se une a `main`.
-2. El servidor lee el archivo como mucho cada 10 minutos, y solo si alguien abre la app. GitHub puede tardar hasta 5 minutos en entregar la versión nueva.
+2. El servidor lee el archivo como mucho cada 3 minutos, y solo si alguien abre la app. Si falla, espera otros 3. GitHub puede tardar hasta 5 minutos en entregar la versión nueva.
 3. El registro sale en «Vías afectadas» o en «Alertas», con su fuente y la frase «El equipo todavía no lo revisa».
 
 Si el archivo no responde, la app sigue con lo que ya tenía. No usa claves ni servicios pagados.
@@ -29,7 +29,7 @@ Decir que una vía se abrió cuando sigue cerrada es el error más peligroso: po
 
 ## Cómo apagarlos
 
-- **En pausa, sin entrar al servidor:** en GitHub, abre `reportes.json` en la rama `datos/en-vivo`, pon `"pausa": true` y guarda. En unos 15 minutos como máximo, con la app en uso, deja de salir todo lo que nadie revisó y pasa a «Por confirmar». Lo aprobado sigue. Con `"pausa": false` vuelve a salir.
+- **En pausa, sin entrar al servidor:** en GitHub, abre `reportes.json` en la rama `datos/en-vivo`, pon `"pausa": true` y guarda. En unos 10 minutos como máximo, con la app en uso, deja de salir todo lo que nadie revisó y pasa a «Por confirmar». Lo aprobado sigue. Con `"pausa": false` vuelve a salir.
 - **Del todo:** `LIVE_REPORTS_URL=` (vacía) y reiniciar. Deja de leer el archivo, pero no quita lo que ya entró: para eso sirve la pausa.
 
 Como todas las vías y alertas, a las 6 horas sin confirmar salen como «Puede haber cambiado».
