@@ -116,6 +116,9 @@ const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCa
 const geometryBox = (ring: Ring): BBox => ring.reduce<BBox>((box, [x, y]) => [
   Math.min(box[0], x), Math.min(box[1], y), Math.max(box[2], x), Math.max(box[3], y),
 ], [Infinity, Infinity, -Infinity, -Infinity]);
+const shapeBox = (shape: MultiPolygon) => geometryBox(shape.flatMap(([outer]) => outer));
+/** Dos cajas separadas no comparten nada. Si se tocan en el borde, decide el cruce exacto. */
+const apart = (a: BBox, b: BBox) => a[2] < b[0] || b[2] < a[0] || a[3] < b[1] || b[3] < a[1];
 
 function normalizedRing(raw: unknown): Ring | null {
   if (!Array.isArray(raw)) return null;
@@ -170,7 +173,7 @@ function capGeometry(rings: LatLng[][]) {
   return { polygons, invalid };
 }
 const cantonGeometry = (geometry: CantonGeometry): MultiPolygon => geometry.polygons.map(({ outer, holes }) => [outer, ...holes]);
-interface ProvinceArea { shape: MultiPolygon; areaM2: number }
+interface ProvinceArea { shape: MultiPolygon; areaM2: number; bbox: BBox }
 const EARTH_RADIUS_M = 6_371_008.8;
 const ringAreaM2 = (ring: Ring) => Math.abs(ring.slice(0, -1).reduce((sum, [lng, lat], i) => {
   const next = ring[i + 1];
@@ -189,12 +192,12 @@ const safeUnion = (polygons: MultiPolygon[], label: string) => {
     return [] as MultiPolygon;
   }
 };
-const buildProvinceAreas = (cantons: CantonGeometry[]) => {
+export const buildProvinceAreas = (cantons: CantonGeometry[]) => {
   const groups = new Map<string, MultiPolygon[]>();
   for (const canton of cantons) groups.set(canton.province, [...(groups.get(canton.province) ?? []), cantonGeometry(canton)]);
   return new Map([...groups].map(([province, shapes]) => {
     const shape = safeUnion(shapes, province);
-    return [province, { shape, areaM2: multiAreaM2(shape) }];
+    return [province, { shape, areaM2: multiAreaM2(shape), bbox: shapeBox(shape) }];
   }));
 };
 const relevantAlertKey = (alerts: CapAlert[], now: number) => {
@@ -235,7 +238,7 @@ export function currentNotices(alerts: CapAlert[], cantons: CantonGeometry[], no
       const shape = capGeometry(zone.polygons);
       if (shape.invalid) console.warn(`[inamhi] Se descartaron ${shape.invalid} anillos CAP inválidos.`);
       const unionShape = safeUnion([shape.polygons], zone.name);
-      return { shape: unionShape, areaM2: multiAreaM2(unionShape) };
+      return { shape: unionShape, areaM2: multiAreaM2(unionShape), bbox: shapeBox(unionShape) };
     });
     const dates = (pick: (a: CapAlert) => string) => group.map(pick).sort();
     const latest = group.reduce((a, b) => (b.sent > a.sent ? b : a));
@@ -253,7 +256,8 @@ export function currentNotices(alerts: CapAlert[], cantons: CantonGeometry[], no
         const province = provinceAreas.get(p);
         if (!province || province.areaM2 <= 0) return false;
         return zoneShapes.some((zone) => {
-          if (!zone.areaM2) return false;
+          // El cruce exacto es lo más lento: primero se descarta por la caja
+          if (!zone.areaM2 || apart(province.bbox, zone.bbox)) return false;
           try {
             const area = multiAreaM2(polygonClipping.intersection(province.shape, zone.shape));
             return area / province.areaM2 >= 0.01 || area / zone.areaM2 >= 0.10;
