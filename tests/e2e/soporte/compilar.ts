@@ -3,10 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
-const bin = (name: string) => path.join(ROOT, 'node_modules/.bin', name);
-/** En Windows los binarios de npm son `.cmd`, que solo corren con shell, y un enlace a una carpeta pide permisos de administrador. */
 const WINDOWS = process.platform === 'win32';
 const CARPETAS = ['docs', 'public', 'portable'];
+const ENTRYPOINTS = {
+  vite: path.join(ROOT, 'node_modules/vite/bin/vite.js'),
+  esbuild: path.join(ROOT, 'node_modules/esbuild/bin/esbuild'),
+} as const;
 
 /**
  * Compila la web y el servidor como en Docker, en una carpeta temporal que se borra al terminar.
@@ -23,10 +25,12 @@ export default function compilar() {
   };
   try {
     const env = { ...process.env, NODE_ENV: 'production' };
-    const run = (name: string, args: string[]) =>
-      WINDOWS
-        ? execFileSync(`"${bin(name)}.cmd"`, args.map((a) => `"${a}"`), { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'], shell: true })
-        : execFileSync(bin(name), args, { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const run = (name: keyof typeof ENTRYPOINTS, args: string[]) =>
+      execFileSync(process.execPath, [ENTRYPOINTS[name], ...args], {
+        cwd: ROOT,
+        env,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
     run('vite', ['build', '--outDir', path.join(dir, 'dist'), '--logLevel', 'error']);
     run('esbuild', ['server.ts', '--bundle', '--platform=node', '--format=esm', '--packages=external', `--outfile=${path.join(dir, 'server.mjs')}`]);
     if (WINDOWS) {
