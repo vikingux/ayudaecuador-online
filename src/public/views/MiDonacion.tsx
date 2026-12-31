@@ -7,6 +7,7 @@ import { Button, ButtonLink, ChoiceGroup, ConsentCheck, Field, LoadError, Notice
 import { DonationStatus, destination } from '../DonationStatus';
 import LegalLine from '../LegalLine';
 import { forgetMine, keepMine, readMine, type DonationLabel } from '../myDonations';
+import { useRegisterDonation } from '../useRegisterDonation';
 
 const GOODS: NeedCategory[] = ['agua', 'alimentos', 'saneamiento', 'ropa', 'albergue', 'medicina', 'veterinaria'];
 const PER_SHEET = 6;
@@ -92,6 +93,7 @@ export default function MiDonacion() {
   const form = useRef<HTMLFormElement>(null);
   const list = useRef<HTMLHeadingElement>(null);
   const sending = useRef(false);
+  const register = useRegisterDonation();
   const clear = (key: keyof Errors) => setErrors(({ [key]: _, ...rest }) => rest);
 
   // Solo salen los centros que reciben eso en esa provincia.
@@ -137,24 +139,19 @@ export default function MiDonacion() {
     sending.current = true;
     setBusy(true);
     try {
-      const res = await fetch('/api/v1/donations', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          actor_type: 'persona', intent: 'donar_bienes', category, item_description: what.trim(), quantity: quantity.trim(),
-          origin_province: origin, target_center_slug: center,
-          balance_confirmed_at: centers?.find((c) => c.center_slug === center)?.balance?.confirmed_at,
-          donor_public: show === 'nombre', donor_name: show === 'nombre' ? name.trim() : '',
-          lopdp_consent_accepted: show === 'nombre' && consent,
-        }),
+      const { donation, status, error } = await register({
+        actor_type: 'persona', intent: 'donar_bienes', category, item_description: what.trim(), quantity: quantity.trim(),
+        origin_province: origin, target_center_slug: center,
+        balance_confirmed_at: centers?.find((c) => c.center_slug === center)?.balance?.confirmed_at,
+        donor_public: show === 'nombre', donor_name: show === 'nombre' ? name.trim() : '',
+        lopdp_consent_accepted: show === 'nombre' && consent,
       });
-      const body = await res.json().catch(() => null);
-      if (!res.ok || typeof body?.donation?.folio !== 'string') {
-        setFailure(body?.error || 'No pudimos crear tu QR.');
-        if (res.status === 409) setAttempt((n) => n + 1);
+      if (!donation) {
+        setFailure(error || 'No pudimos crear tu QR.');
+        if (status === 409) setAttempt((n) => n + 1);
         return;
       }
-      const made = { folio: body.donation.folio, what: `${what.trim()}: ${quantity.trim()}`, center: body.donation.target_center_name };
+      const made = { folio: donation.folio, what: `${what.trim()}: ${quantity.trim()}`, center: donation.target_center_name };
       setUnsaved(!keepMine(made));
       setMine((old) => [made, ...old]);
       setAdding(false);

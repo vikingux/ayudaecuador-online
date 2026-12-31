@@ -131,6 +131,7 @@ import {
   normalizeActorType,
   normalizeCategory,
   normalizeIntent,
+  previousDonation,
   transitionDonationStatus,
 } from './server/donationsStore.ts';
 import { readDonationBalances } from './server/donationBalances.ts';
@@ -1039,7 +1040,13 @@ app.get('/api/v1/openapi.json', (req, res) => {
         post: {
           summary: 'Registra intención/compromiso de empresa, organización o ciudadano con folio único DON-EC-...',
           security: [],
-          responses: { '201': { description: 'Lote registrado con folio y puntaje de prioridad' } },
+          parameters: [{ in: 'header', name: 'Idempotency-Key', required: false, schema: { type: 'string', pattern: '^[A-Za-z0-9_-]{16,128}$' } }],
+          responses: {
+            '200': { description: 'Reintento del mismo registro. Devuelve el folio original y deduplicated=true.' },
+            '201': { description: 'Lote registrado con folio y puntaje de prioridad' },
+            '409': { description: 'La clave ya se usó con otros datos o cambió el saldo de bodega.' },
+            '422': { description: 'Datos de donación o clave de reintento no válidos.' },
+          },
         },
       },
       '/api/v1/donations/{folio}/status': {
@@ -2628,7 +2635,34 @@ app.post('/api/v1/donations', async (req, res) => {
     return;
   }
 
+  const key = req.get('Idempotency-Key');
+  if (key !== undefined && !/^[A-Za-z0-9_-]{16,128}$/.test(key)) {
+    res.status(422).json({ error: 'La clave de reintento no es válida.' });
+    return;
+  }
+  const details = {
+    actor_type: actorType, donor_name: donorName, donor_public: donorPublic, donor_contact: donorContact,
+    intent, category, item_description: itemDescription, quantity,
+    origin_province: originProvince.slice(0, 80), target_center_slug: targetCenterSlug,
+  };
+  const consent = readConsent(body);
+  // El momento del consentimiento y la última consulta de saldo cambian entre envíos.
+  const creation = key ? {
+    keyHash: crypto.createHash('sha256').update(key).digest('hex'),
+    requestHash: crypto.createHash('sha256').update(JSON.stringify([key, details, !!consent])).digest('hex'),
+  } : undefined;
   const balances = await readDonationBalances(PUBLIC_ALL_CENTERS, category);
+  // Después del último await: dos solicitudes simultáneas no pueden crear el mismo intento.
+  // Un lote ya registrado se puede recuperar aunque el saldo haya cambiado o no esté disponible.
+  const previous = creation && previousDonation(creation);
+  if (previous === 'conflict') {
+    res.status(409).json({ error: 'Esta clave de reintento ya se usó para otra donación.' });
+    return;
+  }
+  if (previous) {
+    res.json({ donation: previous, deduplicated: true });
+    return;
+  }
   if (!balances) {
     res.status(503).json({ error: 'No se pudo consultar el saldo de bodega. Vuelve a intentarlo.' });
     return;
@@ -2639,20 +2673,7 @@ app.post('/api/v1/donations', async (req, res) => {
     res.status(409).json({ error: 'El saldo de bodega cambió o venció. Revisa el destino antes de continuar.' });
     return;
   }
-  const created = createDonationLot({
-    balances,
-    actor_type: actorType,
-    donor_name: donorName,
-    donor_public: donorPublic,
-    donor_contact: donorContact,
-    consent: readConsent(body),
-    intent,
-    category,
-    item_description: itemDescription,
-    quantity,
-    origin_province: originProvince.slice(0, 80),
-    target_center_slug: targetCenterSlug,
-  });
+  const created = createDonationLot({ ...details, balances, consent, creation });
 
   if ('error' in created) {
     res.status(422).json({ error: created.error });

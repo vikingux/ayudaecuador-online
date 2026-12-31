@@ -1012,18 +1012,40 @@ test('PUB-32 · Poner un QR en mi donación', async ({ page, app, abrir, otraPer
   await expect(page.getByText('Elige qué llevas.')).toBeVisible();
   await expect(page.getByRole('textbox', { name: /correo|teléfono|WhatsApp/i })).toHaveCount(0);
 
-  await page.getByRole('radio', { name: 'Agua segura' }).check();
-  await page.getByLabel('¿Qué va en la caja?').fill('Botellones inventados');
-  await page.getByLabel('¿Cuánto?').fill('3 cajas');
-  await page.getByLabel('¿De qué provincia sale?').selectOption('Pichincha');
-  await page.getByLabel('¿En qué provincia está el centro?').selectOption('Azuay');
-  await page.getByLabel('¿A qué centro la llevas?').selectOption({ index: 1 });
+  const llenar = async () => {
+    await page.getByRole('radio', { name: 'Agua segura' }).check();
+    await page.getByLabel('¿Qué va en la caja?').fill('Botellones inventados');
+    await page.getByLabel('¿Cuánto?').fill('3 cajas');
+    await page.getByLabel('¿De qué provincia sale?').selectOption('Pichincha');
+    await page.getByLabel('¿En qué provincia está el centro?').selectOption('Azuay');
+    await page.getByLabel('¿A qué centro la llevas?').selectOption({ index: 1 });
+  };
+  await llenar();
+  // El servidor guardó el lote, pero el teléfono perdió la respuesta.
+  let guardado = '';
+  await page.route('**/api/v1/donations', async route => {
+    const res = await route.fetch();
+    expect(res.status()).toBe(201);
+    guardado = (await res.json()).donation.folio;
+    await route.abort('connectionreset');
+  }, { times: 1 });
+  await page.getByRole('button', { name: 'Crear mi QR' }).click();
+  await expect(page.getByText(/No hay conexión. Inténtalo otra vez/)).toBeVisible();
   await page.getByRole('button', { name: 'Crear mi QR' }).click();
 
   const mia = page.getByRole('listitem', { name: /^Donación DON-EC-/ });
   await expect(mia.getByText('Todavía no llega')).toBeVisible();
   const folio = (await mia.getAttribute('aria-label'))!.replace('Donación ', '');
+  expect(folio).toBe(guardado);
+  const lotes = await app.api('GET', '/api/v1/donations', { rol: 'coordinator' });
+  expect(lotes.body.donations).toHaveLength(1);
   await expect(mia.getByRole('img', { name: `Código QR de ${folio}` })).toBeVisible();
+  await page.getByRole('button', { name: 'Crear otro QR' }).click();
+  await llenar();
+  await page.getByRole('button', { name: 'Crear mi QR' }).click();
+  await expect(mia).toHaveCount(2);
+  await expect(mia.first()).not.toHaveAttribute('aria-label', 'Donación ' + folio);
+  await mia.first().getByRole('button', { name: /^Quitar de este teléfono/ }).click();
   await page.reload();
   await expect(mia.getByRole('img', { name: `Código QR de ${folio}` })).toBeVisible();
 

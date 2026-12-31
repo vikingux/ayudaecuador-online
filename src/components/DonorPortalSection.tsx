@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Printer } from 'lucide-react';
 import QrDeliveryScanner from './QrDeliveryScanner';
+import { useRegisterDonation } from '../public/useRegisterDonation';
 import {
   balanceQuantity,
   DONATION_STATUS_LABELS,
@@ -98,6 +99,7 @@ export default function DonorPortalSection({
   const [matchesLoading, setMatchesLoading] = useState(false);
   const [matchesError, setMatchesError] = useState(false);
   const matchRequest = useRef<AbortController | null>(null);
+  const register = useRegisterDonation();
   const [submitLoading, setSubmitLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [createdLot, setCreatedLot] = useState<DonationLot | null>(null);
@@ -251,31 +253,26 @@ export default function DonorPortalSection({
 
     setSubmitLoading(true);
     try {
-      const res = await fetch('/api/v1/donations', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          actor_type: actorType,
-          donor_name: donorPublic ? donorName : '',
-          donor_public: donorPublic,
-          donor_contact: donorContact,
-          intent,
-          category,
-          item_description: itemDescription,
-          quantity,
-          origin_province: originProvince,
-          target_center_slug: selectedMatch.center_slug,
-          balance_confirmed_at: selectedMatch.balance?.confirmed_at,
-          lopdp_consent_accepted: consent,
-        }),
+      const { donation, status, error } = await register({
+        actor_type: actorType,
+        donor_name: donorPublic ? donorName : '',
+        donor_public: donorPublic,
+        donor_contact: donorContact,
+        intent,
+        category,
+        item_description: itemDescription,
+        quantity,
+        origin_province: originProvince,
+        target_center_slug: selectedMatch.center_slug,
+        balance_confirmed_at: selectedMatch.balance?.confirmed_at,
+        lopdp_consent_accepted: consent,
       });
-      const json = await res.json();
-      if (!res.ok) {
-        setFormError(json.error || 'No se pudo registrar la donación.');
-        if (res.status === 409 || res.status === 503) void loadMatches();
+      if (!donation) {
+        setFormError(error || 'No se pudo registrar la donación.');
+        if (status === 409 || status === 503) void loadMatches();
         return;
       }
-      setCreatedLot(json.donation as DonationLot);
+      setCreatedLot(donation);
       setItemDescription('');
       setQuantity('');
       setConsent(false);

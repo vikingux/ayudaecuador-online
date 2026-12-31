@@ -187,8 +187,8 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 
 - **Rol:** visitante
 - **Cubre:** `#mi-donacion`
-- **Pasos:** en «Quiero donar», tocar «Crear mi QR». Enviar vacío. Elegir agua, escribir qué y cuánto, la provincia de salida, la del centro y el centro, y dejar «Anónimo». Crear el QR, imprimir las etiquetas y recargar la página. Abrir el enlace del QR en otro teléfono, sin cuenta. Con el equipo, registrar la recepción y volver a mirar.
-- **Resultado esperado:** no pide cuenta, teléfono ni correo. Vacío, marca lo que falta. Solo salen centros de esa provincia que reciben agua. Sale el código QR con su folio y «Todavía no llega», y sigue ahí al recargar. En el papel salen seis etiquetas en una hoja, sin el resto de la app. Quien escanea ve a dónde va, sin saber quién la envió ni qué escribió. Cuando el centro la recibe, las dos personas ven «¡Llegó!».
+- **Pasos:** en «Quiero donar», tocar «Crear mi QR». Enviar vacío. Elegir agua, escribir qué y cuánto, la provincia de salida, la del centro y el centro, y dejar «Anónimo». Simular que se pierde la respuesta después de guardar el lote. Reintentar con los mismos datos. Crear otro QR idéntico a propósito, quitarlo de este teléfono, imprimir las etiquetas del primero y recargar la página. Abrir el enlace del QR en otro teléfono, sin cuenta. Con el equipo, registrar la recepción y volver a mirar.
+- **Resultado esperado:** no pide cuenta, teléfono ni correo. Vacío, marca lo que falta. Solo salen centros de esa provincia que reciben agua. Al reintentar aparece el QR con el folio original y el equipo ve un solo lote. «Crear otro QR» genera un folio distinto. El original dice «Todavía no llega» y sigue ahí al recargar. En el papel salen seis etiquetas en una hoja, sin el resto de la app. Quien escanea ve a dónde va, sin saber quién la envió ni qué escribió. Cuando el centro la recibe, las dos personas ven «¡Llegó!».
 
 ## PUB-20 · Consultar mi pedido en privado
 

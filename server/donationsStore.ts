@@ -24,7 +24,13 @@ import type { ConsentRecord } from './consent.ts';
 import { loadPersisted, savePersisted } from './persistence.ts';
 import { asText } from './plainText.ts';
 
+interface CreationAttempt {
+  keyHash: string;
+  requestHash: string;
+}
+
 interface InternalDonationLot extends DonationLot {
+  creation?: CreationAttempt;
   private_contact_enc: string;
   consent?: ConsentRecord;
   qr_confirmation?: NonNullable<DonationLot['qr_confirmation']> & {
@@ -277,7 +283,7 @@ const lotsStore: InternalDonationLot[] = [];
 const QR_HISTORY_NOTE = 'Recepción registrada por QR.';
 
 function toTeamLot(lot: InternalDonationLot): DonationLot {
-  const { private_contact_enc: _hidden, consent: _consent, ...rest } = lot;
+  const { private_contact_enc: _hidden, consent: _consent, creation: _creation, ...rest } = lot;
   return rest;
 }
 
@@ -319,6 +325,13 @@ export function listPublicDonationLots(filters?: {
     .map((lot) => (filters?.team?.(lot.target_center_slug) ? toTeamLot(lot) : toPublicLot(lot)));
 }
 
+// La clave pertenece al intento de alta, no a la recepción del QR ni al contenido de la caja.
+export function previousDonation(creation: CreationAttempt): DonationLot | 'conflict' | undefined {
+  const lot = lotsStore.find((entry) => entry.creation?.keyHash === creation.keyHash);
+  if (!lot) return;
+  return lot.creation?.requestHash === creation.requestHash ? toPublicLot(lot) : 'conflict';
+}
+
 export function getPublicDonationLot(folio: string): DonationLot | null {
   const clean = folio.trim().toUpperCase();
   const found = lotsStore.find((l) => l.folio === clean);
@@ -326,6 +339,7 @@ export function getPublicDonationLot(folio: string): DonationLot | null {
 }
 
 export function createDonationLot(input: {
+  creation?: CreationAttempt;
   balances?: DonationBalances;
   actor_type: DonorActorType;
   donor_name: string;
@@ -383,6 +397,7 @@ export function createDonationLot(input: {
     actor_type: input.actor_type,
     donor_name: input.donor_name || 'Anónimo',
     donor_public: input.donor_public === true && !!input.donor_name,
+    creation: input.creation,
     intent: input.intent,
     category: input.category,
     item_description: input.item_description,
