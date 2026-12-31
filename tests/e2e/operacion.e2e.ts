@@ -1,3 +1,5 @@
+import { mkdir, rmdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { expect, test, type Page } from './soporte/base.ts';
 import {
   CENTRO, crearCentro, crearDonacion, crearEnvioMuro, crearPedido, crearReporte, crearSolicitudCentro, crearSolicitudDatos, NOMBRE_CENTRO, pedidos, PRIVADO, publicarAyudaPorVencer,
@@ -244,7 +246,7 @@ test('OPE-08 · Publicar y retirar un aviso', async ({ page, abrir, entrar, otra
   await expect(main(visitante)).not.toContainText(titulo);
 });
 
-test('OPE-09 · Registrar una donación y confirmar que llegó', async ({ page, app, abrir, entrar, otraPersona }) => {
+test('OPE-09 · Registrar una donación y confirmar que llegó', async ({ page, app, abrir, entrar, otraPersona, vigilante }) => {
   await abrir('donaciones');
   await page.getByLabel('Detalle').fill('Agua embotellada inventada');
   await page.getByLabel('Cantidad').fill('12 cajas');
@@ -252,6 +254,14 @@ test('OPE-09 · Registrar una donación y confirmar que llegó', async ({ page, 
   await page.getByLabel('Correo o teléfono').fill(PRIVADO.contactoDonante);
   await page.getByLabel('Provincia de donde sale').selectOption('Pichincha');
   await page.getByLabel(/^Acepto que usen mis datos/).check();
+  const archivo = join(app.dir, 'datos', 'donations.json');
+  await mkdir(archivo, { recursive: true });
+  vigilante.permitir(/^503 POST \/api\/v1\/donations$/);
+  await page.getByRole('button', { name: 'Registrar donación' }).click();
+  await expect(page.getByText(/No se pudo guardar la donación/)).toBeVisible();
+  await expect(page.getByText(/Donación registrada: DON-EC-/)).toHaveCount(0);
+  await expect(page.getByLabel('Cantidad')).toHaveValue('12 cajas');
+  await rmdir(archivo);
   await page.getByRole('button', { name: 'Registrar donación' }).click();
   const aviso = page.getByText(/Donación registrada: DON-EC-/);
   await expect(aviso).toBeVisible();

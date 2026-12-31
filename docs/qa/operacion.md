@@ -53,8 +53,8 @@ Cómo se usan: [README](README.md).
 ## OPE-09 · Registrar una donación y confirmar que llegó
 
 - **Rol:** visitante y reportero de campo
-- **Pasos:** el visitante registra una donación. El reportero la busca, avanza su estado, abre la etiqueta QR y confirma la recepción con el folio.
-- **Resultado esperado:** sale un folio `DON-EC-…`. El equipo ve quién la recibió. La donación es pública solo cuando llega, sin el contacto del donante, sin el nombre de quien recibe y sin botones para cambiarla.
+- **Pasos:** simular un fallo de escritura al registrar una donación en el servidor de prueba. Restablecer el guardado y volver a enviarla. El reportero la busca, avanza su estado, abre la etiqueta QR y confirma la recepción con el folio.
+- **Resultado esperado:** si falla el guardado, se avisa al visitante y se conservan sus datos en el formulario sin mostrar un folio. Al reintentar sale un solo folio `DON-EC-…`. El equipo ve quién la recibió. La donación es pública solo cuando llega, sin el contacto del donante, sin el nombre de quien recibe y sin botones para cambiarla.
 
 ## OPE-10 · Confirmar una recepción sin señal
 

@@ -2655,7 +2655,7 @@ app.post('/api/v1/donations', async (req, res) => {
   });
 
   if ('error' in created) {
-    res.status(422).json({ error: created.error });
+    res.status(created.statusCode ?? 422).json({ error: created.error });
     return;
   }
 

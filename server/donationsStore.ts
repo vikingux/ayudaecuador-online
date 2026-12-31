@@ -19,7 +19,7 @@ import {
 import { normalizeOntologyText } from '../src/lib/humanitarianOntology.ts';
 import { publicCenters } from './centersStore.ts';
 import { getActiveValidatedEmergencies } from './editorialStore.ts';
-import { getOrCreateShortLink } from './shortLinksStore.ts';
+import { getOrCreateShortLink, getShortLink } from './shortLinksStore.ts';
 import type { ConsentRecord } from './consent.ts';
 import { loadPersisted, savePersisted } from './persistence.ts';
 import { asText } from './plainText.ts';
@@ -325,6 +325,24 @@ export function getPublicDonationLot(folio: string): DonationLot | null {
   return found ? toPublicLot(found) : null;
 }
 
+const donationCode = (folio: string) => `lot-${folio.toLowerCase()}`;
+
+// El lote guarda el código. Si la escritura de los enlaces se interrumpe, se puede reconstruir
+// al arrancar sin tocar enlaces existentes (incluidos los revocados) ni las URL anteriores.
+function ensureDonationLink(lot: InternalDonationLot) {
+  if (!/^DON-EC-\d{8}-[0-9A-F]{4}$/.test(lot.folio)) return;
+  const code = donationCode(lot.folio);
+  if (lot.short_url !== `/r/${code}` || getShortLink(code)) return;
+  getOrCreateShortLink({
+    kind: 'donation_lot',
+    target_key: lot.folio,
+    label: `Lote ${lot.folio} → ${lot.target_center_name}`,
+    canonical_path: `/#lote-${encodeURIComponent(lot.folio)}`,
+    actor_role: lot.actor_type,
+    preferred_code: code,
+  });
+}
+
 export function createDonationLot(input: {
   balances?: DonationBalances;
   actor_type: DonorActorType;
@@ -338,7 +356,7 @@ export function createDonationLot(input: {
   quantity: string;
   origin_province: string;
   target_center_slug: string;
-}): DonationLot | { error: string } {
+}): DonationLot | { error: string; statusCode?: number } {
   const center = publicCenters.find((c) => c.slug === input.target_center_slug);
   if (!center) {
     return { error: 'La entidad destino seleccionada no está en el directorio verificado.' };
@@ -364,19 +382,10 @@ export function createDonationLot(input: {
   // Con tope: si alguien llenara el día de donaciones falsas, el servidor no se queda buscando.
   for (let n = 0; n < 200 && !folio; n++) {
     const next = `DON-EC-${datePart}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
-    if (!used.has(next)) folio = next;
+    if (!used.has(next) && !getShortLink(donationCode(next))) folio = next;
   }
   if (!folio) return { error: 'Hoy ya no quedan códigos para donaciones. Inténtalo mañana.' };
   const now = new Date().toISOString();
-
-  const shortLink = getOrCreateShortLink({
-    kind: 'donation_lot',
-    target_key: folio,
-    label: `Lote ${folio} → ${center.name}`,
-    canonical_path: `/#lote-${encodeURIComponent(folio)}`,
-    actor_role: input.actor_type,
-    preferred_code: `lot-${folio}`,
-  });
 
   const record: InternalDonationLot = {
     folio,
@@ -394,7 +403,7 @@ export function createDonationLot(input: {
     priority_score: priorityScore,
     priority_reason: priorityReason,
     status: 'comprometido',
-    short_url: `/r/${shortLink.code}`,
+    short_url: `/r/${donationCode(folio)}`,
     created_at: now,
     updated_at: now,
     private_contact_enc: input.donor_contact ? encryptPrivateContact(input.donor_contact) : '',
@@ -408,8 +417,11 @@ export function createDonationLot(input: {
     ],
   };
 
+  if (!persistDonationsState([record, ...lotsStore])) {
+    return { error: 'No se pudo guardar la donación. Vuelve a intentarlo.', statusCode: 503 };
+  }
   lotsStore.unshift(record);
-  persistDonationsState();
+  ensureDonationLink(record);
   return toPublicLot(record);
 }
 
@@ -419,7 +431,8 @@ export function transitionDonationStatus(
   note?: string
 ): { lot?: DonationLot; error?: string; statusCode?: number } {
   const clean = folio.trim().toUpperCase();
-  const lot = lotsStore.find((l) => l.folio === clean);
+  const index = lotsStore.findIndex((l) => l.folio === clean);
+  const lot = lotsStore[index];
   if (!lot) {
     return { error: 'Folio de donación no encontrado.', statusCode: 404 };
   }
@@ -432,16 +445,19 @@ export function transitionDonationStatus(
   }
 
   const now = new Date().toISOString();
-  lot.status = nextStatus;
-  lot.updated_at = now;
-  lot.history.push({
+  const event = {
     status: nextStatus,
     timestamp: now,
     note: note?.trim().slice(0, 200) || `Estado actualizado a ${nextStatus.replace(/_/g, ' ')}.`,
-  });
-  persistDonationsState();
-
-  return { lot: toPublicLot(lot) };
+  };
+  const updated = { ...lot, status: nextStatus, updated_at: now, history: [...lot.history, event] };
+  const next = lotsStore.slice();
+  next[index] = updated;
+  if (!persistDonationsState(next)) {
+    return { error: 'No se pudo guardar el estado de la donación. Vuelve a intentarlo.', statusCode: 503 };
+  }
+  lotsStore[index] = updated;
+  return { lot: toPublicLot(updated) };
 }
 
 export function buildDonationQrShortUrl(folio: string, shortUrl: string): void {
@@ -459,9 +475,9 @@ interface DonationsPersistedState {
   qr_idempotency: Array<[string, string]>;
 }
 
-function persistDonationsState(): boolean {
+function persistDonationsState(lots = lotsStore): boolean {
   return savePersisted<DonationsPersistedState>('donations', {
-    lots: lotsStore,
+    lots,
     qr_idempotency: Array.from(qrIdempotencyMap.entries()),
   });
 }
@@ -470,7 +486,10 @@ const savedDonations = loadPersisted<DonationsPersistedState>('donations');
 if (savedDonations) {
   if (Array.isArray(savedDonations.lots)) {
     for (const lot of savedDonations.lots) {
-      if (lot && typeof lot.folio === 'string') lotsStore.push(lot);
+      if (lot && typeof lot.folio === 'string') {
+        lotsStore.push(lot);
+        ensureDonationLink(lot);
+      }
     }
   }
   if (Array.isArray(savedDonations.qr_idempotency)) {
