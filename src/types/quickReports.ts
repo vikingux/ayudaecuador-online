@@ -35,6 +35,8 @@ export interface QuickReport {
   longitude: number | null;
   photos: { key: string; type: string }[];
   status: QuickReportStatus;
+  /** Versión del registro, asignada por el servidor para evitar cambios sobre datos antiguos. */
+  revision: number;
   published_code: string | null;
   created_at: string;
   /** Cuándo se escribió, si esperó sin señal en el teléfono. */

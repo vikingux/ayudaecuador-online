@@ -27,6 +27,8 @@ const when = new Intl.DateTimeFormat('es-EC', {
 
 const STATUS_TONE: Record<QuickReportStatus, Tone> = { nuevo: 'danger', en_atencion: 'warn', resuelto: 'success' };
 
+class ReportConflict extends Error {}
+
 async function call(path: string, init: { method?: string; body?: unknown } = {}): Promise<any> {
   let res: Response;
   try {
@@ -40,7 +42,10 @@ async function call(path: string, init: { method?: string; body?: unknown } = {}
   }
   const body = res.status === 204 ? {} : await res.json().catch(() => ({}));
   if (res.status === 401 || res.status === 403) throw new Error('Tu sesión ya no permite ver estos reportes. Entra de nuevo.');
-  if (!res.ok) throw new Error(typeof body.error === 'string' ? body.error : 'No se pudo completar la acción.');
+  if (!res.ok) {
+    const message = typeof body.error === 'string' ? body.error : 'No se pudo completar la acción.';
+    throw res.status === 409 ? new ReportConflict(message) : new Error(message);
+  }
   return body;
 }
 
@@ -111,11 +116,13 @@ function usePlaces(reports: QuickReport[] | null) {
 }
 
 function ReportItem({
-  report: r, place, onChange, onDeleted, defaultOpen, canErase,
-}: { report: QuickReport; place: Located | null | undefined; canErase: boolean; defaultOpen?: boolean; onChange: (r: QuickReport) => void; onDeleted: () => void }) {
+  report: r, place, onChange, onDeleted, onConflict, defaultOpen, canErase, refreshKey,
+}: { report: QuickReport; place: Located | null | undefined; canErase: boolean; defaultOpen?: boolean; refreshKey: number; onChange: (r: QuickReport) => void; onDeleted: () => void; onConflict: (message: string) => void }) {
   const [busy, setBusy] = useState(false);
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => setConfirming(null), [refreshKey]);
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -123,11 +130,12 @@ function ReportItem({
     try {
       await action();
     } catch (err) {
-      setError((err as Error).message);
+      setConfirming(null);
+      if (err instanceof ReportConflict) onConflict(err.message);
+      else setError((err as Error).message);
+    } finally {
       setBusy(false);
-      return;
     }
-    setBusy(false);
   };
 
   const hasPoint = r.latitude !== null && r.longitude !== null;
@@ -135,7 +143,7 @@ function ReportItem({
   const mapQuery = hasPoint ? `${r.latitude},${r.longitude}` : `${where}, Ecuador`;
 
   const setStatus = (status: QuickReportStatus) => {
-    if (!busy && r.status !== status) void run(async () => onChange((await call(`/${r.id}`, { method: 'PATCH', body: { status } })).report));
+    if (!busy && r.status !== status) void run(async () => onChange((await call(`/${r.id}`, { method: 'PATCH', body: { status, expected_revision: r.revision } })).report));
   };
 
   return (
@@ -188,7 +196,7 @@ function ReportItem({
         <Choices label={`Estado del reporte ${r.id}`} options={STATUSES.map((id) => ({ id, label: STATUS_LABEL[id] }))} value={r.status} onChange={setStatus} />
       </div>
 
-      {confirming ? (
+      {confirming !== null ? (
         <div className="pub-field">
           <p>Úsalo solo si la persona pidió eliminar sus datos. Borra el pedido y sus fotos para siempre.</p>
           <Actions>
@@ -197,13 +205,13 @@ function ReportItem({
               autoFocus
               busy={busy}
               onClick={() => !busy && run(async () => {
-                await call(`/${r.id}`, { method: 'DELETE' });
+                await call(`/${r.id}`, { method: 'DELETE', body: { expected_revision: confirming } });
                 onDeleted();
               })}
             >
               Sí, borrar
             </Button>
-            <Button variant="quiet" onClick={() => setConfirming(false)}>Cancelar</Button>
+            <Button variant="quiet" onClick={() => setConfirming(null)}>Cancelar</Button>
           </Actions>
         </div>
       ) : (
@@ -212,7 +220,7 @@ function ReportItem({
             <Button
               variant="quiet"
               busy={busy}
-              onClick={() => !busy && run(async () => onChange((await call(`/${r.id}/publish`, { method: 'POST' })).report))}
+              onClick={() => !busy && run(async () => onChange((await call(`/${r.id}/publish`, { method: 'POST', body: { expected_revision: r.revision } })).report))}
               title="Envía solo el texto y el lugar. No incluye teléfono, fotos ni coordenadas."
             >
               Pasar a revisión pública
@@ -221,11 +229,11 @@ function ReportItem({
           <Button
             variant="quiet"
             busy={busy}
-            onClick={() => !busy && run(async () => onChange((await call(`/${r.id}`, { method: 'PATCH', body: { archived: !r.archived_at } })).report))}
+            onClick={() => !busy && run(async () => onChange((await call(`/${r.id}`, { method: 'PATCH', body: { archived: !r.archived_at, expected_revision: r.revision } })).report))}
           >
             {r.archived_at ? 'Recuperar' : 'Archivar'}
           </Button>
-          {canErase && r.archived_at && <Button variant="quiet" onClick={() => setConfirming(true)}>Borrar para siempre</Button>}
+          {canErase && r.archived_at && <Button variant="quiet" onClick={() => setConfirming(r.revision)}>Borrar para siempre</Button>}
         </Actions>
       )}
       {error && <p role="alert" className="pub-error">{error}</p>}
@@ -255,33 +263,44 @@ function Inbox({ canErase }: { canErase: boolean }) {
   const [reports, setReports] = useState<QuickReport[] | null>(null);
   const [unreadable, setUnreadable] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [conflict, setConflict] = useState<{ id: string; message: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState<Filter>('pendientes');
   const [canton, setCanton] = useState('');
   const [limit, setLimit] = useState(PAGE);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const loadRequest = useRef(0);
   const placeOf = usePlaces(reports);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (manual?: { conflict: typeof conflict }) => {
+    const request = ++loadRequest.current;
     setLoading(true);
     try {
       const body = await call('');
+      if (request !== loadRequest.current) return;
       setReports(body.reports);
       setUnreadable(body.unreadable);
       setError(null);
+      if (manual) {
+        setRefreshKey((key) => key + 1);
+        setConflict((current) => current === manual.conflict ? null : current);
+      }
     } catch (err) {
-      setError((err as Error).message);
+      if (request === loadRequest.current) setError((err as Error).message);
     } finally {
-      setLoading(false);
+      if (request === loadRequest.current) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void load();
     const timer = window.setInterval(() => document.hidden || void load(), 60_000);
-    window.addEventListener(HELP_ARRIVED, load);
+    const arrived = () => void load();
+    window.addEventListener(HELP_ARRIVED, arrived);
     return () => {
+      loadRequest.current++;
       window.clearInterval(timer);
-      window.removeEventListener(HELP_ARRIVED, load);
+      window.removeEventListener(HELP_ARRIVED, arrived);
     };
   }, [load]);
 
@@ -306,7 +325,7 @@ function Inbox({ canErase }: { canErase: boolean }) {
   return (
     <Section
       hint="Llegan desde el sitio público. Solo los ve coordinación."
-      actions={<Button variant="quiet" compact busy={loading} onClick={() => !loading && void load()}>{loading ? 'Actualizando…' : 'Actualizar'}</Button>}
+      actions={<Button variant="quiet" compact busy={loading} onClick={() => !loading && void load({ conflict })}>{loading ? 'Actualizando…' : 'Actualizar'}</Button>}
     >
       <Choices
         label="Filtrar reportes"
@@ -334,6 +353,7 @@ function Inbox({ canErase }: { canErase: boolean }) {
       )}
       <UnreadableNotice count={unreadable} />
       {error && (reports ? <p role="alert" className="pub-error">{error}</p> : <LoadError what="los pedidos" onRetry={() => void load()} />)}
+      {conflict && <p role="alert" className="pub-error">Pedido {conflict.id}: {conflict.message}</p>}
       {!reports && !error && <Skeleton />}
       {reports && !visible.length && (
         <Empty title={canton ? `${EMPTY[filter]} en esta zona` : EMPTY[filter]} />
@@ -346,9 +366,19 @@ function Inbox({ canErase }: { canErase: boolean }) {
               report={r}
               place={placeOf(r)}
               canErase={canErase}
+              refreshKey={refreshKey}
+              onConflict={(message) => setConflict({ id: r.id, message })}
               defaultOpen={i === 0 && filter === 'pendientes'}
-              onChange={(next) => setReports((old) => old?.map((x) => (x.id === next.id ? next : x)) ?? null)}
-              onDeleted={() => setReports((old) => old?.filter((x) => x.id !== r.id) ?? null)}
+              onChange={(next) => {
+                loadRequest.current++;
+                setLoading(false);
+                setReports((old) => old?.map((x) => (x.id === next.id && x.revision <= next.revision ? next : x)) ?? null);
+              }}
+              onDeleted={() => {
+                loadRequest.current++;
+                setLoading(false);
+                setReports((old) => old?.filter((x) => x.id !== r.id) ?? null);
+              }}
             />
           ))}
         </List>
