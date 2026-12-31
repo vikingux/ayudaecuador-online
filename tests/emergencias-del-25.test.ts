@@ -21,7 +21,7 @@ const ESPERADO: Record<string, [estado: string, canton: string]> = {
   'v-74': ['escalada', '1301'],
   'v-75': ['cerrada_total', '1308'],
   'v-76': ['vigente', '0806'],
-  'v-77': ['paso_parcial', '2401'],
+  'v-77': ['habilitada', '2401'],
   'v-78': ['cerrada_total', '2401'],
   'v-79': ['cerrada_total', '2401'],
   'v-80': ['vigente', '0801'],
@@ -112,10 +112,11 @@ describe('emergencias del 25 de diciembre', { timeout: 60000 }, () => {
     assert.ok(r.earlier![0].published_at < r.published_at);
   });
 
-  it('la vía de Chanduy dice que son obras y conserva el primer aviso', () => {
+  it('la vía de Chanduy sale habilitada y conserva los dos avisos anteriores', () => {
     const r = registros.get('v-77')!;
-    assert.doesNotMatch(r.title, /socavón/);
-    assert.match(r.summary, /no es un socavón/);
-    assert.deepEqual(r.earlier!.map((e) => e.source_name), ['Extra']);
+    assert.match(r.title, /^Paso habilitado/);
+    assert.match(r.summary, /Todos los carriles están abiertos/);
+    assert.deepEqual(r.earlier!.map((e) => e.source_name), ['El Universo', 'Extra']);
+    assert.ok(r.earlier!.every((e) => e.published_at < r.published_at));
   });
 });
