@@ -19,6 +19,8 @@ const DAYS = 3;
 const HOURS = (DAYS + 1) * 24;
 /** Más que esto en un día no es creíble: la respuesta se descarta. */
 const MAX_MM = 1_000;
+/** Open-Meteo a veces trae -0,03 mm, un resto de su cálculo: se cuenta como cero. De aquí para abajo ya es un error. */
+const MIN_MM = -1;
 const DAY_MS = 24 * 3_600_000;
 
 /** Ecuador continental está siempre en UTC-5, sin horario de verano. */
@@ -96,9 +98,9 @@ export function parseForecast(body: unknown, cantons: Canton[]): RainForecast['d
     const complete = place?.hourly_units?.precipitation === 'mm'
       && JSON.stringify(place.hourly.time) === JSON.stringify(times)
       && used.length === DAYS * 24
-      && used.every((v) => typeof v === 'number' && v >= 0);
+      && used.every((v) => typeof v === 'number' && v > MIN_MM);
     if (!complete) throw new Error('hay valores vacíos o ilegibles');
-    return used;
+    return used.map((v) => Math.max(v, 0));
   });
   const sum = (values: number[]) => values.reduce((total, v) => total + v, 0);
   return dates.map((date, day) => ({
