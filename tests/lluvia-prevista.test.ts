@@ -118,6 +118,12 @@ describe('en qué parte del día se espera más lluvia', () => {
     assert.deepEqual(manana.cantons[0].parts, [8, 0, 0, 0]);
   });
 
+  it('un resto negativo del cálculo cuenta como cero y no vacía el pronóstico', () => {
+    const [hoy] = leer((b) => { Object.assign(b[0].hourly.precipitation, { 2: -0.03, 3: -0.6, 4: 1 }); });
+    assert.equal(hoy.cantons[0].mm, 1);
+    assert.deepEqual(hoy.cantons[0].parts, [1, 0, 0, 0]);
+  });
+
   it('el total del día es de medianoche a medianoche de Ecuador y cuadra con sus partes', () => {
     // 40 mm de 23:00 a 24:00 de hoy, 25 de la madrugada de mañana y 5 de la última hora del tercer día
     const dias = leer((b) => {

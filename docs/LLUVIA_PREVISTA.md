@@ -12,7 +12,7 @@ En «Tu provincia» la app muestra cuánta lluvia se espera hoy y mañana en cad
 ## Cuándo no se muestra nada
 
 - Open-Meteo no responde y lo guardado ya tiene 4 horas. Tras un fallo se reintenta a los 15 minutos.
-- Falta un cantón, una hora o un valor, o llega un valor imposible.
+- Falta un cantón, una hora o un valor, o llega un valor imposible. Los restos negativos del cálculo, como -0,03 mm, cuentan como cero.
 - El teléfono se quedó sin conexión y el dato venció o cambió el día.
 
 ## En qué parte del día
