@@ -3,6 +3,12 @@ import type { PreviewCenter } from '../types/sitedeck';
 export const MTDH_2026_PDF_URL =
   'https://www.desarrollohumano.gob.ec/wp-content/uploads/2026/12/Puntos_de_Donacion_2026_FENOMENO_DEL_NINO_Lunes_a_Domingo_Horario_8_a_18_REGENERADO.pdf';
 
+/**
+ * Lo que el Gobierno dijo que reciben sus 53 puntos. El PDF solo trae la dirección y el horario; la lista salió en
+ * El Universo (20 de diciembre) y Teleamazonas (22 de diciembre). No agregar nada que no esté en una fuente.
+ */
+export const MTDH_2026_GOODS = ['Alimentos no perecibles', 'Agua', 'Botas', 'Repelente', 'Toldos', 'Bombas de agua'] as const;
+
 interface MtdhRow {
   slug: string;
   province: string;
@@ -100,12 +106,7 @@ export const OFFICIAL_MTDH_CENTERS: PreviewCenter[] = MTDH_ROWS.map((row) => ({
   ttl_hours: 48,
   emergency_types: ['inundaciones', 'deslizamientos'],
   accepted_types: ['agua', 'alimentos', 'saneamiento', 'ropa', 'albergue', 'medicina'],
-  accepted_items: [
-    'Agua embotellada sellada',
-    'Alimentos no perecibles (kits familiares)',
-    'Artículos de aseo, pañales y repelentes',
-    'Calzado, botas de caucho y zapatos',
-  ],
+  accepted_items: [...MTDH_2026_GOODS],
   needs: [],
   updates: [
     {

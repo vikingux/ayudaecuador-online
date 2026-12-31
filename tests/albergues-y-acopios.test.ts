@@ -5,7 +5,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { EL_NINO_2026_RECORDS, type CuratedTimelineRecord } from '../server/elNino2026Seed.ts';
 import { OFFICIAL_ASAMBLEA_CENTERS } from '../src/data/officialAsambleaCenters.ts';
-import { OFFICIAL_MTDH_CENTERS } from '../src/data/officialMtdhCenters.ts';
+import { MTDH_2026_GOODS, OFFICIAL_MTDH_CENTERS } from '../src/data/officialMtdhCenters.ts';
 import { asShelter } from '../src/public/help.ts';
 import type { Item } from '../src/public/data.ts';
 import { TEST_CURATOR_TOKEN, curatorTokenHeader, jsonFetch, startTestServer } from './helpers.ts';
@@ -65,6 +65,13 @@ describe('albergues y acopios de «Dónde hay ayuda»', { timeout: 60000 }, () =
         assert.ok(nuevas.filter((w) => conocidas.has(w)).length / nuevas.length < 0.7, `${r.id} ya es ${c.slug}`);
       }
     }
+  });
+
+  it('solo dice que un punto oficial recibe algo si lo dijo una fuente', () => {
+    assert.deepEqual([...MTDH_2026_GOODS], ['Alimentos no perecibles', 'Agua', 'Botas', 'Repelente', 'Toldos', 'Bombas de agua']);
+    for (const c of OFFICIAL_MTDH_CENTERS) assert.deepEqual(c.accepted_items, [...MTDH_2026_GOODS], c.slug);
+    // El afiche de la Asamblea no lo dice
+    for (const c of OFFICIAL_ASAMBLEA_CENTERS) assert.deepEqual(c.accepted_items, [], c.slug);
   });
 
   it('no trae teléfonos, correos ni cuentas en el texto', () => {

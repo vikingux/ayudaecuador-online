@@ -17,6 +17,12 @@ Estos son los lugares de `server/elNino2026Seed.ts` que recopiló Polimétrica, 
 - **Repetidos.** `merged_into` une dos reportes del mismo lugar: `a-30` es el mismo coliseo que `a-29`. El repetido queda en el historial del equipo y su fuente pasa al que se muestra.
 - **Sin datos personales.** No hay teléfonos, correos, cuentas ni nombres de personas.
 
+## Qué reciben los puntos oficiales
+
+- **Ministerio (53 puntos):** alimentos no perecibles, agua, botas, repelente, toldos y bombas de agua. El PDF oficial solo trae la dirección y el horario; la lista sale de [El Universo](https://www.eluniverso.com/politica/ejecutivo/gobierno-impulsa-campana-donacion-para-afectados-fenomeno-el-nino-donde-que-donar-nota/) (20 de diciembre) y [Teleamazonas](https://www.teleamazonas.com/actualidad/reportajes-24horas/gobierno-centro-acopio-damnificados-136694/) (22 de diciembre).
+- **Casas Legislativas (21 puntos):** su afiche no dice qué reciben, y la app avisa «no publicado, averigua antes de ir».
+- Lo que confirme el encargado de un centro reemplaza esta lista.
+
 ## Qué no se agregó
 
 - Los acopios que ya son puntos oficiales del MTDH o de la Asamblea (`src/data`) no se repiten. Tampoco los que ya estaban en el registro base.
