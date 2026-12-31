@@ -47,7 +47,7 @@ Por ejemplo:
 | --- | --- | --- |
 | v-05 | E15 | Su título |
 | v-13 | E15 | Su título |
-| v-15 | E582 | Su resumen y su dirección |
+| v-15 | E582 | Su título y su dirección |
 | v-22 | E20 | Su título |
 | v-43 | E15 | Su título |
 | v-50 | E15 | Su dirección |

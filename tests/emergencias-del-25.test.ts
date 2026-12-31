@@ -27,7 +27,7 @@ const ESPERADO: Record<string, [estado: string, canton: string]> = {
   'v-80': ['vigente', '0801'],
 };
 const registros = new Map(EL_NINO_2026_RECORDS.map((r) => [r.id, r]));
-const MEDIO: Record<string, string> = { 'v-43': 'Primicias', 'v-59': 'El Universo', 'v-74': 'Vistazo', 'v-75': 'El Telégrafo', 'v-77': 'El Universo', 'v-78': 'Extra', 'v-79': 'Extra' };
+const MEDIO: Record<string, string> = { 'v-43': 'Metro Ecuador', 'v-59': 'El Universo', 'v-74': 'Vistazo', 'v-75': 'El Telégrafo', 'v-77': 'El Universo', 'v-78': 'Extra', 'v-79': 'Extra' };
 const parroquias = (province: string) => {
   const mapa = path.resolve(import.meta.dirname, '../public/geo/parroquias', `${PROVINCES[province].code}.geojson`);
   return readBoundaries(JSON.parse(fs.readFileSync(mapa, 'utf8')).features).parishes;
@@ -99,7 +99,7 @@ describe('emergencias del 25 de diciembre', { timeout: 60000 }, () => {
   it('la «Y» del Salto – Chamanga pasa a cerrada y conserva el paso parcial de antes', () => {
     const r = registros.get('v-43')!;
     assert.match(r.title, /^Vía cerrada/);
-    assert.deepEqual(r.earlier!.map((e) => e.source_name), ['Vistazo', 'El Universo']);
+    assert.deepEqual(r.earlier!.map((e) => e.source_name), ['Primicias', 'Vistazo', 'El Universo']);
     assert.ok(r.earlier!.every((e) => e.published_at < r.published_at));
   });
 

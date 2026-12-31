@@ -30,7 +30,7 @@ describe('vías del feriado de Navidad', { timeout: 60000 }, () => {
   });
 
   it('la fuente que se muestra es el medio al que lleva el enlace', () => {
-    const medios: Record<string, string> = { 'www.vistazo.com': 'Vistazo', 'www.extra.ec': 'Extra', 'www.teleamazonas.com': 'Teleamazonas' };
+    const medios: Record<string, string> = { 'www.vistazo.com': 'Vistazo', 'www.extra.ec': 'Extra', 'www.teleamazonas.com': 'Teleamazonas', 'www.metroecuador.com.ec': 'Metro Ecuador' };
     for (const id of [...NUEVAS, ...ACTUALIZADAS]) {
       const r = vias.get(id)!;
       assert.equal(r.source_name, medios[new URL(r.source_uri).hostname], id);

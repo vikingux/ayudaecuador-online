@@ -23,16 +23,16 @@ describe('estado de las vías en la mañana del 24 de diciembre', { timeout: 600
     assert.doesNotMatch(aloag.title, /cerrada/i);
     assert.ok(aloag.alternate_route);
     assert.deepEqual(aloag.earlier!.map((e) => e.published_at), [
-      '2026-12-25T10:50:02-05:00', '2026-12-24T07:41:16-05:00', '2026-12-23T10:44:52-05:00', '2026-12-22T06:44:00-05:00',
+      '2026-12-25T13:08:40-05:00', '2026-12-25T10:50:02-05:00', '2026-12-24T07:41:16-05:00', '2026-12-23T10:44:52-05:00', '2026-12-22T06:44:00-05:00',
     ]);
   });
 
-  it('con el reporte del 25 ya no dice que solo pasan livianos y buses, y avisa del horario que no coincide', () => {
+  it('con el reporte del 28 pasan todos los vehículos, cada tipo en su horario', () => {
     const [aloag, nanegalito] = vias;
-    assert.match(aloag.published_at, /^2026-12-25T/);
+    assert.match(aloag.published_at, /^2026-12-28T/);
     assert.doesNotMatch(`${aloag.summary} ${aloag.items_or_capacity}`, /solo (vehículos )?livianos/i);
-    assert.match(aloag.operating_hours!, /Todos los vehículos: 06:00 a 12:00/);
-    assert.match(aloag.summary, /después de las 12:00, confirma/);
+    assert.match(aloag.operating_hours!, /Pesados: 06:00 a 12:00\. Livianos y buses: 12:00 a 18:00/);
+    assert.match(aloag.summary, /pesados de 06:00 a 12:00; livianos y buses de 12:00 a 18:00/);
     assert.match(nanegalito.published_at, /^2026-12-25T/);
   });
 

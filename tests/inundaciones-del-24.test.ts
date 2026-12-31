@@ -13,7 +13,7 @@ const GEO = path.resolve(import.meta.dirname, '..', 'public', 'geo', 'parroquias
 const parroquias = (provincia: string) =>
   readBoundaries(JSON.parse(fs.readFileSync(path.join(GEO, `${PROVINCES[provincia].code}.geojson`), 'utf8')).features).parishes;
 const ALERTAS = ['v-36', 'v-37', 'v-38'].map(registro);
-const SIGUEN_CERRADAS = ['v-05', 'v-15', 'v-17'].map(registro);
+const VIAS = ['v-05', 'v-15', 'v-17'].map(registro);
 
 describe('inundaciones y vías cerradas del 24 de diciembre', { timeout: 60000 }, () => {
   it('las alertas nacen el 24, sin punto en el mapa y sin pendientes', () => {
@@ -36,11 +36,19 @@ describe('inundaciones y vías cerradas del 24 de diciembre', { timeout: 60000 }
     }
   });
 
-  it('las tres vías siguen cerradas y lo que decían antes queda en su historial', () => {
-    for (const r of SIGUEN_CERRADAS) {
-      assert.equal(r.operational_status, 'cerrada_total', r.id);
-      assert.match(r.published_at, /^2026-12-24T/, r.id);
-      assert.match(r.earlier![0].published_at, /^2026-12-23T/, r.id);
+  it('la vía que sigue cerrada guarda lo que decía antes', () => {
+    const r = registro('v-17');
+    assert.equal(r.operational_status, 'cerrada_total');
+    assert.match(r.published_at, /^2026-12-24T/);
+    assert.match(r.earlier![0].published_at, /^2026-12-23T/);
+  });
+
+  it('las dos que ya tienen paso guardan el cierre del 24 y el del 23', () => {
+    for (const r of ['v-05', 'v-15'].map(registro)) {
+      assert.equal(r.operational_status, 'paso_parcial', r.id);
+      assert.match(r.earlier![0].published_at, /^2026-12-24T/, r.id);
+      assert.match(r.earlier![0].title, /^Vía cerrada/, r.id);
+      assert.match(r.earlier![1].published_at, /^2026-12-23T/, r.id);
     }
   });
 
@@ -49,7 +57,7 @@ describe('inundaciones y vías cerradas del 24 de diciembre', { timeout: 60000 }
     try {
       const { body } = await jsonFetch(`${server.baseUrl}/api/v1/intake?curation_state=aprobado`);
       const publicas = new Map((body.items as any[]).map((i) => [i.id, i]));
-      for (const r of [...ALERTAS, ...SIGUEN_CERRADAS]) {
+      for (const r of [...ALERTAS, ...VIAS]) {
         assert.equal(publicas.get(`in_seed_${r.id}`)?.operational_status, r.operational_status, r.id);
       }
     } finally {

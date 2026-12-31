@@ -89,7 +89,7 @@ function seedElNinoRoads(): InfrastructureReport[] {
     assigned: string | null;
   }> = [
     { seedId: 'v-03', folio: 'INF-EC-2026-V03', category: 'via_colapsada', urgency: 'critica', status: 'en_evaluacion', lat: -0.29397, lng: -79.06069, where: 'La fuente dice km 82 y 83. Marcamos esa zona contando desde Alóag.', assigned: 'ECU 911 Portoviejo / MIT' },
-    { seedId: 'v-05', folio: 'INF-EC-2026-V05', category: 'via_colapsada', urgency: 'critica', status: 'en_evaluacion', lat: -0.52299, lng: -80.43987, where: 'La fuente nombra el tramo San Vicente – Canoa. Marcamos la zona de Briceño.', assigned: 'Ministerio de Infraestructura y Transporte' },
+    { seedId: 'v-05', folio: 'INF-EC-2026-V05', category: 'via_colapsada', urgency: 'alta', status: 'en_evaluacion', lat: -0.52299, lng: -80.43987, where: 'La fuente nombra el tramo San Vicente – Canoa. Marcamos la zona de Briceño.', assigned: 'Ministerio de Infraestructura y Transporte' },
     { seedId: 'v-06', folio: 'INF-EC-2026-V06', category: 'via_colapsada', urgency: 'alta', status: 'en_evaluacion', lat: -2.02458, lng: -80.72030, where: 'La fuente dice «a la altura de Colonche», sin punto exacto.', assigned: 'ECU 911 Zonal 5-8' },
     { seedId: 'v-07', folio: 'INF-EC-2026-V07', category: 'via_colapsada', urgency: 'media', status: 'en_evaluacion', lat: -1.81866, lng: -79.12828, where: 'La fuente nombra Huilluloma, entre San Miguel y Balsapamba, sin punto exacto.', assigned: 'Ministerio de Infraestructura y Transporte' },
     { seedId: 'v-10', folio: 'INF-EC-2026-V10', category: 'puente_afectado', urgency: 'alta', status: 'reportado', lat: -1.84484, lng: -79.54795, where: 'La fuente nombra la vía Babahoyo – Jujan, sin punto exacto.', assigned: 'ECU 911 / SNGR Los Ríos' },
