@@ -181,6 +181,7 @@ function urgencyLabel(urgency: string): string {
 
 function statusLabel(status: string): string {
   if (status === 'activo') return 'Activo';
+  if (status === 'por_confirmar') return 'Por confirmar';
   if (status === 'saturado') return 'Lleno';
   return 'Cerrado por ahora';
 }
@@ -438,7 +439,7 @@ export default function LndReportBuilder({ centers, onOpenVerification }: LndRep
 
           lines.push(`@claim ${c.slug}`);
           lines.push(`text: ${c.name} (${c.province} / ${c.canton}) — ${statusLabel(c.operational_status)}.`);
-          lines.push('certainty: Verified');
+          lines.push(`certainty: ${c.confirmation_status === 'por_confirmar' ? 'Quarantined' : 'Verified'}`);
           lines.push('source: ayudaecuador-online');
           if (hasField('slug')) lines.push(`slug: ${c.slug}`);
           if (hasField('sector')) lines.push(`sector: ${c.sector}`);
@@ -788,6 +789,7 @@ export default function LndReportBuilder({ centers, onOpenVerification }: LndRep
             <SelectField label="Estado del centro" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
               <option value="">Todos</option>
               <option value="activo">Activo</option>
+              <option value="por_confirmar">Por confirmar</option>
               <option value="saturado">Lleno</option>
               <option value="cerrado_temporal">Cerrado por ahora</option>
             </SelectField>

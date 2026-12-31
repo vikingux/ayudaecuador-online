@@ -223,10 +223,12 @@ describe('centros: solicitudes, cambios y avisos se guardan', { timeout: 60000 }
   });
 
   it('si no se puede guardar, lo dice y no cambia nada', async () => {
+    const before = (await centers()).find((c) => c.slug === other)!;
     await withoutDisk(async () => {
       const failed = await call('PATCH', `/api/v1/centers/${other}`, { operational_status: 'cerrado_temporal' }, 'coordinator');
       assert.equal(failed.status, 503);
     });
-    assert.equal((await centers()).find((c) => c.slug === other)!.operational_status, 'activo');
+    const { operational_status, last_confirmed_at } = (await centers()).find((c) => c.slug === other)!;
+    assert.deepEqual([operational_status, last_confirmed_at], [before.operational_status, before.last_confirmed_at]);
   });
 });

@@ -3,6 +3,7 @@ import type { Tone } from './ui/admin';
 
 export const CENTER_STATUS: Record<PreviewCenter['operational_status'], [string, Tone]> = {
   activo: ['Activo', 'success'],
+  por_confirmar: ['Por confirmar', 'warn'],
   casi_lleno: ['Casi lleno', 'warn'],
   saturado: ['Lleno', 'warn'],
   reubicado: ['Se movió', 'warn'],

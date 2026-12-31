@@ -77,6 +77,7 @@ export default function MapDetailModal({
           <Facts
             items={[
               ['Estado', statusWords && <Status tone={statusWords[1]}>{statusWords[0]}</Status>],
+              ['Qué se comprobó', subject.center.confirmation_note],
               ['Dirección', `${subject.center.address_line}. ${canton}, ${province}`],
               ['Horario', subject.center.operating_hours],
               ['Puede recibir', { alta: 'Mucho', media: 'Lo normal', limitada: 'Poco' }[subject.center.capacity_level] ?? subject.center.capacity_level],

@@ -79,6 +79,9 @@ const MTDH_ROWS: MtdhRow[] = [
   { slug: 'mtdh-manabi-manta-los-esteros', province: 'Manabí', district: 'Distrito Tipo A Manta', city: 'Manta', parish: 'Los Esteros', address: 'Barrio San Agustín y calle Oliva Miranda, Espacio Integral Familiar (MIES). Código: 28M2+V6P', lat: -0.96537, lng: -80.6995 },
 ];
 
+/** La página del Ministerio seguía enlazando este PDF y las 53 direcciones coincidían. En el servidor se revisa cada día (server/officialListCheck.ts). */
+export const MTDH_LIST_CHECKED_AT = '2026-12-27T17:50:00-05:00';
+
 export const OFFICIAL_MTDH_CENTERS: PreviewCenter[] = MTDH_ROWS.map((row) => ({
   slug: row.slug,
   name: `Punto oficial MTDH en ${row.city}${row.parish === row.city ? '' : `, ${row.parish}`}`,
@@ -96,8 +99,9 @@ export const OFFICIAL_MTDH_CENTERS: PreviewCenter[] = MTDH_ROWS.map((row) => ({
   official_source_url: MTDH_2026_PDF_URL,
   source_label: 'PDF Oficial MTDH 2026',
   verification_tier: 'oficial',
-  last_confirmed_at: '2026-12-22T09:30:00-05:00',
+  last_confirmed_at: MTDH_LIST_CHECKED_AT,
   ttl_hours: 48,
+  confirmation_basis: 'lista_institucional',
   emergency_types: ['inundaciones', 'deslizamientos'],
   accepted_types: ['agua', 'alimentos', 'saneamiento', 'ropa', 'albergue', 'medicina'],
   accepted_items: [

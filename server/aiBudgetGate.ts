@@ -140,7 +140,7 @@ export function triageCitizenQueryByRules(query: string, centers: PreviewCenter[
   const coastalSet = new Set(['Guayas', 'Manabí', 'Esmeraldas', 'El Oro', 'Santa Elena', 'Los Ríos']);
 
   const scored = centers
-    .filter((c) => c.operational_status === 'activo')
+    .filter((c) => c.operational_status === 'activo' || c.operational_status === 'por_confirmar')
     .map((c) => {
       let score = 0;
       if (matchedProvinces.includes(c.province)) score += 35;
@@ -164,10 +164,10 @@ export function triageCitizenQueryByRules(query: string, centers: PreviewCenter[
 
   return {
     answer: top.length
-      ? `Priorizando centros públicos oficiales activos, puedes dirigir tu aporte a: ${top
-          .map((c) => `${c.name} (${c.province})`)
+      ? `Priorizando centros públicos oficiales, puedes dirigir tu aporte a: ${top
+          .map((c) => `${c.name} (${c.province}${c.operational_status === 'por_confirmar' ? ', por confirmar' : ''})`)
           .join('; ')}.`
-      : 'No se encontraron centros activos con ese criterio; revisa los puntos oficiales MTDH y Casas Legislativas en el mapa.',
+      : 'No se encontraron centros abiertos con ese criterio; revisa los puntos oficiales MTDH y Casas Legislativas en el mapa.',
     recommended_slugs: top.map((c) => c.slug),
     practical_tip:
       'Entrega insumos sellados y con fecha vigente; al llegar genera o escanea el código QR interno (/r/...) para dejar constancia verificable.',

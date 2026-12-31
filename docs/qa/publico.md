@@ -46,7 +46,7 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 - **Rol:** visitante
 - **Cubre:** `#donar`
 - **Pasos:** abrir «Quiero donar». Elegir una provincia. Volver a todo el país y pulsar «Cerca de mí».
-- **Resultado esperado:** la lista muestra solo centros de esa provincia, con su dirección. «Cerca de mí» ordena por distancia.
+- **Resultado esperado:** la lista muestra solo centros de esa provincia, con su dirección. Un centro sin confirmación vigente sigue en la lista, con «Por confirmar» y la nota de qué se comprobó. «Cerca de mí» ordena por distancia.
 
 ## PUB-08 · Mapa y sus capas
 

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronDown, CircleSlash, Navigation, TriangleAlert } from 'lucide-react';
-import { distanceKm, formatAge, formatDay, formatKm, formatWhen, isOld, type Item, type Point } from './data';
+import { distanceKm, formatAge, formatDay, formatKm, formatWhen, isOld, stateOf, type Item, type Point } from './data';
 import { shelterKind, shelterName } from './shelterLook';
 import { helpWords } from '../types/centerHelp';
 import { Button, ButtonLink, OutLink } from './design/ui';
@@ -12,6 +12,7 @@ function Detail({ item: i, actionsEnabled, warnOld }: { item: Item; actionsEnabl
       {i.dated && i.city && <p>{i.sub}</p>}
       {i.text && <p>{i.text}</p>}
       {i.facts.map(([label, value]) => <p key={label}><strong>{label}:</strong> {value}</p>)}
+      {i.checked && <p>{i.checked}</p>}
       {i.at && (
         <p className="pub-item__meta">
           Dato de {formatAge(i.at)}{!dated && <> ({formatWhen(i.at).toLowerCase()})</>}.{!warnOld && isOld(i) && ' Puede haber cambiado.'}
@@ -30,14 +31,15 @@ function Detail({ item: i, actionsEnabled, warnOld }: { item: Item; actionsEnabl
 }
 
 function Summary({ item: i, from, chevron, warnOld }: { item: Item; from: Point | null; chevron?: ReactNode; warnOld: boolean }) {
-  const Icon = i.state?.tone === 'danger' ? CircleSlash : TriangleAlert;
+  const state = stateOf(i);
+  const Icon = state?.tone === 'danger' ? CircleSlash : TriangleAlert;
   return (
     <>
       <span className="pub-item__text">
         <span className="pub-item__title">{i.title}</span>
-        {i.state && (
-          <span className={`pub-state pub-state--${i.state.tone}`}>
-            <Icon size={20} strokeWidth={2.5} aria-hidden="true" /> {i.state.label}
+        {state && (
+          <span className={`pub-state pub-state--${state.tone}`}>
+            <Icon size={20} strokeWidth={2.5} aria-hidden="true" /> {state.label}
           </span>
         )}
         {i.gives && <span className="pub-item__gives">{helpWords(i.gives)}</span>}

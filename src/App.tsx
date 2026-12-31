@@ -22,6 +22,7 @@ import { readCuratorSession } from './lib/curatorSession';
 import './public/design/tokens.css';
 import './public/design/components.css';
 import { useUiPreferences } from './context/UiPreferencesContext';
+import { publishCenters } from './lib/centerConfirmation';
 import { OFFICIAL_ASAMBLEA_CENTERS } from './data/officialAsambleaCenters';
 import { OFFICIAL_MTDH_CENTERS } from './data/officialMtdhCenters';
 import {
@@ -168,10 +169,10 @@ export default function App() {
 
   // Only real verified official public centers (zero fabricated sample data).
   const [centers, setCenters] = useState<PreviewCenter[]>(() =>
-    sortCentersByHierarchy([
+    sortCentersByHierarchy(publishCenters([
       ...OFFICIAL_MTDH_CENTERS,
       ...OFFICIAL_ASAMBLEA_CENTERS,
-    ])
+    ]))
   );
   const [infraReports, setInfraReports] = useState<InfrastructureReport[]>([]);
   const [helpCenter, setHelpCenter] = useState<string>();

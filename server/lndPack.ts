@@ -77,6 +77,8 @@ export function buildLndCentersFeed(centers: PreviewCenter[], cutoff: string): s
       `source_uri: ${center.official_source_url || 'https://app.ayudaecuador.online/#centro-' + claimId}`,
       `last_confirmed_at: ${confirmedAt}`,
       `ttl_hours: ${center.ttl_hours || 48}`,
+      ...(center.confirmation_status ? [`confirmation_status: ${center.confirmation_status}`] : []),
+      ...(center.confirmation_basis ? [`confirmation_basis: ${center.confirmation_basis}`] : []),
       `emergency_types: ${center.emergency_types.join(', ')}`,
       `accepted_types: ${center.accepted_types.join(', ')}`,
       ...(center.accepted_items?.length ? [`accepted_items: ${center.accepted_items.join('; ')}`] : []),
@@ -87,7 +89,7 @@ export function buildLndCentersFeed(centers: PreviewCenter[], cutoff: string): s
 
     lines.push(`@claim ${claimId}`);
     lines.push(oneLine(`text: ${summaryText}`));
-    lines.push('certainty: Verified');
+    lines.push(`certainty: ${center.confirmation_status === 'por_confirmar' ? 'Quarantined' : 'Verified'}`);
     lines.push('source: ayudaecuador-online');
     lines.push(`hash: ${hash}`);
     for (const line of bodyLines) lines.push(line);
@@ -140,6 +142,8 @@ export function buildOfflinePackLnd(input: {
       `horario: ${c.operating_hours}`,
       `last_confirmed_at: ${confirmedAt}`,
       `ttl_horas: ${c.ttl_hours || 48}`,
+      ...(c.confirmation_status ? [`confirmacion: ${c.confirmation_status}`] : []),
+      ...(c.confirmation_basis ? [`base_confirmacion: ${c.confirmation_basis}`] : []),
       `acepta: ${c.accepted_types.join(', ')}`,
       ...(c.accepted_items?.length ? [`articulos_aceptados: ${c.accepted_items.join('; ')}`] : []),
       `necesidades: ${needsSummary || 'Sin pedidos publicados. Confirmar con el centro.'}`,

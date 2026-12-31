@@ -1,5 +1,5 @@
 import { Fragment, useState, type ReactNode } from 'react';
-import { ChevronDown, ExternalLink, MapPin, Navigation, RefreshCw } from 'lucide-react';
+import { ChevronDown, ExternalLink, MapPin, Navigation, RefreshCw, TriangleAlert } from 'lucide-react';
 import { SkeletonLine } from '../shell/ListSkeleton';
 import type { FeedStatus } from '../../hooks/useSituation';
 import {
@@ -389,6 +389,7 @@ export function PointList({ points, onOpen }: { points: ListedPoint[]; onOpen: (
           >
             <div className="flex-1 space-y-1.5">
               <h3 className="pub-item__title">{center.name}</h3>
+              {center.operational_status === 'por_confirmar' && <p className="pub-state pub-state--warn"><TriangleAlert size={20} strokeWidth={2.5} aria-hidden="true" /> Por confirmar</p>}
               <p className="flex items-start gap-2 text-[var(--ink-secondary)]">
                 <MapPin className="mt-1.5 size-4 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
                 <span>

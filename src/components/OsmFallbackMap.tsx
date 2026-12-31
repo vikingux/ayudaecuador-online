@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import * as L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { PreviewCenter } from '../types/sitedeck';
-import { openNeeds } from './centerWords';
+import { CENTER_STATUS, openNeeds } from './centerWords';
 import { INFRA_CATEGORY_LABELS, type InfrastructureReport } from './InfrastructureReportsPanel';
 import { directionsUrl, roadStaleNotice } from '../lib/situation';
 import { centerPinPalette, centerZoom, type CenterPinPalette } from '../lib/osmFallback';
@@ -91,7 +91,7 @@ function buildCenterPopup(
   root.style.cssText = 'max-width:260px;margin:0;color:#1c1917;line-height:1.35;';
 
   const meta = document.createElement('div');
-  meta.textContent = `${center.province} · ${center.canton} · ${center.operational_status}`;
+  meta.textContent = `${center.province} · ${center.canton} · ${CENTER_STATUS[center.operational_status]?.[0] ?? center.operational_status}`;
   meta.style.cssText = 'font-size:11px;font-weight:500;color:#78716c;';
 
   const title = document.createElement('div');

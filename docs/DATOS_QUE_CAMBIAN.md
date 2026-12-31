@@ -29,6 +29,8 @@ Son los plazos que ya usa la curación (`TTL_BY_CATEGORY`, en `server/intakeStor
 | Pedido | 12 horas | Llegó la ayuda o ahora falta otra cosa |
 | Albergue y acopio | 48 horas | Se llena, cierra, se muda o cambia lo que recibe |
 
+Un centro oficial de acopio que pasa ese plazo deja de salir como «activo» y dice «Por confirmar»: [Centros por confirmar](CENTROS_POR_CONFIRMAR.md).
+
 ## Por dónde actualizar
 
 | Cambio | Camino | Por qué |

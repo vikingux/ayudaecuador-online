@@ -297,9 +297,10 @@ function CenterEditor({ initialSlug, centers, isManager, assigns, busy, run }: {
             <Choices
               label="Estado del centro"
               options={(['activo', 'saturado', 'cerrado_temporal'] as const).map((id) => ({ id, label: CENTER_STATUS[id][0] }))}
-              value={center.operational_status as 'activo'}
+              value={(center.confirmation_basis === 'centro_o_equipo' ? center.operational_status : '') as 'activo'}
               onChange={(next) => void run(() => patch({ operational_status: next }), `Guardado: ${CENTER_STATUS[next][0].toLowerCase()}.`)}
             />
+            {(center.confirmation_basis !== 'centro_o_equipo' || center.confirmation_status === 'por_confirmar') && <p className="pub-soft">Por confirmar: elige cómo está hoy.</p>}
           </div>
         </Fields>
       </Section>

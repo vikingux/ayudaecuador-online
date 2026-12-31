@@ -3,6 +3,7 @@ import '../../index.css';
 import CitizenHome from '../../components/home/CitizenHome';
 import { OFFICIAL_ASAMBLEA_CENTERS } from '../../data/officialAsambleaCenters';
 import { OFFICIAL_MTDH_CENTERS } from '../../data/officialMtdhCenters';
+import { publishCenters } from '../../lib/centerConfirmation';
 import type { PreviewCenter } from '../../types/sitedeck';
 import { useApi } from '../data';
 
@@ -24,7 +25,7 @@ export default function Provincia({ province, onProvince }: { province: string; 
   return (
     <div ref={root} className="pub adm adm-embed">
       <CitizenHome
-        centers={data?.length ? data : BUNDLED}
+        centers={publishCenters(data?.length ? data : BUNDLED)}
         province={province}
         onProvinceChange={onProvince}
         onDonate={() => go('donar')}
