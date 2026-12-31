@@ -50,6 +50,16 @@ Catorce registros nuevos de vías y alertas: nueve de El Universo (14:09, 16:31,
 - **Albergues.** El COE Nacional nombró uno, `a-43`. Va sin punto porque OpenStreetMap tiene dos escuelas con ese nombre, a unos 300 metros. El boletín 61 nombró el segundo, `a-44`; va sin punto porque la escuela no está en OpenStreetMap. El de Atacames, `a-75`, se conoció el 26 (abajo).
 - **`v-64` y `v-68` hablan de tramos vecinos.** Al reabrir, hay que revisar los dos.
 
+## Súa, 28 de diciembre
+
+| Registro | Qué dice | Estado |
+|---|---|---|
+| `v-64` | E15 Súa – Same: ya hay paso | `paso_parcial` |
+| `v-68` | E15 Atacames – Súa y el bypass | `cerrada_total` |
+
+- **De quién es el dato.** `v-64`, del Ministerio de Infraestructura, en El Comercio (28, 11:58). `v-68`, de la Alcaldía de Muisne (comunicado del 27), en Extra (28, 10:16).
+- **Por confirmar.** Same – Tonchigüe, Tacusa – El Porvenir y el bypass de Súa. Ninguna nota dice que estén abiertos.
+
 ## Manabí, corte de la noche
 
 Los comprueba `tests/emergencias-del-25.test.ts`.
