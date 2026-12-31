@@ -829,6 +829,11 @@ test('PUB-17 · Saber cómo funciona «Dónde hay ayuda»', async ({ page, app, 
   const explica = page.getByRole('region', { name: 'Cómo funciona esta lista' });
   await expect(explica).toContainText('No los publica cualquiera');
   await expect(explica).toContainText('36 horas');
+  // El bono se consulta en la página del Ministerio: aquí nunca se escribe la cédula
+  const bono = page.getByRole('region', { name: '¿Perdiste cosas por la lluvia?' });
+  await expect(bono).toContainText('consultar es gratis');
+  await expect(bono.getByRole('link', { name: /^Consultar en el Ministerio/ })).toHaveAttribute('href', 'https://siimtdh.trabajo.gob.ec/public/bono-contingencia');
+  await expect(bono.getByRole('textbox')).toHaveCount(0);
   const agregar = page.getByRole('region', { name: '¿Tu centro entrega ayuda?' });
   await expect(agregar.getByRole('listitem')).toHaveCount(3);
   // El paso 3 se llama igual en el panel.

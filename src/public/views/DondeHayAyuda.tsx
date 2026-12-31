@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ButtonLink, LoadError, Skeleton } from '../design/ui';
+import { ButtonLink, LoadError, OutLink, Skeleton } from '../design/ui';
 import { useReviewed } from '../data';
 import { pickHelp, useHelp } from '../help';
 import { ItemList } from '../ItemList';
@@ -11,6 +11,9 @@ import { ReviewedStatus } from '../ReviewedStatus';
 import type { Near } from '../PublicApp';
 import { HELP_HOURS, HELP_TYPES, type HelpType } from '../../types/centerHelp';
 import { ECUADOR_PROVINCES } from '../../types/sitedeck';
+
+/** Consulta oficial: la enlaza la portada de desarrollohumano.gob.ec. La cédula se escribe allá, nunca aquí. */
+const BONO_URL = 'https://siimtdh.trabajo.gob.ec/public/bono-contingencia';
 
 const OPTIONS: { id: HelpType | ''; label: string; title: string; none: string }[] = [
   { id: '', label: 'Todo', title: 'Lugares a donde puedes ir', none: '' },
@@ -132,6 +135,17 @@ export default function DondeHayAyuda({ near }: { near: Near }) {
               <div><ButtonLink href="#ayuda">Pedir ayuda</ButtonLink></div>
             </div>
           )}
+        </section>
+
+        <section className="pub-stack" aria-labelledby="ayuda-bono">
+          <h2 className="pub-h2" id="ayuda-bono">¿Perdiste cosas por la lluvia?</h2>
+          <p className="pub-prose">Revisa con tu cédula si tienes el Bono de Contingencia, de unos 305 dólares. Lo da el Gobierno una sola vez y consultar es gratis.</p>
+          <ul className="pub-notes">
+            <li><strong>Dónde se cobra.</strong> En BanEcuador y Banco del Pacífico.</li>
+            <li><strong>Si no sales en la lista.</strong> Pregunta en la unidad de Gestión de Riesgos de tu municipio.</li>
+            <li><strong>No le pagues a nadie.</strong> El trámite no tiene costo.</li>
+          </ul>
+          <p><OutLink href={BONO_URL}>Consultar en el Ministerio</OutLink></p>
         </section>
 
         <section className="pub-stack" aria-labelledby="ayuda-como">
