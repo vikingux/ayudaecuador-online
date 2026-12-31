@@ -67,6 +67,8 @@ describe('lectura de la respuesta', () => {
     assert.equal(url.searchParams.get('longitude')!.split(',').length, 222);
     assert.equal(url.searchParams.get('timezone'), 'America/Guayaquil');
     assert.equal(url.searchParams.get('models'), 'ecmwf_ifs025');
+    assert.equal(url.searchParams.get('hourly'), 'precipitation');
+    assert.equal(url.searchParams.get('daily'), null);
   });
 
   it('une cada valor con su cantón por el orden', () => {
@@ -84,15 +86,21 @@ describe('lectura de la respuesta', () => {
     ]);
   });
 
-  it('con un cantón, un día o un valor de menos no se lee nada', () => {
+  it('con un cantón, una hora o un valor de menos no se lee nada', () => {
     assert.throws(() => leer((b) => b.slice(1)));
     assert.throws(() => leer((b) => b[0]));
     assert.throws(() => leer(() => ({ error: true })));
     for (const malo of [null, -1, 5000, '3']) {
-      assert.throws(() => leer((b) => { b[40].daily.precipitation_sum[1] = malo; return b; }), `${malo}`);
+      assert.throws(() => leer((b) => { b[40].hourly.precipitation[30] = malo; return b; }), `${malo}`);
     }
-    assert.throws(() => leer((b) => { b[40].daily.time = b[40].daily.time.slice(1); return b; }));
-    assert.throws(() => leer((b) => { b[40].daily_units.precipitation_sum = 'inch'; return b; }));
+    const daños: ((p: any) => void)[] = [
+      (p) => { delete p.hourly; }, (p) => { p.hourly.precipitation.pop(); }, (p) => { p.hourly.time = p.hourly.time.slice(1); },
+      (p) => { p.hourly_units.precipitation = 'inch'; }, (p) => { p.hourly.time[0] = '2026-12-24T00:00'; },
+    ];
+    for (const daño of daños) for (const i of [0, 40]) assert.throws(() => leer((b) => { daño(b[i]); return b; }), `${daño} en ${i}`);
+    // Todos los lugares con el mismo hueco, o en hora UTC, tampoco
+    assert.throws(() => leer((b) => { for (const p of b) p.hourly.time[5] = p.hourly.time[4]; return b; }));
+    assert.throws(() => leer((b) => { for (const p of b) p.hourly.time = p.hourly.time.map((t: string) => t.replace('T0', 'T1')); return b; }));
   });
 });
 
@@ -110,17 +118,22 @@ describe('en qué parte del día se espera más lluvia', () => {
     assert.deepEqual(manana.cantons[0].parts, [8, 0, 0, 0]);
   });
 
-  it('si las horas no vienen completas, el pronóstico del día sigue', () => {
-    const daños: ((p: any) => void)[] = [
-      (p) => { delete p.hourly; }, (p) => { p.hourly.precipitation[3] = null; }, (p) => { p.hourly.precipitation.pop(); },
-      (p) => { p.hourly_units.precipitation = 'inch'; }, (p) => { p.hourly.time[0] = '2026-12-24T00:00'; },
-    ];
-    for (const daño of daños) {
-      const [hoy] = leer((b) => daño(b[0]));
-      assert.equal(hoy.cantons[0].parts, null);
-      assert.equal(hoy.cantons[0].mm, 0);
-      assert.ok(hoy.cantons[1].parts);
-    }
+  it('un resto negativo del cálculo cuenta como cero y no vacía el pronóstico', () => {
+    const [hoy] = leer((b) => { Object.assign(b[0].hourly.precipitation, { 2: -0.03, 3: -0.6, 4: 1 }); });
+    assert.equal(hoy.cantons[0].mm, 1);
+    assert.deepEqual(hoy.cantons[0].parts, [1, 0, 0, 0]);
+  });
+
+  it('el total del día es de medianoche a medianoche de Ecuador y cuadra con sus partes', () => {
+    // 40 mm de 23:00 a 24:00 de hoy, 25 de la madrugada de mañana y 5 de la última hora del tercer día
+    const dias = leer((b) => {
+      Object.assign(b[0].hourly.precipitation, { 0: 90, 24: 40, 25: 25, 72: 5, 73: 90 });
+      // Aunque venga un total diario distinto, no se usa
+      b[0].daily = { precipitation_sum: [0, 65, 0] };
+    });
+    assert.deepEqual(dias.map((d) => d.cantons[0].mm), [40, 25, 5]);
+    assert.deepEqual(dias.map((d) => d.cantons[0].parts), [[0, 0, 0, 40], [25, 0, 0, 0], [0, 0, 0, 5]]);
+    for (const { cantons: [c] } of dias) assert.equal(c.level, rainLevel(c.province, c.mm));
   });
 
   const dia = (...parts: (number[] | null)[]) => ({ date: '2026-12-25', cantons: parts.map((p, i) => ({ province: 'Manabí', canton: `C${i}`, mm: 0, level: null, parts: p })) });

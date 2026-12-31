@@ -6,22 +6,23 @@ En «Tu provincia» la app muestra cuánta lluvia se espera hoy y mañana en cad
 
 - [Open-Meteo](https://open-meteo.com/), modelo del centro europeo ECMWF (`ecmwf_ifs025`). Es gratis para uso no comercial, no pide clave y su licencia es [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es): hay que enlazarlo e indicar que los niveles los pusimos nosotros.
 - `server/rainForecast.ts` pide los 222 cantones en una sola consulta, como mucho cada 3 horas y solo si alguien abre la app. Las visitas leen lo guardado.
+- El total de cada día (`mm`) se suma aquí con las 24 horas de Ecuador, de medianoche a medianoche. No se usa el total diario de Open-Meteo (`precipitation_sum`): con este modelo no corresponde al día de Ecuador y puede pasar la lluvia de una noche al día siguiente. Por eso se pide un día más de los que se guardan: la última hora de un día viene en la primera del siguiente.
 - `GET /api/public/rain-forecast` entrega hoy y mañana, con la fecha de Ecuador. `valid_until` dice hasta cuándo se puede mostrar.
 
 ## Cuándo no se muestra nada
 
 - Open-Meteo no responde y lo guardado ya tiene 4 horas. Tras un fallo se reintenta a los 15 minutos.
-- Falta un cantón, un día o un valor, o llega un valor imposible.
+- Falta un cantón, una hora o un valor, o llega un valor imposible. Los restos negativos del cálculo, como -0,03 mm, cuentan como cero.
 - El teléfono se quedó sin conexión y el dato venció o cambió el día.
 
 ## En qué parte del día
 
 Al elegir una provincia en «Lluvia», la app dice si se espera más de madrugada, en la mañana, en la tarde o en la noche. Si se toca un cantón, lo dice de ese cantón.
 
-- La ruta reparte los milímetros del día en `parts`, de 6 en 6 horas. No se muestra hora por hora: el modelo calcula cada 3 horas y sería prometer de más. Por eso dice «Hora aproximada».
+- La ruta reparte los milímetros del día en `parts`, de 6 en 6 horas, y las cuatro partes suman el total del día. No se muestra hora por hora: el modelo calcula cada 3 horas y sería prometer de más. Por eso dice «Hora aproximada».
 - Cada valor de Open-Meteo es la lluvia de la hora anterior: el de las 07:00 cuenta de 06:00 a 07:00.
 - De hoy cuenta solo lo que falta del día. Las partes que llegan al menos al 80 % de la más fuerte se nombran juntas.
-- No sale si las horas vinieron incompletas, si se espera menos de 1 mm en cada parte o si queda una sola parte del día. El resto del pronóstico sigue igual.
+- No sale si se espera menos de 1 mm en cada parte o si queda una sola parte del día. El resto del pronóstico sigue igual.
 - Las barras no usan los colores del INAMHI: esos niveles son para la lluvia de todo un día.
 
 ## Niveles

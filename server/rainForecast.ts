@@ -15,8 +15,12 @@ const TIMEOUT_MS = 6_000;
 const MAX_BYTES = 1024 * 1024;
 /** Un día más de los que se muestran, para que a medianoche «mañana» no quede vacío. */
 const DAYS = 3;
+/** Se pide otro día más: su primera hora trae lo que llovió entre las 23:00 y la medianoche del último. */
+const HOURS = (DAYS + 1) * 24;
 /** Más que esto en un día no es creíble: la respuesta se descarta. */
 const MAX_MM = 1_000;
+/** Open-Meteo a veces trae -0,03 mm, un resto de su cálculo: se cuenta como cero. De aquí para abajo ya es un error. */
+const MIN_MM = -1;
 const DAY_MS = 24 * 3_600_000;
 
 /** Ecuador continental está siempre en UTC-5, sin horario de verano. */
@@ -51,8 +55,8 @@ export function readCantonPoints(file: string): Canton[] {
 
 export interface CantonRain {
   province: string; canton: string; mm: number; level: RainLevel | null;
-  /** Milímetros de madrugada, mañana, tarde y noche (de 6 en 6 horas). `null` si no vino completo. */
-  parts: number[] | null;
+  /** Milímetros de madrugada, mañana, tarde y noche (de 6 en 6 horas). */
+  parts: number[];
 }
 export interface RainForecast {
   source: string; license: string;
@@ -65,44 +69,48 @@ export interface RainForecast {
 
 export function forecastUrl(cantons: Canton[]): string {
   const axis = (i: 0 | 1) => cantons.map((c) => c.at[i].toFixed(3)).join(',');
-  return `${API}?latitude=${axis(0)}&longitude=${axis(1)}&daily=precipitation_sum&hourly=precipitation&models=ecmwf_ifs025&timezone=America/Guayaquil&forecast_days=${DAYS}`;
+  return `${API}?latitude=${axis(0)}&longitude=${axis(1)}&hourly=precipitation&models=ecmwf_ifs025&timezone=America/Guayaquil&forecast_days=${DAYS + 1}`;
+}
+
+/** Las fechas de la respuesta, si trae todas las horas pedidas, seguidas y desde la medianoche de Ecuador. */
+function readDates(times: unknown): string[] {
+  if (!Array.isArray(times) || times.length !== HOURS) throw new Error('faltan horas');
+  const first = String(times[0]).slice(0, 10);
+  const expected = Array.from({ length: HOURS }, (_, h) => new Date(Date.parse(`${first}T00:00:00Z`) + h * 3_600_000).toISOString().slice(0, 16));
+  if (JSON.stringify(times) !== JSON.stringify(expected)) throw new Error('las horas no son las pedidas');
+  return Array.from({ length: DAYS }, (_, day) => expected[day * 24].slice(0, 10));
 }
 
 /**
- * La lluvia de un día en cuatro partes de seis horas. Cada valor es lo que cayó en la hora anterior: el de las 07:00
- * cuenta de 06:00 a 07:00. Si algo falta, el pronóstico del día sigue sirviendo y solo se omite esto.
+ * Junta la respuesta con los cantones por su orden. Falla si falta un cantón, una hora o un valor.
+ *
+ * El total del día se suma aquí con las horas de Ecuador. El `precipitation_sum` de Open-Meteo no sirve: con este modelo
+ * no corresponde al día de Ecuador y puede pasar la lluvia de una noche al día siguiente.
  */
-function dayParts(place: any, dates: string[], day: number): number[] | null {
-  const mm = place?.hourly?.precipitation;
-  const complete = place?.hourly_units?.precipitation === 'mm'
-    && Array.isArray(mm) && mm.length === DAYS * 24
-    && place.hourly.time?.[0] === `${dates[0]}T00:00` && place.hourly.time.at(-1) === `${dates[DAYS - 1]}T23:00`
-    && mm.every((v: unknown) => typeof v === 'number' && v >= 0 && v <= MAX_MM);
-  if (!complete) return null;
-  return [0, 6, 12, 18].map((hour) => {
-    const from = day * 24 + hour + 1;
-    return Math.round(mm.slice(from, from + 6).reduce((sum: number, v: number) => sum + v, 0) * 10) / 10;
-  });
-}
-
-/** Junta la respuesta con los cantones por su orden. Falla si falta un cantón, un día o un valor. */
 export function parseForecast(body: unknown, cantons: Canton[]): RainForecast['days'] {
   if (!cantons.length || !Array.isArray(body) || body.length !== cantons.length) throw new Error('no vinieron todos los cantones');
-  const dates: unknown = body[0]?.daily?.time;
-  if (!Array.isArray(dates) || dates.length !== DAYS || !dates.every((d) => /^\d{4}-\d\d-\d\d$/.test(d))) throw new Error('faltan días');
-  for (const place of body) {
-    const mm = place?.daily?.precipitation_sum;
-    const complete = place?.daily_units?.precipitation_sum === 'mm'
-      && JSON.stringify(place.daily.time) === JSON.stringify(dates)
-      && Array.isArray(mm) && mm.length === DAYS
-      && mm.every((v) => typeof v === 'number' && v >= 0 && v <= MAX_MM);
+  const times = body[0]?.hourly?.time;
+  const dates = readDates(times);
+  // Cada valor es lo que cayó en la hora anterior: el de las 07:00 cuenta de 06:00 a 07:00, y el de medianoche cierra el día
+  const rain: number[][] = body.map((place) => {
+    const mm = place?.hourly?.precipitation;
+    const used = Array.isArray(mm) && mm.length === HOURS ? mm.slice(1, DAYS * 24 + 1) : [];
+    const complete = place?.hourly_units?.precipitation === 'mm'
+      && JSON.stringify(place.hourly.time) === JSON.stringify(times)
+      && used.length === DAYS * 24
+      && used.every((v) => typeof v === 'number' && v > MIN_MM);
     if (!complete) throw new Error('hay valores vacíos o ilegibles');
-  }
+    return used.map((v) => Math.max(v, 0));
+  });
+  const sum = (values: number[]) => values.reduce((total, v) => total + v, 0);
   return dates.map((date, day) => ({
     date,
     cantons: cantons.map(({ province, name }, i) => {
-      const mm = Math.round(body[i].daily.precipitation_sum[day]);
-      return { province, canton: name, mm, level: rainLevel(province, mm), parts: dayParts(body[i], dates, day) };
+      const hours = rain[i].slice(day * 24, (day + 1) * 24);
+      const mm = Math.round(sum(hours));
+      if (mm > MAX_MM) throw new Error('hay valores imposibles');
+      const parts = [0, 6, 12, 18].map((from) => Math.round(sum(hours.slice(from, from + 6)) * 10) / 10);
+      return { province, canton: name, mm, level: rainLevel(province, mm), parts };
     }),
   }));
 }
