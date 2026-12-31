@@ -776,8 +776,8 @@ function liveItem(r: LiveReport, id: string, review: string | null): IntakeItem 
     latitude: null,
     longitude: null,
     public_contact: null,
-    operating_hours: null,
-    items_or_capacity: null,
+    operating_hours: r.operating_hours,
+    items_or_capacity: r.items_or_capacity,
     alternate_route: null,
     flyer_image_data_url: null,
     ocr_text: null,
@@ -806,8 +806,8 @@ const noteKey = (url: string, title: string) => `${url} ${normalizeTextForMatch(
 const SUPERSEDED = new Set(EL_NINO_2026_RECORDS.flatMap((r) => (r.earlier ?? []).map((e) => noteKey(e.source_uri, e.title))));
 
 /**
- * Guarda los reportes en vivo. Un peligro sale en público enseguida; una buena noticia (la vía se abrió, la alerta
- * bajó) espera a una persona en la cola del equipo. Lo que el equipo ya tocó o descartó no se cambia: si empeora,
+ * Guarda los reportes en vivo. Un peligro, un pedido o un lugar nuevo sale en público enseguida; una buena noticia (la
+ * vía se abrió, la alerta bajó, el pedido se cubrió) espera a una persona en la cola del equipo. Lo que el equipo ya tocó o descartó no se cambia: si empeora,
  * el reporte nuevo también espera en la cola. En pausa, nada sale en público sin que alguien lo apruebe.
  */
 export function importLiveReports(reports: LiveReport[], paused = false): number {

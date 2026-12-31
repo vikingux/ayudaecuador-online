@@ -6157,7 +6157,7 @@ const checkLiveReports = createLiveReports({
 });
 
 app.get('/api/public/reviewed', async (_req, res) => {
-  // La primera visita tras 10 minutos espera la lectura, pero poco: la lista nunca depende de ella
+  // La primera visita tras 3 minutos espera la lectura, pero poco: la lista nunca depende de ella
   await Promise.race([checkLiveReports(), new Promise((resolve) => setTimeout(resolve, 1_500))]);
   const { items } = listIntakeItems({ curation_state: 'aprobado', include_discarded: false });
   const now = Date.now();

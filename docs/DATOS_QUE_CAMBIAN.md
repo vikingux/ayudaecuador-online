@@ -34,7 +34,7 @@ Son los plazos que ya usa la curación (`TTL_BY_CATEGORY`, en `server/intakeStor
 | Cambio | Camino | Por qué |
 |---|---|---|
 | Un registro que ya existe cambia de estado | Panel de curación | No espera un PR ni un despliegue |
-| Una vía o alerta urgente que todavía no está | [Reportes en vivo](REPORTES_EN_VIVO.md) | Sale en unos 15 minutos, con el aviso de que falta revisarla |
+| Una vía o alerta urgente que todavía no está | [Reportes en vivo](REPORTES_EN_VIVO.md) | Sale en unos 10 minutos, con el aviso de que falta revisarla |
 | Un registro nuevo, su historial o una corrección del texto | PR | Se revisa con calma y queda probado |
 
 En el panel, una vía pasa a «Habilitada», «Paso parcial» o «Cerrada total», y una alerta a «En monitoreo» o «Levantada».
