@@ -89,7 +89,11 @@ export interface Zone { provinces: string[]; text: string }
 /** Parte de una alerta con contorno propio, tal como la publicó la fuente. */
 export interface Area { name: string; severity: 'Minor' | 'Moderate' | 'Severe' | 'Extreme'; polygons: [lat: number, lng: number][][] }
 
+/** Solo el directorio verificado tiene destinos para el seguimiento por QR. */
+export type DonationTarget = Pick<PreviewCenter, 'slug' | 'name' | 'province'>;
+
 export interface Item {
+  donationTarget?: DonationTarget;
   id: string;
   title: string;
   /** Segunda línea de la fila cerrada. */
@@ -236,6 +240,7 @@ function toCenter(c: PreviewCenter): Item {
   });
   return {
     id: c.slug,
+    donationTarget: c.operational_status === 'saturado' ? undefined : { slug: c.slug, name: c.name, province: c.province },
     title: c.canton === c.province ? c.canton : `${c.canton}, ${c.province}`,
     sub: address,
     provinces: [c.province],

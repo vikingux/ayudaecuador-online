@@ -228,6 +228,7 @@ Límites por persona y por minuto: 120 en toda la API; 10 en `POST /api/v1/muro`
 ### 6.3 Donaciones y seguimiento QR
 - `POST /api/v1/donations/match` filtra por provincia de destino y categoría. Una categoría desconocida devuelve 422. Solo los pedidos vigentes reciben puntos por urgencia y alertas de su zona. Al vencer `last_confirmed_at + ttl_hours` se pide reconfirmar antes de salir.
 - `accepted_types` y `accepted_items` describen lo que recibe un punto. `needs` contiene los pedidos publicados. Una lista vacía indica que falta un pedido confirmado. El directorio permite buscar por categoría de recepción y el filtro de urgencia exige un pedido de esa misma categoría.
+- En `POST /api/v1/donations/match`, `preferred_center_slug` es opcional. Con él se omiten los centros llenos y se reserva el último lugar para el elegido solo si cumple los filtros y quedó fuera del límite. No cambia los puntajes. Al registrar bienes con categoría se vuelve a comprobar el destino, incluso si el cliente omite la intención y se aplica `donar_bienes` por defecto. Si dejó de admitir la donación, se devuelve 409 sin crear un folio.
 - `GET /api/v1/donations` — listado de lotes registrados.
 - `POST /api/v1/donations` — crear lote y generar folio `DON-EC-...`.
 - `PATCH /api/v1/donations/:folio/status` — actualizar estado logístico del lote.

@@ -52,6 +52,12 @@ Qué puede hacer cada persona y dónde está en la app. Para temas técnicos, le
 - En el código no caben las fotos ni los textos muy largos. Se completan si el teléfono original recupera la señal.
 - Un mismo pedido se puede pasar a varias personas. No se duplica.
 
+### Donar a un centro
+
+1. En **Quiero donar**, busca un centro y pulsa **Donar aquí** con conexión. Para empezar sin destino, pulsa **Crear mi QR**.
+2. Elige lo que llevas. El formulario ya tiene la provincia del centro. Comprueba que el centro siga seleccionado y confirma con él el horario y el cupo antes de salir.
+3. Si dejó de recibir lo que llevas, elige otro destino. Al crear el QR podrás imprimir la etiqueta o consultar si tu caja llegó.
+
 ### Registrar un centro
 
 1. Escribe el nombre y la **ciudad**. La provincia se llena sola.

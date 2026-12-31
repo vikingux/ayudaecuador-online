@@ -17,6 +17,29 @@ function center(changes: Partial<PreviewCenter> = {}): PreviewCenter {
   };
 }
 
+test('reservar sitio para el centro elegido respeta el límite, la provincia, el cupo y la categoría', () => {
+  const centers = Array.from({ length: 22 }, (_, i) => center({ slug: 'c' + i, name: String(i).padStart(2, '0') }));
+  const query = { province: 'Pichincha', category: 'agua' as const, limit: 20 };
+  const normal = computePriorityMatches(query, centers);
+  assert.equal(normal.length, 20);
+  assert.ok(!normal.some(m => m.center_slug === 'c21'));
+  const preferred = { ...query, preferred_center_slug: 'c21' };
+  const matches = computePriorityMatches(preferred, centers);
+  assert.equal(matches.length, 20);
+  assert.deepEqual(matches.slice(0, 19), normal.slice(0, 19));
+  assert.equal(matches[19].center_slug, 'c21');
+  assert.deepEqual(computePriorityMatches({ ...preferred, preferred_center_slug: 'c0' }, centers), normal);
+  for (const change of [
+    { operational_status: 'saturado' as const },
+    { operational_status: 'cerrado_temporal' as const },
+    { province: 'Loja' },
+    { needs: [], accepted_types: [] },
+  ]) {
+    const changed = [...centers.slice(0, 21), { ...centers[21], ...change }];
+    assert.deepEqual(computePriorityMatches(preferred, changed), normal);
+  }
+});
+
 test('la categoría y la urgencia deben corresponder al mismo pedido', () => {
   const c = center();
   assert.equal(matchesCenterNeeds(c, 'ropa', ''), true);

@@ -144,6 +144,7 @@ export function computePriorityMatches(input: {
   province?: string;
   emergency_type?: EmergencyTypeId | '';
   limit?: number;
+  preferred_center_slug?: string;
 }, centers: readonly PreviewCenter[] = publicCenters): PriorityMatchItem[] {
   const category = input.category || '';
   const province = normalizeOntologyText(input.province || '');
@@ -158,7 +159,7 @@ export function computePriorityMatches(input: {
   );
 
   for (const center of centers) {
-    if (center.operational_status === 'cerrado_temporal') continue;
+    if (center.operational_status === 'cerrado_temporal' || (input.preferred_center_slug && center.operational_status === 'saturado')) continue;
     if (province && normalizeOntologyText(center.province) !== province) continue;
 
     let score = 0;
@@ -263,13 +264,18 @@ export function computePriorityMatches(input: {
     });
   }
 
-  return results
-    .sort((a, b) => {
-      const rankDiff = (SECTOR_PRIORITY_ORDER[a.sector] ?? 9) - (SECTOR_PRIORITY_ORDER[b.sector] ?? 9);
-      if (Math.abs(b.priority_score - a.priority_score) <= 6 && rankDiff !== 0) return rankDiff;
-      return b.priority_score - a.priority_score || rankDiff || a.center_name.localeCompare(b.center_name);
-    })
-    .slice(0, limit);
+  results.sort((a, b) => {
+    const rankDiff = (SECTOR_PRIORITY_ORDER[a.sector] ?? 9) - (SECTOR_PRIORITY_ORDER[b.sector] ?? 9);
+    if (Math.abs(b.priority_score - a.priority_score) <= 6 && rankDiff !== 0) return rankDiff;
+    return b.priority_score - a.priority_score || rankDiff || a.center_name.localeCompare(b.center_name);
+  });
+  // Reservar la última plaza no cambia el puntaje ni salta los filtros del directorio.
+  const page = results.slice(0, limit);
+  if (input.preferred_center_slug && results.length > limit) {
+    const index = results.findIndex(m => m.center_slug === input.preferred_center_slug);
+    if (index >= limit) page[limit - 1] = results[index];
+  }
+  return page;
 }
 
 const lotsStore: InternalDonationLot[] = [];

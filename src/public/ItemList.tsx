@@ -5,7 +5,7 @@ import { shelterKind, shelterName } from './shelterLook';
 import { helpWords } from '../types/centerHelp';
 import { Button, ButtonLink, OutLink } from './design/ui';
 
-function Detail({ item: i, actionsEnabled, warnOld }: { item: Item; actionsEnabled: boolean; warnOld: boolean }) {
+function Detail({ item: i, actionsEnabled, warnOld, children }: { item: Item; actionsEnabled: boolean; warnOld: boolean; children?: ReactNode }) {
   const dated = warnOld || i.dated;
   return (
     <div className="pub-item__detail">
@@ -18,6 +18,7 @@ function Detail({ item: i, actionsEnabled, warnOld }: { item: Item; actionsEnabl
         </p>
       )}
       <div className="pub-item__actions">
+        {actionsEnabled && children}
         {i.action && actionsEnabled && (
           <ButtonLink variant="quiet" compact icon={Navigation} href={i.action.href} target="_blank" rel="noreferrer">
             {i.action.label}<span className="pub-sr">: {i.title}, {i.sub}</span>
@@ -83,7 +84,7 @@ function ShelterSummary({ item: i, from, chevron, brief }: { item: Item; from: P
  * sin él, las filas van abiertas (para listas cortas como Donar).
  */
 export function ItemList({
-  items, from = null, page, selected, onSelect, follow, warnOld = false, actionsEnabled = true,
+  items, from = null, page, selected, onSelect, follow, warnOld = false, actionsEnabled = true, extraAction,
 }: {
   items: Item[];
   from?: Point | null;
@@ -94,6 +95,7 @@ export function ItemList({
   follow?: boolean;
   warnOld?: boolean;
   actionsEnabled?: boolean;
+  extraAction?: (item: Item) => ReactNode;
 }) {
   const [limit, setLimit] = useState(page);
   const at = selected ? items.findIndex((i) => i.id === selected) : -1;
@@ -122,7 +124,7 @@ export function ItemList({
               ) : (
                 <h3 className="pub-item__h pub-item__head"><Row item={i} from={from} warnOld={warnOld} brief={hasDetail} /></h3>
               )}
-              {open && <Detail item={i} actionsEnabled={actionsEnabled} warnOld={warnOld} />}
+              {open && <Detail item={i} actionsEnabled={actionsEnabled} warnOld={warnOld}>{extraAction?.(i)}</Detail>}
             </li>
           );
         })}

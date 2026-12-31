@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { createPortal } from 'react-dom';
 import { ChevronDown, Printer, TriangleAlert } from 'lucide-react';
 import { ECUADOR_PROVINCES, NEED_CATEGORIES, type NeedCategory, type PriorityMatchItem } from '../../types/sitedeck';
+import type { DonationTarget } from '../data';
 import { svgToDataUrl } from '../../lib/svgToDataUrl';
 import { Button, ButtonLink, ChoiceGroup, ConsentCheck, Field, LoadError, Notice } from '../design/ui';
 import { DonationStatus, destination } from '../DonationStatus';
@@ -70,15 +71,17 @@ function Ticket({ folio, what, onForget }: { folio: string; what: string; onForg
   );
 }
 
-export default function MiDonacion() {
+export default function MiDonacion({ initialTarget }: { initialTarget?: DonationTarget }) {
+  const [target, setTarget] = useState(initialTarget);
   const [mine, setMine] = useState(readMine);
-  const [adding, setAdding] = useState(() => readMine().length === 0);
+  const [adding, setAdding] = useState(() => !!initialTarget || mine.length === 0);
   const [category, setCategory] = useState<NeedCategory | ''>('');
   const [what, setWhat] = useState('');
   const [quantity, setQuantity] = useState('');
   const [origin, setOrigin] = useState('');
-  const [province, setProvince] = useState('');
+  const [province, setProvince] = useState(initialTarget?.province ?? '');
   const [center, setCenter] = useState('');
+  const manuallyChosen = useRef(false);
   const [centers, setCenters] = useState<PriorityMatchItem[] | null>(null);
   const [centersFailed, setCentersFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -103,14 +106,27 @@ export default function MiDonacion() {
     const active = new AbortController();
     fetch('/api/v1/donations/match', {
       method: 'POST', signal: active.signal, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ category, province, limit: 20 }),
+      body: JSON.stringify({ category, province, limit: 20, preferred_center_slug: target?.slug }),
     }).then(async (res) => {
       const body = await res.json();
       if (!res.ok || !Array.isArray(body.matches)) throw new Error('Respuesta no válida');
-      if (!active.signal.aborted) setCenters(body.matches.filter((m: PriorityMatchItem) => m.province === province));
+      if (active.signal.aborted) return;
+      const choices = (body.matches as PriorityMatchItem[]).filter(m =>
+        m.province === province && m.operational_status !== 'cerrado_temporal' && m.operational_status !== 'saturado'
+      );
+      setCenters(choices);
+      if (target && !manuallyChosen.current && choices.some(m => m.center_slug === target.slug)) setCenter(target.slug);
     }).catch(() => !active.signal.aborted && setCentersFailed(true));
     return () => active.abort();
-  }, [category, province, attempt]);
+  }, [category, province, target, attempt]);
+
+  // Si el teléfono ya guarda otras etiquetas, abre directamente el nuevo formulario.
+  useEffect(() => {
+    if (target && mine.length) {
+      form.current?.focus({ preventScroll: true });
+      form.current?.scrollIntoView({ block: 'start' });
+    }
+  }, [target, mine.length]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -134,6 +150,7 @@ export default function MiDonacion() {
       });
       return;
     }
+    manuallyChosen.current = true;
     sending.current = true;
     setBusy(true);
     try {
@@ -161,6 +178,7 @@ export default function MiDonacion() {
       setCategory('');
       setWhat('');
       setQuantity('');
+      setTarget(undefined);
       requestAnimationFrame(() => {
         list.current?.scrollIntoView({ block: 'start' });
         list.current?.focus({ preventScroll: true });
@@ -202,11 +220,12 @@ export default function MiDonacion() {
       )}
 
       {(adding || !mine.length) && (
-        <form className="pub-form" ref={form} onSubmit={submit} noValidate>
+        <form className="pub-form" ref={form} tabIndex={-1} onSubmit={submit} noValidate>
           <div className="pub-form__aside">
             <Notice tone="info" title="Aquí no recibimos dinero"><p>El QR ayuda a seguir la caja. Tú la llevas al centro.</p></Notice>
           </div>
           <div className="pub-form__steps">
+            {target && !category && <p>Elegiste <strong>{target.name}, {target.province}</strong>. Indica qué llevas para comprobar si lo recibe.</p>}
             <ChoiceGroup legend="¿Qué llevas?" name="category" options={GOODS.map((id) => ({ id, label: NEED_CATEGORIES.find((c) => c.id === id)!.label }))} value={category} onChange={(id) => { setCategory(id as NeedCategory); clear('category'); }} error={errors.category} />
             <Field label="¿Qué va en la caja?" hint="Por ejemplo: arroz, atún y aceite." error={errors.what}>
               {(props) => <input {...props} className="pub-input" maxLength={240} value={what} onChange={(e) => { setWhat(e.target.value); clear('what'); }} />}
@@ -218,17 +237,21 @@ export default function MiDonacion() {
               {(props) => <Select props={props} value={origin} onChange={(v) => { setOrigin(v); clear('origin'); }}><option value="">Elige una</option>{provinces}</Select>}
             </Field>
             <Field label="¿En qué provincia está el centro?" error={errors.province}>
-              {(props) => <Select props={props} value={province} onChange={(v) => { setProvince(v); clear('province'); clear('center'); }}><option value="">Elige una</option>{provinces}</Select>}
+              {(props) => <Select props={props} value={province} onChange={(v) => { setTarget(undefined); setProvince(v); clear('province'); clear('center'); }}><option value="">Elige una</option>{provinces}</Select>}
             </Field>
             <div aria-live="polite">
               {category && province && !centers && !centersFailed && <p>Buscando centros…</p>}
               {centersFailed && <LoadError what="los centros" onRetry={() => setAttempt((n) => n + 1)} />}
+              {centers && target && !center && !centers.some(c => c.center_slug === target.slug) && (
+                <Notice tone="warn" title="Revisa el destino"><p>{target.name} no está disponible para esa donación. Elige otro centro o cambia lo que llevas.</p></Notice>
+              )}
               {centers && !centers.length && <p>Ningún centro de {province} recibe eso. Prueba con otra provincia.</p>}
+              {center && <p className="pub-hint">Antes de salir, confirma el horario y el cupo con el centro.</p>}
             </div>
             {!!centers?.length && (
               <Field label="¿A qué centro la llevas?" error={errors.center}>
                 {(props) => (
-                  <Select props={props} value={center} onChange={(v) => { setCenter(v); clear('center'); }}>
+                  <Select props={props} value={center} onChange={(v) => { manuallyChosen.current = true; setCenter(v); setFailure(null); clear('center'); }}>
                     <option value="">Elige uno</option>
                     {centers.map((c) => <option key={c.center_slug} value={c.center_slug}>{c.center_name}, {c.canton}</option>)}
                   </Select>

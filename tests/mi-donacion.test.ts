@@ -20,6 +20,41 @@ describe('QR de una donación, sin cuenta', { timeout: 60000 }, () => {
     assert.match(body.donation.folio, /^DON-EC-\d{8}-[A-F0-9]{4}$/);
   });
 
+  it('valida el destino elegido al consultar y otra vez justo antes de crear el folio', async () => {
+    const target = caja.target_center_slug;
+    const change = async (data: object) => {
+      const res = await pedir(server.baseUrl + '/api/v1/centers/' + target, {
+        method: 'PATCH', headers: { ...teamHeaders('coordinator'), 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+      });
+      assert.equal(res.status, 200);
+    };
+    const matches = async (preferred_center_slug?: string) => (await pedir(server.baseUrl + '/api/v1/donations/match', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ province: 'Azuay', category: 'agua', limit: 1, preferred_center_slug }),
+    })).body.matches;
+    const directory = await pedir(server.baseUrl + '/api/public/centers');
+    const original = directory.body.centers.find((c: { slug: string }) => c.slug === target);
+    const selected = (await matches())[0].center_slug === target ? 'mtdh-azuay-paute' : target;
+    assert.equal((await matches(selected))[0].center_slug, selected);
+    const request = { intent: 'donar_bienes' };
+    try {
+      for (const operational_status of ['saturado', 'cerrado_temporal']) {
+        await change({ operational_status });
+        assert.notEqual((await matches(target))[0]?.center_slug, target);
+        assert.equal((await crear(request)).status, 409);
+        // Si se omite la intención, el servidor también la trata como una entrega de bienes.
+        assert.equal((await crear()).status, 409);
+      }
+      await change({ operational_status: 'activo' });
+      await change({ accepted_types: ['ropa'] });
+      assert.equal((await crear(request)).status, 409);
+    } finally {
+      await change({ operational_status: original.operational_status });
+      await change({ accepted_types: original.accepted_types });
+    }
+    assert.equal((await crear(request)).status, 201);
+  });
+
   it('un contacto a medias se rechaza', async () => {
     assert.equal((await crear({ donor_contact: 'ana' })).status, 422);
   });

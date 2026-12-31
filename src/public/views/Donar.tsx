@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
-import { askingFirst, byDistance, GENERAL_GOODS, useCenters, useReviewed } from '../data';
-import { ButtonLink, Skeleton } from '../design/ui';
+import { askingFirst, byDistance, GENERAL_GOODS, useCenters, useReviewed, type DonationTarget } from '../data';
+import { Button, ButtonLink, Skeleton } from '../design/ui';
 import { ItemList } from '../ItemList';
 import { ReviewedStatus } from '../ReviewedStatus';
 import { useOnlineStatus } from '../../components/PWAInstallButton';
@@ -9,7 +9,7 @@ import { MapPanel, useMapMode } from '../MapPanel';
 import { PlaceFilter } from '../PlaceFilter';
 import type { Near } from '../PublicApp';
 
-export default function Donar({ near }: { near: Near }) {
+export default function Donar({ near, onDonate }: { near: Near; onDonate: (target: DonationTarget) => void }) {
   const centers = useCenters();
   const reviewed = useReviewed();
   const wanted = reviewed.data?.necesidades.filter((n) => n.donatable) ?? [];
@@ -62,7 +62,13 @@ export default function Donar({ near }: { near: Near }) {
           </h2>
           {mode !== 'none' && <p className="pub-item__meta">Al llegar, confirma con la dirección escrita.</p>}
           {near.at && <p className="pub-item__meta">Distancia en línea recta. Por carretera puede ser más.</p>}
-          <ItemList key={province + !!near.at} items={found} from={near.at} page={5} selected={selected} follow={mode === 'side'} />
+          <ItemList key={province + !!near.at} items={found} from={near.at} page={5} selected={selected} follow={mode === 'side'}
+            extraAction={({ donationTarget }) => online && donationTarget && (
+              <Button variant="quiet" compact onClick={() => onDonate(donationTarget)}>
+                Donar aquí<span className="pub-sr"> en {donationTarget.name}</span>
+              </Button>
+            )}
+          />
         </section>
 
         <section className="pub-stack" aria-labelledby="donar-pedidos">

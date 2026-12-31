@@ -48,6 +48,13 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 - **Pasos:** abrir «Quiero donar». Elegir una provincia. Volver a todo el país y pulsar «Cerca de mí».
 - **Resultado esperado:** la lista muestra solo centros de esa provincia, con su dirección. «Cerca de mí» ordena por distancia.
 
+## PUB-33 · Donar desde la ficha de un centro
+
+- **Rol:** visitante
+- **Cubre:** `#donar`, `#mi-donacion`
+- **Pasos:** en Manabí, elegir «Donar aquí» en un centro que recibe agua. Probar con ropa y luego con agua. Cerrar el centro antes de crear el QR y elegir otro destino. Volver desde otra ficha con una etiqueta guardada.
+- **Resultado esperado:** el formulario conserva la provincia de destino y solo marca el centro si recibe lo elegido. Si deja de recibirlo, se conserva la cantidad y la persona elige adónde llevarla. La etiqueta anterior sigue disponible.
+
 ## PUB-08 · Mapa y sus capas
 
 - **Rol:** visitante

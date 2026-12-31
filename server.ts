@@ -2562,6 +2562,7 @@ app.post('/api/v1/donations/match', async (req, res) => {
     balances,
     category: category as NeedCategory | '',
     province,
+    preferred_center_slug: typeof req.body?.preferred_center_slug === 'string' ? req.body.preferred_center_slug.trim() : undefined,
     emergency_type: emergencyType,
     limit,
   });
@@ -2638,6 +2639,13 @@ app.post('/api/v1/donations', async (req, res) => {
       (body.balance_confirmed_at !== undefined && body.balance_confirmed_at !== balance?.confirmed_at)) {
     res.status(409).json({ error: 'El saldo de bodega cambió o venció. Revisa el destino antes de continuar.' });
     return;
+  } else if (intent === 'donar_bienes' && body.category) {
+    // El centro puede cerrar, llenarse o cambiar lo que recibe mientras se completa el formulario.
+    const target = PUBLIC_ALL_CENTERS.find(c => c.slug === targetCenterSlug);
+    if (!target || target.operational_status === 'saturado' || !computePriorityMatches({ category, balances }, [target]).length) {
+      res.status(409).json({ error: 'Ese centro ya no está disponible para esta donación. Revisa el destino y elige otro.' });
+      return;
+    }
   }
   const created = createDonationLot({
     balances,

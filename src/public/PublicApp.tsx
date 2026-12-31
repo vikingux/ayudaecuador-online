@@ -12,6 +12,7 @@ import { useRelay, useRelayDelivery } from './relay';
 import { MapBoundary } from './MapPanel';
 import DondeHayAyuda from './views/DondeHayAyuda';
 import Donar from './views/Donar';
+import type { DonationTarget } from './data';
 import Home from './views/Home';
 import About from './views/About';
 import { GA_ID } from '../lib/analyticsId';
@@ -100,6 +101,7 @@ export default function PublicApp({ view, packet }: { view: PublicView; packet?:
   const near = useNear();
   const { serverKey } = useRelay();
   useRelayDelivery();
+  const [target, setTarget] = useState<DonationTarget>();
   const [privacy, setPrivacy] = useState(false);
   const [measure, setMeasure] = useState(readPermission);
   const main = useRef<HTMLElement>(null);
@@ -119,6 +121,7 @@ export default function PublicApp({ view, packet }: { view: PublicView; packet?:
   const focusHeading = () => main.current?.querySelector('h1')?.focus({ preventScroll: true });
 
   useEffect(() => {
+    if (view !== 'mi-donacion') setTarget(undefined);
     document.title = view ? `${PUBLIC_VIEWS[view]} | ayudaecuador.online` : `ayudaecuador.online | ${PUBLIC_VIEWS['']}`;
     if (first.current) {
       first.current = false;
@@ -176,8 +179,11 @@ export default function PublicApp({ view, packet }: { view: PublicView; packet?:
               {view === 'seguimiento' && <Seguimiento />}
               {view === 'reportar' && <ReportForm key="reporte" kind="reporte" />}
               {view === 'donde-hay-ayuda' && <DondeHayAyuda near={near} />}
-              {view === 'donar' && <Donar near={near} />}
-              {view === 'mi-donacion' && <Suspense fallback={<p role="status">Cargando…</p>}><MiDonacion /></Suspense>}
+              {view === 'donar' && <Donar near={near} onDonate={(place) => {
+                setTarget(place);
+                window.location.hash = 'mi-donacion';
+              }} />}
+              {view === 'mi-donacion' && <Suspense fallback={<p role="status">Cargando…</p>}><MiDonacion initialTarget={target} /></Suspense>}
               {TOPIC_OF[view] && <Mapa key={view} near={near} initial={TOPIC_OF[view]} province={province} onProvince={setProvince} />}
               {view === 'provincias' && <Suspense fallback={<p role="status">Cargando…</p>}><Provincia province={province} onProvince={setProvince} /></Suspense>}
               {view === 'dia-por-dia' && <Suspense fallback={<p role="status">Cargando…</p>}><DiaPorDia near={near} province={province} onProvince={setProvince} /></Suspense>}

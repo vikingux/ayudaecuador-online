@@ -161,6 +161,54 @@ test('PUB-07 · Ver a dónde donar', async ({ page, context, app, abrir }) => {
   await expect(cercanos.getByRole('list').first().locator(':scope > li').first()).toContainText('Azuay');
 });
 
+test('PUB-33 · Donar desde la ficha de un centro', async ({ page, app, abrir, vigilante }) => {
+  vigilante.permitir(/^409 POST \/api\/v1\/donations$/);
+  const slug = await crearCentro(app);
+  const change = async (body: object) => {
+    expect((await app.api('PATCH', `/api/v1/centers/${slug}`, { rol: 'coordinator', body })).status).toBe(200);
+  };
+  await change({ add_needs: [{ category: 'agua', item_name: 'Agua inventada', urgency: 'critica' }] });
+  const fromCard = async () => {
+    await abrir('donar');
+    await page.getByLabel('O elige tu provincia').selectOption('Manabí');
+    await page.getByRole('button', { name: `Donar aquí en ${NOMBRE_CENTRO}` }).click();
+    await expect(page).toHaveURL(/#mi-donacion$/);
+    await expect(page.getByLabel('¿En qué provincia está el centro?')).toHaveValue('Manabí');
+    await expect(page.getByLabel('¿De qué provincia sale?')).toHaveValue('');
+  };
+  await fromCard();
+  const center = page.getByLabel('¿A qué centro la llevas?');
+  await page.getByRole('radio', { name: 'Ropa y calzado' }).check();
+  await expect(page.getByText('Revisa el destino', { exact: true })).toBeVisible();
+  await page.getByRole('radio', { name: 'Agua segura' }).check();
+  await expect(center).toHaveValue(slug);
+  await page.getByLabel('¿Qué va en la caja?').fill('Botellones de prueba');
+  await page.getByLabel('¿Cuánto?').fill('4 cajas');
+  await page.getByLabel('¿De qué provincia sale?').selectOption('Pichincha');
+  await change({ operational_status: 'cerrado_temporal' });
+  const create = page.getByRole('button', { name: 'Crear mi QR' });
+  await create.click();
+  await expect(page.getByText(/Ese centro ya no está disponible/)).toBeVisible();
+  await expect(center).toHaveValue('');
+  await expect(center.locator(`option[value="${slug}"]`)).toHaveCount(0);
+  await expect(page.getByLabel('¿Cuánto?')).toHaveValue('4 cajas');
+  const tickets = page.getByRole('listitem', { name: /^Donación DON-EC-/ });
+  await expect(tickets).toHaveCount(0);
+  await center.selectOption({ index: 1 });
+  await create.click();
+  await expect(tickets.getByText('Todavía no llega')).toBeVisible();
+  await change({ operational_status: 'activo' });
+  await fromCard();
+  await expect(tickets).toHaveCount(1);
+  await page.getByRole('radio', { name: 'Agua segura' }).check();
+  await expect(center).toHaveValue(slug);
+  await page.getByLabel('¿En qué provincia está el centro?').selectOption('Azuay');
+  await expect(center).toHaveValue('');
+  await abrir('donar');
+  await page.getByRole('link', { name: 'Crear mi QR' }).click();
+  await expect(page.getByRole('button', { name: 'Crear otro QR' })).toBeVisible();
+});
+
 test('PUB-08 · Mapa y sus capas', async ({ page, abrir }, info) => {
   const pedidas: string[] = [];
   page.on('request', (r) => { if (r.url().includes('/geo/')) pedidas.push(r.url().split('/').at(-1)!); });
