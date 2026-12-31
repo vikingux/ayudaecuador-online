@@ -47,5 +47,5 @@ Con un informe nuevo se actualizan la fecha, el enlace y la tabla de ese archivo
 `a-79` a `a-87` son los nueve puntos de la campaña municipal «Dona con Corazón», en `server/acopiosQuito.ts`.
 
 - **Fuente.** Metro Ecuador, el 26 a las 16:55, con las direcciones y los horarios del Municipio. Ocho de los nueve ya estaban en la lista de Quito Informa del 8 de diciembre; el de Calderón es nuevo.
-- **Fin de semana.** Solo atiende el del Bicentenario.
+- **Bicentenario.** El Municipio (23 de diciembre) y Metro Ecuador (26) dan horarios distintos. Va el que cumplen los dos: lunes a viernes, de 08:30 a 16:30.
 - **Mapa.** Llevan punto el CCI y el Patronato, que están en OpenStreetMap. Los demás van en la lista con su dirección.

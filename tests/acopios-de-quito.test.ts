@@ -14,8 +14,12 @@ describe('puntos de acopio de Quito', { timeout: 60000 }, () => {
     }
   });
 
-  it('solo el Bicentenario atiende el fin de semana', () => {
-    assert.deepEqual(ACOPIOS_QUITO.filter((r) => /Sábados y domingos/.test(r.operating_hours!)).map((r) => r.id), ['a-79']);
+  it('el Bicentenario lleva el horario que cumplen las dos fuentes, y ninguno promete fin de semana', () => {
+    const bicentenario = ACOPIOS_QUITO.find((r) => r.id === 'a-79')!;
+    assert.equal(bicentenario.operating_hours, 'Lunes a viernes, de 08:30 a 16:30');
+    assert.match(bicentenario.verification_note!, /23 de diciembre.*Metro Ecuador/);
+    assert.ok(bicentenario.reviewed_at);
+    for (const r of ACOPIOS_QUITO) assert.doesNotMatch(r.operating_hours!, /sábado|domingo/i, r.id);
   });
 
   it('salen en público y solo los ubicados con certeza llevan punto', async () => {
