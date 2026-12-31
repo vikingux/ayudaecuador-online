@@ -5,7 +5,7 @@ import { Actions, Button, Choices, Empty, Facts, List, LoadError, Row, Section, 
 import { HELP_ARRIVED, HELP_CHANGED } from './HelpAlerts';
 import { UnreadableNotice } from './RightsInbox';
 import { locate, type Located } from '../public/boundaries';
-import { topicLabel, type QuickReport, type QuickReportStatus } from '../types/quickReports';
+import { MISSING_HELP, needsDeliveryReview, topicLabel, type QuickReport, type QuickReportStatus } from '../types/quickReports';
 
 const API = '/api/v1/quick-reports';
 const PAGE = 20;
@@ -19,6 +19,7 @@ const STATUSES = Object.keys(STATUS_LABEL) as QuickReportStatus[];
 const ACTION_LABEL: Record<NonNullable<QuickReport['history']>[number]['action'], string> = {
   ...STATUS_LABEL, archivado: 'Archivado', recuperado: 'Recuperado', a_revision: 'Pasado a revisión pública', completado: 'Se completó con el texto y las fotos',
   completado_sin_fotos: 'Llegó el texto completo, pero no las fotos',
+  recibio_todo: 'Recibió todo', recibio_parte: 'Recibió una parte', sigue_esperando: 'Sigue esperando',
 };
 
 const when = new Intl.DateTimeFormat('es-EC', {
@@ -142,13 +143,20 @@ function ReportItem({
     <Row
       title={topicLabel(r.kind, r.topic)}
       meta={`${r.kind === 'ayuda' ? 'Pide ayuda' : 'Reporta'} · ${(!r.place && cantonOf(place)) || where || 'Ubicación del teléfono'} · ${when.format(new Date(r.created_at))}${r.written_at ? `, escrito el ${when.format(new Date(r.written_at))}` : ''}`}
-      aside={<Status tone={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</Status>}
+      aside={needsDeliveryReview(r) ? <Status tone="warn">Revisar entrega</Status> : <Status tone={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</Status>}
       defaultOpen={defaultOpen}
     >
       {r.written_at && <p className="pub-hint">Se escribió el {when.format(new Date(r.written_at))}, sin señal. Llegó después: confirma si todavía hace falta.</p>}
       {r.relayed && <p className="pub-hint">Lo trajo otra persona en su teléfono. {relayNote(r.relayed)}</p>}
       {place && r.province && place.province !== r.province && (
         <p className="pub-hint">Escribió {r.province}, pero el punto del mapa cae en {place.province}. Confirma el lugar al llamar.</p>
+      )}
+      {r.delivery && (
+        <div className="pub-stack">
+          <p><strong>Quien pidió ayuda dice que {ACTION_LABEL[r.delivery.answer].toLowerCase()}.</strong></p>
+          {!!r.delivery.missing.length && <p>Falta por recibir · {r.delivery.missing.map(id => MISSING_HELP[id]).join(', ')}</p>}
+          {needsDeliveryReview(r) && <p>El equipo lo marcó como resuelto. Revisa la entrega y pulsa «En atención» para retomarlo.</p>}
+        </div>
       )}
       {r.details && <p className="pub-prose whitespace-pre-wrap">{r.details}</p>}
 
@@ -244,7 +252,7 @@ export default function QuickReportsInbox({ role }: { role: string }) {
 }
 
 type Filter = 'pendientes' | 'resueltos' | 'archivados';
-const shelf = (r: QuickReport): Filter => (r.archived_at ? 'archivados' : r.status === 'resuelto' ? 'resueltos' : 'pendientes');
+const shelf = (r: QuickReport): Filter => (r.archived_at ? 'archivados' : r.status === 'resuelto' && !needsDeliveryReview(r) ? 'resueltos' : 'pendientes');
 const EMPTY: Record<Filter, string> = {
   pendientes: 'No hay pedidos pendientes', resueltos: 'Todavía no hay pedidos resueltos', archivados: 'No hay pedidos archivados',
 };
@@ -292,6 +300,8 @@ function Inbox({ canErase }: { canErase: boolean }) {
 
   const inFilter = (f: typeof filter) => reports?.filter((r) => shelf(r) === f) ?? [];
   const shelved = inFilter(filter);
+  // Un pedido antiguo puede tener una respuesta nueva. Que se vea en la primera página.
+  if (filter === 'pendientes') shelved.sort((a, b) => Number(needsDeliveryReview(b)) - Number(needsDeliveryReview(a)));
   const zones = new Map<string, number>();
   for (const r of shelved) {
     const zone = cantonOf(placeOf(r)) || NO_CANTON;

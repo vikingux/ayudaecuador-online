@@ -2,8 +2,12 @@ import crypto from 'node:crypto';
 import { json, Router, type ErrorRequestHandler, type RequestHandler, type Response } from 'express';
 import { ECUADOR_PROVINCES } from '../src/types/sitedeck.ts';
 import {
+  DELIVERY_ANSWERS,
   MAX_PHOTOS,
+  MISSING_HELP,
+  needsDeliveryReview,
   QUICK_TOPICS,
+  type DeliveryReply,
   topicLabel,
   type QuickReport,
   type QuickReportKind,
@@ -265,6 +269,25 @@ function submissionResponse(report: StoredQuickReport, draft: Draft) {
   return { id: report.id, photos_saved: report.photos.length, ...(enabled ? { tracking_enabled: true } : {}) };
 }
 
+function readReply(body: Record<string, unknown>): DeliveryReply | null {
+  const { answer, missing, updated_at } = body;
+  if (Object.keys(body).some(k => !['id', 'tracking_key', 'answer', 'missing', 'updated_at'].includes(k))
+    || typeof answer !== 'string' || !Object.hasOwn(DELIVERY_ANSWERS, answer)
+    || typeof updated_at !== 'string' || !Number.isFinite(Date.parse(updated_at))
+    || !Array.isArray(missing) || (answer !== 'recibio_parte' && missing.length)) return null;
+  // Solo categorías conocidas, en orden estable incluso si la persona las marcó en otro orden.
+  const selected = (Object.keys(MISSING_HELP) as DeliveryReply['missing']).filter(k => missing.includes(k));
+  if (selected.length !== missing.length) return null;
+  return { answer: answer as DeliveryReply['answer'], missing: selected, updated_at };
+}
+
+function trackingStatus(report: StoredQuickReport) {
+  const receipt = report.status === 'resuelto' && report.delivery
+    ? needsDeliveryReview(report) ? 'por_revisar' : 'confirmada'
+    : undefined;
+  return { status: report.status, updated_at: report.updated_at, receipt };
+}
+
 /** Se monta antes de los parsers de fotos y de los límites del alta y del resto de la API. */
 export function createQuickReportStatusRouter(statusLimiter: RequestHandler): Router {
   const router = Router();
@@ -273,7 +296,7 @@ export function createQuickReportStatusRouter(statusLimiter: RequestHandler): Ro
     res.setHeader('Cache-Control', 'no-store, private');
     next();
   }, statusLimiter);
-  router.post('/', json({ limit: '1kb' }), async (req, res) => {
+  const handle = (respond: boolean): RequestHandler => async (req, res) => {
     const body = req.body as Record<string, unknown> | undefined;
     if (!body || typeof body.id !== 'string' || !REPORT_ID.test(body.id)
       || typeof body.tracking_key !== 'string' || !TRACKING_KEY.test(body.tracking_key)) {
@@ -289,11 +312,38 @@ export function createQuickReportStatusRouter(statusLimiter: RequestHandler): Ro
         missing(res);
         return;
       }
-      res.json({ status: report.status, updated_at: report.updated_at });
+      if (!respond) {
+        res.json(trackingStatus(report));
+        return;
+      }
+      const reply = readReply(body);
+      if (!reply) {
+        res.status(422).json({ error: 'Revisa tu respuesta.' });
+        return;
+      }
+      // Validar dentro del mismo turno que guarda el cambio. La persona no modifica el estado del equipo.
+      const saved = await change(report.id, 'Quien pidió ayuda', r => {
+        if (r.archived_at || r.kind !== 'ayuda' || !sameTrackingHash(r.tracking_hash, digest)
+          || r.status !== 'resuelto' || r.updated_at !== reply.updated_at || r.delivery) return null;
+        return { set: { delivery: reply }, action: reply.answer };
+      });
+      if (!saved || saved.archived_at || saved.kind !== 'ayuda' || !sameTrackingHash(saved.tracking_hash, digest)) {
+        missing(res);
+        return;
+      }
+      // Si se perdió la respuesta de red, solo el mismo envío sobre la misma resolución es un reintento.
+      if (saved.status !== 'resuelto' || saved.delivery?.updated_at !== reply.updated_at
+        || saved.delivery.answer !== reply.answer || saved.delivery.missing.join() !== reply.missing.join()) {
+        res.status(409).json({ error: 'El pedido cambió. Consulta su estado otra vez.' });
+        return;
+      }
+      res.json(trackingStatus(saved));
     } catch {
-      res.status(503).json({ error: 'No pudimos consultar el pedido. Intenta otra vez en un momento.' });
+      res.status(503).json({ error: respond ? 'No pudimos registrar la respuesta. Vuelve a intentarlo.' : 'No pudimos consultar el pedido. Intenta otra vez en un momento.' });
     }
-  });
+  };
+  router.post('/', json({ limit: '1kb' }), handle(false));
+  router.post('/receipt', json({ limit: '1kb' }), handle(true));
   const invalidBody: ErrorRequestHandler = (_err, _req, res, _next) => { missing(res); };
   router.use(invalidBody);
   router.use((_req, res) => { missing(res); });
@@ -339,9 +389,17 @@ export function createQuickReportsRouter(submitLimiter: RequestHandler): Router 
   router.get('/summary', async (_req, res) => {
     try {
       await ensureLoaded();
-      const waiting = [...reports.values()].filter((r) => r.kind === 'ayuda' && r.status === 'nuevo' && !r.archived_at);
-      const latest = waiting.reduce((max, r) => (r.created_at > max ? r.created_at : max), '');
-      res.json({ waiting: waiting.length, latest });
+      const waiting = [...reports.values()].filter(r => r.kind === 'ayuda' && !r.archived_at && (r.status === 'nuevo' || needsDeliveryReview(r)));
+      let latest = '';
+      let review = false;
+      for (const report of waiting) {
+        const at = needsDeliveryReview(report) ? report.updated_at : report.created_at;
+        if (at > latest) {
+          latest = at;
+          review = needsDeliveryReview(report);
+        }
+      }
+      res.json({ waiting: waiting.length, latest, ...(review && { review }) });
     } catch (err) {
       storageError(res, err);
     }
@@ -379,7 +437,10 @@ export function createQuickReportsRouter(submitLimiter: RequestHandler): Router 
     }
     try {
       const report = await change(req.params.id, actorLabel(res.locals.actor as ResolvedActor), (r) => {
-        if (status !== undefined) return r.status === status ? null : { set: { status }, action: status };
+        if (status !== undefined) {
+          if (r.status === status) return null;
+          return { set: { status, ...(status === 'resuelto' && { delivery: undefined }) }, action: status };
+        }
         if (Boolean(r.archived_at) === archived) return null;
         return archived
           ? { set: { archived_at: new Date().toISOString() }, action: 'archivado' }

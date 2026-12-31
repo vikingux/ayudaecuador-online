@@ -37,6 +37,7 @@ const sections = (onOpenRights: () => void): LegalSection[] => [
           <li><strong>Datos:</strong> qué pasa, lugar o ubicación exacta, teléfono y, si quieres, detalles y hasta 3 fotos.</li>
           <li><strong>Para qué:</strong> coordinar la ayuda, contactarte y permitirte consultar el estado.</li>
           <li><strong>Consulta privada.</strong> Quien tenga el código y la clave privada puede ver el estado y la fecha de actualización. Al consultar, enviamos ambos al servidor. Junto con el pedido guardamos una huella para comprobar la clave. La app no guarda la clave ni puede recuperarla.</li>
+          <li><strong>Respuesta sobre la entrega.</strong> Al marcarse el pedido como resuelto, quien tenga el código y la clave puede indicar si llegó la ayuda y qué sigue faltando. Responder es opcional. La respuesta queda en el pedido privado. La consulta indica si se confirmó la entrega o falta revisarla, sin mostrar los artículos pendientes.</li>
           <li><strong>Quién los ve:</strong> solo administración y coordinación. No se publican.</li>
           <li><strong>Base legal:</strong> tu consentimiento, o proteger la vida de alguien en peligro.</li>
         </Items>

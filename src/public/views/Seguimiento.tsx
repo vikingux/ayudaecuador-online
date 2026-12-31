@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import type { DeliveryReply } from '../../types/quickReports';
+import DeliveryFeedback from '../DeliveryFeedback';
 import { Button, Field, Notice } from '../design/ui';
-import { clearTracking, hasSavedTracking, lookupTracking, normalizeTrackingKey, saveTracking, TRACKING_TTL, type TrackingState } from '../tracking';
+import { clearTracking, hasSavedTracking, lookupTracking, normalizeTrackingKey, replyToDelivery, saveTracking, TRACKING_TTL, type TrackingState } from '../tracking';
 
 type Result = { kind: 'live' | 'saved'; state: TrackingState };
 type Query = { kind: 'idle' | 'loading' } | Result | { kind: 'error'; message: string };
@@ -21,6 +23,8 @@ export default function Seguimiento() {
   const [errors, setErrors] = useState<Errors>({});
   const [save, setSave] = useState<Save>('idle');
   const [stored, setStored] = useState(hasSavedTracking);
+  const [replyError, setReplyError] = useState('');
+  const [sending, setSending] = useState(false);
   const [deleted, setDeleted] = useState(false);
   const request = useRef(0);
   const controller = useRef<AbortController | null>(null);
@@ -45,6 +49,8 @@ export default function Seguimiento() {
     request.current += 1;
     controller.current?.abort();
     setQuery({ kind: 'idle' });
+    setSending(false);
+    setReplyError('');
     setSave('idle');
     setErrors({});
     setDeleted(false);
@@ -52,7 +58,7 @@ export default function Seguimiento() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (query.kind === 'loading' || saving.current) return;
+    if (query.kind === 'loading' || sending || saving.current) return;
     const found: Errors = {};
     if (!/^AY-[0-9A-F]{8}$/.test(id.trim().toUpperCase())) found.id = 'Escribe el código del pedido, como AY-1234ABCD.';
     if (!/^[0-9a-f]{32}$/.test(normalizeTrackingKey(key))) found.key = 'Escribe la clave completa de 32 letras y números. Puedes pegarla con guiones.';
@@ -87,8 +93,33 @@ export default function Seguimiento() {
     }
   };
 
+  const reply = async (response: DeliveryReply) => {
+    if (query.kind !== 'live' || sending || saving.current) return;
+    const current = ++request.current;
+    const active = new AbortController();
+    controller.current = active;
+    setSending(true);
+    setReplyError('');
+    try {
+      const result = await replyToDelivery(id, key, response, active.signal);
+      if (current !== request.current) return;
+      setStored(hasSavedTracking());
+      setSave('idle');
+      if (result.kind === 'live') setQuery(result);
+      else if (result.kind === 'changed' || result.kind === 'missing') {
+        setQuery({ kind: 'error', message: 'El pedido cambió o ya no está disponible. Consulta otra vez.' });
+      } else setReplyError(result.kind === 'limited'
+        ? 'Espera unos minutos y vuelve a intentarlo.'
+        : 'No pudimos confirmar el envío. Revisa tu conexión y vuelve a intentarlo.');
+    } catch {
+      if (current === request.current) setReplyError('No pudimos confirmar el envío. Vuelve a intentarlo.');
+    } finally {
+      if (current === request.current) setSending(false);
+    }
+  };
+
   const keep = async () => {
-    if (query.kind !== 'live' || saving.current) return;
+    if (query.kind !== 'live' || sending || saving.current) return;
     saving.current = true;
     setDeleted(false);
     setSave('saving');
@@ -105,7 +136,7 @@ export default function Seguimiento() {
   };
 
   const forget = () => {
-    if (saving.current) return;
+    if (saving.current || sending) return;
     request.current += 1;
     controller.current?.abort();
     setStored(!clearTracking());
@@ -156,7 +187,7 @@ export default function Seguimiento() {
           )}
         </Field>
         <div className="pub-pair">
-          <Button type="submit" busy={query.kind === 'loading' || save === 'saving'}>{query.kind === 'loading' ? 'Consultando…' : 'Consultar estado'}</Button>
+          <Button type="submit" disabled={sending} busy={query.kind === 'loading' || save === 'saving'}>{query.kind === 'loading' ? 'Consultando…' : 'Consultar estado'}</Button>
           <Button variant="quiet" busy={save === 'saving'} onClick={clear}>Limpiar consulta</Button>
         </div>
       </form>
@@ -174,7 +205,7 @@ export default function Seguimiento() {
           <h2 className="pub-h2">{STATUS[result.state.status]}</h2>
           <p>Última actualización: <time dateTime={result.state.updated_at}>{when.format(new Date(result.state.updated_at))}</time>.</p>
           <p className="pub-hint">Hora de Ecuador continental (UTC−5).</p>
-          <p>Este estado no confirma una entrega ni que la ayuda esté en camino.</p>
+          {!result.state.receipt && <p>Este estado no confirma una entrega ni que la ayuda esté en camino.</p>}
           {result.kind === 'saved' ? (
             <div className="pub-stack">
               <p>Copia de la consulta del <time dateTime={new Date(result.state.checkedAt).toISOString()}>{when.format(result.state.checkedAt)}</time>.</p>
@@ -182,8 +213,11 @@ export default function Seguimiento() {
             </div>
           ) : (
             <div className="pub-stack">
+              {result.state.status === 'resuelto' && (
+                <DeliveryFeedback state={result.state} busy={sending} saving={save === 'saving'} error={replyError} onSend={reply} />
+              )}
               <p className="pub-hint">Puedes guardar una sola copia cifrada en este dispositivo. Reemplaza la anterior y caduca 24 horas después de esta consulta. Tendrás que escribir el código y la clave para verla sin conexión.</p>
-              <div><Button variant="quiet" busy={save === 'saving'} onClick={() => void keep()}>{save === 'saving' ? 'Guardando copia…' : 'Guardar este estado por 24 horas'}</Button></div>
+              <div><Button variant="quiet" disabled={sending} busy={save === 'saving'} onClick={() => void keep()}>{save === 'saving' ? 'Guardando copia…' : 'Guardar este estado por 24 horas'}</Button></div>
               <div role="status" aria-live="polite">
                 {save === 'saved' && <p>Copia guardada de la consulta del {when.format(result.state.checkedAt)}. Caduca el {when.format(result.state.checkedAt + TRACKING_TTL)}, hora de Ecuador continental.</p>}
                 {save === 'error' && <p>No pudimos guardar la copia en este dispositivo. Intenta otra vez.</p>}
@@ -194,7 +228,7 @@ export default function Seguimiento() {
       )}
 
       <div className="pub-stack">
-        {stored && <div><Button variant="quiet" busy={save === 'saving'} onClick={forget}>Borrar copia guardada</Button></div>}
+        {stored && <div><Button variant="quiet" disabled={sending} busy={save === 'saving'} onClick={forget}>Borrar copia guardada</Button></div>}
         <div role="status" aria-live="polite">{deleted && <p>{stored ? 'No pudimos borrar la copia. Intenta otra vez.' : 'Copia borrada de este dispositivo.'}</p>}</div>
         <p className="pub-hint">Esto no avisa al ECU 911. Si estás en peligro, <a className="pub-link" href="tel:911">llama al 911</a>.</p>
       </div>

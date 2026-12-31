@@ -36,7 +36,8 @@ Qué puede hacer cada persona y dónde está en la app. Para temas técnicos, le
 1. Al pedir ayuda, pulsa **Mostrar mi clave** y guárdala antes de salir de la página. Si enviaste sin señal, anota la clave ahora y el código cuando aparezca el aviso de recepción. La app no puede recuperar la clave.
 2. En el inicio, abre **Consultar mi pedido**. Escribe el código que empieza por `AY-` y la clave privada. Pulsa **Consultar estado**.
 3. Verás **Recibido**, **En atención** o **Resuelto** y cuándo se actualizó el pedido. El estado lo indica el equipo. Por sí solo no confirma que te haya llegado la ayuda.
-4. Si quieres consultarlo sin señal, guarda una copia cifrada. Reemplaza la copia anterior de este dispositivo y vence 24 horas después de la consulta. Necesitas ambos datos para leerla. Comprueba la fecha porque el estado puede haber cambiado.
+4. Cuando el equipo lo marque como **Resuelto**, consulta en línea para responder **Recibí todo**, **Recibí una parte** o **Sigo esperando**. En una entrega parcial puedes marcar qué falta. Revisa tu respuesta antes de enviarla. Es opcional y se registra una sola vez por resolución. Si todavía falta ayuda, el equipo verá el pedido para revisarlo.
+5. Si quieres consultarlo sin señal, guarda una copia cifrada. Reemplaza la copia anterior de este dispositivo y vence 24 horas después de la consulta. Necesitas ambos datos para leerla. Comprueba la fecha porque el estado puede haber cambiado.
 
 **Limpiar consulta** quita los datos de la pantalla. **Borrar copia guardada** elimina la copia local. En un dispositivo compartido evita guardar la copia y limpia la consulta al terminar.
 
@@ -97,7 +98,7 @@ La portada se actualiza cada dos minutos.
 
 ## Coordinación
 
-1. Empieza en **Por atender**: muestra lo que espera una decisión.
+1. Empieza en **Por atender**. En **Entregas por revisar** verás los pedidos que el equipo marcó como resueltos y que siguen pendientes según quien pidió ayuda. Revisa la respuesta y pulsa **En atención** para retomarlos. Cuando vuelvas a resolver un pedido, la persona podrá responder otra vez.
 2. Revisa primero **Reportes → Pedidos de ayuda**. La campana de arriba muestra cuántos siguen sin atender y avisa cuando llega otro, desde cualquier sección. Solo funciona con el panel abierto: túrnense para que siempre haya alguien.
 3. Al atender un pedido, cambia su estado para que nadie lo repita. El historial muestra quién hizo cada cambio.
    - Los falsos o repetidos se **archivan**: salen de la bandeja, pero se conservan y se pueden recuperar.

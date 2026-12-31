@@ -197,6 +197,13 @@ Nada de esto pide una cuenta. Cómo se usan: [README](README.md).
 - **Pasos:** pedir ayuda, anotar el código y mostrar la clave. Abrir «Consultar mi pedido». Probar otra clave y luego la correcta. Guardar el estado, limpiar la consulta y repetir sin señal. Borrar la copia.
 - **Resultado esperado:** con otra clave no se revela el estado. Con la correcta se ve «Recibido» y la fecha, sin datos personales. Sin señal se identifica la copia y se puede borrar.
 
+## PUB-34 · Confirmar una entrega en privado
+
+- **Rol:** visitante y coordinación
+- **Cubre:** `#ayuda`, `#seguimiento`
+- **Pasos:** enviar un pedido y consultar con código y clave. Resolverlo desde el panel. Guardar el estado y consultarlo sin señal. Volver a consultar en línea, indicar que falta comida y enviar. Revisar la campana y «Por atender». Retomar el pedido, resolverlo de nuevo y confirmar la entrega completa.
+- **Resultado esperado:** solo la consulta en línea de un pedido resuelto permite responder. La entrega parcial aparece una vez entre los pendientes. El equipo conserva el mismo pedido y decide su estado. La confirmación completa se registra en el historial y no suma pendientes.
+
 ## PUB-18 · Ver la carretera de una vía
 
 - **Rol:** visitante

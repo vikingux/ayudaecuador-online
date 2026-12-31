@@ -3,7 +3,7 @@ import { createHash, webcrypto } from 'node:crypto';
 import test, { type TestContext } from 'node:test';
 import {
   clearTracking, createTracking, formatTrackingKey, hasSavedTracking, lookupTracking,
-  normalizeTrackingKey, saveTracking, type TrackingState,
+  normalizeTrackingKey, replyToDelivery, saveTracking, type TrackingState,
 } from '../src/public/tracking.ts';
 
 const ID = 'AY-1234ABCD';
@@ -34,6 +34,40 @@ function setup(t: TestContext) {
   const request = respond(async () => { throw new TypeError('Sin conexión'); });
   return { entries, storage, request, respond, time: (value: number) => { now = value; } };
 }
+
+test('para responder exige una confirmación del servidor y nunca usa ni guarda una respuesta en la copia local', async t => {
+  const env = setup(t);
+  const resolved = { ...state(), status: 'resuelto' as const };
+  const reply = { updated_at: resolved.updated_at, answer: 'recibio_parte' as const, missing: ['agua' as const] };
+  assert.ok(await saveTracking(ID, KEY, resolved));
+  assert.equal((await replyToDelivery(ID, KEY, reply)).kind, 'unavailable');
+  assert.equal((await lookupTracking(ID, KEY)).kind, 'saved');
+  env.respond(async () => Response.json(resolved));
+  assert.equal((await replyToDelivery(ID, KEY, reply)).kind, 'unavailable');
+  const confirmed = { status: 'resuelto', updated_at: '2026-12-23T11:05:00.000Z', receipt: 'por_revisar' };
+  env.respond(async (url, options) => {
+    assert.equal(url, '/api/v1/quick-reports/status/receipt');
+    assert.equal(options?.credentials, 'omit');
+    assert.equal(options?.cache, 'no-store');
+    assert.equal(options?.redirect, 'manual');
+    assert.equal(options?.method, 'POST');
+    assert.deepEqual(JSON.parse(String(options?.body)), { id: ID, tracking_key: KEY, ...reply });
+    return Response.json(confirmed);
+  });
+  const result = await replyToDelivery(ID, KEY, reply);
+  assert.equal(result.kind, 'live');
+  if (result.kind !== 'live') return;
+  assert.equal(result.state.receipt, 'por_revisar');
+  assert.equal(hasSavedTracking(), false);
+  assert.ok(await saveTracking(ID, KEY, result.state));
+  env.respond(async () => { throw new TypeError('Sin señal'); });
+  assert.deepEqual(await lookupTracking(ID, KEY), {
+    kind: 'saved', state: { status: 'resuelto', updated_at: confirmed.updated_at, checkedAt: NOW },
+  });
+  env.respond(async () => new Response(null, { status: 409 }));
+  assert.equal((await replyToDelivery(ID, KEY, reply)).kind, 'changed');
+  assert.equal(hasSavedTracking(), false);
+});
 
 test('crea un secreto aleatorio de 16 bytes y el hash de sus caracteres canónicos', async t => {
   setup(t);

@@ -72,7 +72,9 @@ describe('reportes rápidos privados', { timeout: 60000 }, () => {
     await Promise.all([patch({ status: 'en_atencion' }), patch({ archived: true }), patch({ archived: true })]);
     const { report: kept } = (await patch({ archived: true })).body as any;
     assert.ok(kept.archived_at);
-    assert.deepEqual(kept.history.map((h: any) => h.action), ['en_atencion', 'archivado']);
+    assert.equal(kept.status, 'en_atencion');
+    // Las peticiones simultáneas pueden llegar en cualquier orden. Cada cambio se registra una sola vez.
+    assert.deepEqual(kept.history.map((h: { action: string }) => h.action).sort(), ['archivado', 'en_atencion']);
     assert.equal(kept.photos.length, 3);
     assert.equal((await fetch(item, { method: 'DELETE', ...coordinator })).status, 403);
     const [erased] = await Promise.all([fetch(item, { method: 'DELETE', ...admin }), patch({ status: 'resuelto' })]);
@@ -89,7 +91,7 @@ describe('reportes rápidos privados', { timeout: 60000 }, () => {
     for (const [n, written_at] of [late, months, '2099-01-01T00:00:00Z', 'x'].entries()) {
       assert.equal((await post({ ...help, photos: [], idempotency_key: `tarde-${n}`, written_at })).res.status, 201);
     }
-    const saved = ((await jsonFetch(url, admin)).body as any).reports.filter((r: any) => r.idempotency_key.startsWith('tarde-'));
+    const saved = ((await jsonFetch(url, admin)).body as any).reports.filter((r: any) => r.idempotency_key?.startsWith('tarde-'));
     assert.deepEqual(saved.map((r: any) => r.written_at).filter(Boolean).sort(), [months, late]);
   });
 

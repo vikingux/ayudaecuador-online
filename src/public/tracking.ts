@@ -1,11 +1,15 @@
+import type { DeliveryReply } from '../types/quickReports';
+
 export type TrackingState = {
+  /** Solo en la consulta en línea. Nunca se guarda en la copia de este equipo. */
+  receipt?: 'confirmada' | 'por_revisar';
   status: 'nuevo' | 'en_atencion' | 'resuelto';
   updated_at: string;
   checkedAt: number;
 };
 
 type Lookup = { kind: 'live' | 'saved'; state: TrackingState }
-  | { kind: 'invalid' | 'missing' | 'limited' | 'unavailable' };
+  | { kind: 'invalid' | 'missing' | 'limited' | 'changed' | 'unavailable' };
 type SavedCopy = { version: 1; at: number; iv: string; encrypted: string };
 
 const STORAGE_KEY = 'ayudaec-seguimiento-v1';
@@ -159,7 +163,15 @@ export async function saveTracking(id: string, key: string, state: TrackingState
   }
 }
 
-export async function lookupTracking(id: string, key: string, signal?: AbortSignal): Promise<Lookup> {
+export function lookupTracking(id: string, key: string, signal?: AbortSignal): Promise<Lookup> {
+  return requestTracking(id, key, signal);
+}
+
+export function replyToDelivery(id: string, key: string, reply: DeliveryReply, signal?: AbortSignal): Promise<Lookup> {
+  return requestTracking(id, key, signal, reply);
+}
+
+async function requestTracking(id: string, key: string, signal?: AbortSignal, reply?: DeliveryReply): Promise<Lookup> {
   const credentials = pair(id, key);
   if (!credentials) return { kind: 'invalid' };
   if (signal?.aborted || globalThis.isSecureContext === false) return { kind: 'unavailable' };
@@ -168,23 +180,31 @@ export async function lookupTracking(id: string, key: string, signal?: AbortSign
   signal?.addEventListener('abort', cancel, { once: true });
   const timer = setTimeout(cancel, TIMEOUT);
   const offline = async (): Promise<Lookup> => {
-    if (signal?.aborted) return { kind: 'unavailable' };
+    // Una copia local nunca confirma el envío de una respuesta.
+    if (reply || signal?.aborted) return { kind: 'unavailable' };
     const saved = await readCopy(credentials.id, credentials.key);
     return saved && !signal?.aborted ? { kind: 'saved', state: saved.state } : { kind: 'unavailable' };
   };
   try {
     let response: Response;
     try {
-      response = await fetch('/api/v1/quick-reports/status', {
+      response = await fetch(reply ? '/api/v1/quick-reports/status/receipt' : '/api/v1/quick-reports/status', {
         method: 'POST', mode: 'same-origin', credentials: 'omit', cache: 'no-store', redirect: 'manual',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: credentials.id, tracking_key: credentials.key }), signal: controller.signal,
+        body: JSON.stringify({
+          id: credentials.id, tracking_key: credentials.key,
+          ...(reply && { updated_at: reply.updated_at, answer: reply.answer, missing: reply.missing }),
+        }), signal: controller.signal,
       });
     } catch {
       return offline();
     }
     if (signal?.aborted) return { kind: 'unavailable' };
     if (response.status === 429) return { kind: 'limited' };
+    if (reply && response.status === 409) {
+      await discardCopy(credentials.id, credentials.key);
+      return { kind: 'changed' };
+    }
     if ([400, 401, 403, 404, 410, 422].includes(response.status)) {
       await discardCopy(credentials.id, credentials.key);
       return { kind: response.status === 404 ? 'missing' : 'unavailable' };
@@ -199,6 +219,10 @@ export async function lookupTracking(id: string, key: string, signal?: AbortSign
     }
     if (signal?.aborted || !status(body)) return { kind: 'unavailable' };
     const state: TrackingState = { status: body.status, updated_at: body.updated_at, checkedAt: Date.now() };
+    if (body.status === 'resuelto' && 'receipt' in body && (body.receipt === 'confirmada' || body.receipt === 'por_revisar')) {
+      state.receipt = body.receipt;
+    }
+    if (reply && state.receipt !== (reply.answer === 'recibio_todo' ? 'confirmada' : 'por_revisar')) return { kind: 'unavailable' };
     await discardCopy(credentials.id, credentials.key, state);
     return { kind: 'live', state };
   } finally {

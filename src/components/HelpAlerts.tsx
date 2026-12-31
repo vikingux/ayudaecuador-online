@@ -12,6 +12,7 @@ const EVERY_MS = 30_000;
 export default function HelpAlerts({ onOpen }: { onOpen: () => void }) {
   const [waiting, setWaiting] = useState(0);
   const [arrived, setArrived] = useState(false);
+  const [review, setReview] = useState(false);
   const [stale, setStale] = useState(false);
   const seen = useRef<string | null>(null);
 
@@ -23,13 +24,14 @@ export default function HelpAlerts({ onOpen }: { onOpen: () => void }) {
       try {
         const res = await fetch('/api/v1/quick-reports/summary', { headers: curatorAuthHeaders() });
         if (!res.ok) throw new Error(String(res.status));
-        const { waiting: count, latest } = (await res.json()) as { waiting: number; latest: string };
+        const { waiting: count, latest, review: checkDelivery } = (await res.json()) as { waiting: number; latest: string; review?: boolean };
         if (!alive || turn !== asked) return;
         setStale(false);
         setWaiting(count);
         if (!count) setArrived(false);
         // Al abrir el panel no se avisa: la campana ya dice cuántos hay.
         if (seen.current !== null && latest > seen.current) {
+          setReview(!!checkDelivery);
           setArrived(true);
           window.dispatchEvent(new Event(HELP_ARRIVED));
         }
@@ -71,7 +73,7 @@ export default function HelpAlerts({ onOpen }: { onOpen: () => void }) {
       </button>
       {arrived && (
         <div className="adm-toast">
-          <Notice tone="danger" icon={HandHeart} title="Llegó un pedido de ayuda" live="alert">
+          <Notice tone="danger" icon={HandHeart} title={review ? 'Una entrega necesita revisión' : 'Llegó un pedido de ayuda'} live="alert">
             <p>{waiting === 1 ? 'Hay 1 sin atender.' : `Hay ${waiting} sin atender.`}</p>
             <div className="adm-actions">
               <Button compact onClick={open}>Ver pedidos</Button>

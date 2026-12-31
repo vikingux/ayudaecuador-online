@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
+import type { QuickReport } from '../src/types/quickReports.ts';
 import { TEST_ADMIN_TOKEN, TEST_CURATOR_TOKEN, curatorTokenHeader, jsonFetch, sha256Hex, startTestServer, type StartedServer } from './helpers.ts';
 
 const secret = '0123456789abcdef0123456789abcdef';
@@ -41,6 +42,10 @@ describe('seguimiento privado de pedidos de ayuda', { timeout: 60000 }, () => {
   });
   const lookup = (id: unknown, key: unknown = secret) => jsonFetch(`${url}/status`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, tracking_key: key }),
+  });
+  const reply = (id: string, updated_at: unknown, extra: object = {}) => jsonFetch(`${url}/status/receipt`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, tracking_key: secret, updated_at, answer: 'recibio_parte', missing: ['alimentos'], ...extra }),
   });
   const patch = (id: string, body: unknown) => jsonFetch(`${url}/${id}`, {
     method: 'PATCH', ...coordinator, body: JSON.stringify(body),
@@ -109,6 +114,98 @@ describe('seguimiento privado de pedidos de ayuda', { timeout: 60000 }, () => {
     assert.equal((await fetch(`${url}/${id}`, { method: 'DELETE', ...coordinator })).status, 403);
     assert.equal((await fetch(`${url}/${id}`, { method: 'DELETE', ...admin })).status, 204);
     await rejected(id);
+  });
+
+  it('una recepción parcial pide revisión una sola vez y conserva el pedido original hasta la decisión del equipo', async () => {
+    const { id } = (await post({ ...help, tracking_hash: hash })).body as { id: string };
+    const summary = async () => (await jsonFetch(`${url}/summary`, coordinator)).body;
+    const listed = async () => (await jsonFetch(url, coordinator)).body.reports as QuickReport[];
+    const before = (await lookup(id)).body;
+    assert.equal((await reply(id, before.updated_at)).res.status, 409);
+    await patch(id, { status: 'resuelto' });
+    assert.equal((await summary()).waiting, 0);
+    const { updated_at } = (await lookup(id)).body;
+    const [a, b] = await Promise.all([reply(id, updated_at), reply(id, updated_at)]);
+    assert.equal(a.res.status, 200);
+    assert.equal(b.res.status, 200);
+    noStore(a.res);
+    noSecrets(a.body);
+    assert.deepEqual(a.body, b.body);
+    assert.deepEqual(a.body, { status: 'resuelto', updated_at: a.body.updated_at, receipt: 'por_revisar' });
+    assert.deepEqual((await lookup(id)).body, a.body);
+    const reports = await listed();
+    assert.equal(reports.length, 1);
+    noSecrets(reports);
+    assert.equal(reports[0].id, id);
+    assert.deepEqual(reports[0].delivery?.missing, ['alimentos']);
+    assert.equal(reports[0].history?.filter(h => h.action === 'recibio_parte').length, 1);
+    assert.deepEqual(await summary(), { waiting: 1, latest: a.body.updated_at, review: true });
+    assert.equal((await reply(id, updated_at, { answer: 'recibio_todo', missing: [] })).res.status, 409);
+    await server.stop();
+    await start();
+    assert.deepEqual((await reply(id, updated_at)).body, a.body);
+    assert.equal((await listed())[0].delivery?.answer, 'recibio_parte');
+    await patch(id, { status: 'en_atencion' });
+    assert.equal((await summary()).waiting, 0);
+    assert.equal((await lookup(id)).body.receipt, undefined);
+    await patch(id, { status: 'resuelto' });
+    const next = (await lookup(id)).body;
+    assert.equal(next.receipt, undefined);
+    assert.equal((await reply(id, updated_at)).res.status, 409);
+    const done = await reply(id, next.updated_at, { answer: 'recibio_todo', missing: [] });
+    assert.equal(done.body.receipt, 'confirmada');
+    assert.equal((await summary()).waiting, 0);
+    assert.equal((await listed())[0].history?.at(-1)?.action, 'recibio_todo');
+  });
+
+  it('no acepta claves ajenas, reportes, datos libres ni respuestas después del archivo o del borrado', async () => {
+    const { id } = (await post({ ...help, tracking_hash: hash })).body as { id: string };
+    await patch(id, { status: 'resuelto' });
+    const { updated_at } = (await lookup(id)).body;
+    const report = await post({ ...help, kind: 'reporte', topic: 'via_cerrada', tracking_hash: hash });
+    const old = await post(help);
+    const denied = async (code: string, extra = {}) => {
+      const result = await reply(code, updated_at, extra);
+      noStore(result.res);
+      assert.equal(result.res.status, 404);
+      assert.deepEqual(result.body, generic);
+    };
+    await denied(id, { tracking_key: otherSecret });
+    await denied(id, { tracking_key: '' });
+    await denied(report.body.id as string);
+    await denied(old.body.id as string);
+    await denied('AY-FFFFFFFF');
+    for (const extra of [
+      { answer: 'resuelto' }, { answer: 'recibio_todo' }, { missing: [help.phone] },
+      { missing: 'agua' }, { missing: ['agua', 'agua'] }, { notes: help.details }, { updated_at: 123 },
+    ]) assert.equal((await reply(id, updated_at, extra)).res.status, 422);
+    assert.equal((await lookup(id)).body.receipt, undefined);
+    await patch(id, { archived: true });
+    await denied(id);
+    assert.equal((await fetch(`${url}/${id}`, { method: 'DELETE', ...admin })).status, 204);
+    await denied(id);
+  });
+
+  it('si no se guarda, no confirma nada y el reintento puede registrar que aún espera', async () => {
+    const { id } = (await post({ ...help, tracking_hash: hash })).body as { id: string };
+    await patch(id, { status: 'resuelto' });
+    const original = (await lookup(id)).body;
+    const file = path.join(dir, 'reports', `${id}.json`);
+    const send = () => reply(id, original.updated_at, { answer: 'sigue_esperando', missing: [] });
+    await fs.rename(file, file + '.copy');
+    await fs.mkdir(file);
+    try {
+      assert.equal((await send()).res.status, 503);
+      assert.deepEqual((await lookup(id)).body, original);
+      assert.equal((await jsonFetch(`${url}/summary`, admin)).body.waiting, 0);
+    } finally {
+      await fs.rmdir(file);
+      await fs.rename(file + '.copy', file);
+    }
+    assert.equal((await send()).body.receipt, 'por_revisar');
+    assert.equal((await jsonFetch(`${url}/summary`, admin)).body.waiting, 1);
+    await patch(id, { archived: true });
+    assert.equal((await jsonFetch(`${url}/summary`, admin)).body.waiting, 0);
   });
 
   it('mantiene un rechazo idéntico para pedidos antiguos, reportes y entradas inválidas', async () => {
