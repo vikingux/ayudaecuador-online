@@ -705,4 +705,45 @@ test.describe('con la app instalada en el teléfono', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Necesito ayuda' })).toBeVisible();
     await context.setOffline(false);
   });
+
+  test('SIN-28 · El estado de la donación se actualiza al volver la señal', async ({ app, page, context, abrir }) => {
+    await abrir();
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    await abrir('mi-donacion');
+    await page.getByRole('radio', { name: 'Agua segura' }).check();
+    await page.getByLabel('¿Qué va en la caja?').fill('Agua de prueba');
+    await page.getByLabel('¿Cuánto?').fill('2 cajas');
+    await page.getByLabel('¿De qué provincia sale?').selectOption('Pichincha');
+    await page.getByLabel('¿En qué provincia está el centro?').selectOption('Azuay');
+    await page.getByLabel('¿A qué centro la llevas?').selectOption({ index: 1 });
+    await page.getByRole('button', { name: 'Crear mi QR' }).click();
+    const ficha = page.getByRole('listitem', { name: /^Donación DON-EC-/ });
+    await expect(ficha.getByText('Todavía no llega')).toBeVisible();
+    const folio = (await ficha.getAttribute('aria-label'))!.replace('Donación ', '');
+    const qr = ficha.getByRole('img', { name: `Código QR de ${folio}` });
+    const ruta = `/api/v1/donations/${folio}`;
+    await page.waitForFunction(async path => !!(await caches.match(path)), ruta + '/qr');
+    await context.setOffline(true);
+    await page.reload();
+    await expect(qr).toBeVisible();
+    const recibido = await app.api('POST', ruta + '/confirm-qr', {
+      rol: 'coordinator', body: { receiver_name: 'Bodega de prueba' },
+    });
+    expect(recibido.status).toBe(200);
+    await context.setOffline(false);
+    await expect(ficha.getByText('¡Llegó!')).toBeVisible();
+    await expect(qr).toBeVisible();
+
+    // El teléfono tiene señal, pero el servidor no responde al volver a la pestaña.
+    await app.detener();
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(ficha.getByText(/Último estado guardado/)).toBeVisible();
+    await expect(qr).toBeVisible();
+    await app.iniciar();
+    const entrega = await app.api('PATCH', ruta + '/status', { rol: 'super_admin', body: { status: 'entregado' } });
+    expect(entrega.status).toBe(200);
+    await ficha.getByRole('button', { name: 'Volver a intentar' }).click();
+    await expect(ficha.getByText('¡Ya se entregó!')).toBeVisible();
+    await expect(ficha.getByText(/Último estado guardado/)).toHaveCount(0);
+  });
 });

@@ -2,7 +2,7 @@ import type { DonationTrackingStatus } from '../types/sitedeck';
 
 /** Lo que hace falta para volver a ver una donación. Queda solo en este teléfono. */
 export interface MyDonation { folio: string; what: string; center: string }
-export interface DonationLabel { folio: string; status: DonationTrackingStatus; center: string; province: string; short_url: string; qr_svg: string }
+export interface DonationLabel { folio: string; status: DonationTrackingStatus; center: string; province: string; short_url: string; qr_svg: string; cached: boolean }
 
 const KEY = 'ayudaec-mis-donaciones-v1';
 const MAX = 20;
@@ -45,7 +45,7 @@ export const keepMine = ({ folio, what, center }: MyDonation) =>
   write([{ folio, what, center }, ...readMine().filter((d) => d.folio !== folio)]);
 export const forgetMine = (folio: string) => write(readMine().filter((d) => d.folio !== folio));
 
-/** `null`: el código no existe. Sin conexión o con el servidor caído, falla. */
+/** `null` indica un código inexistente. La app instalada puede responder con la última copia. */
 export async function readLabel(folio: string, signal?: AbortSignal): Promise<DonationLabel | null> {
   const res = await fetch(`/api/v1/donations/${encodeURIComponent(folio)}/qr`, { signal, cache: 'no-store' });
   if (res.status === 404) return null;
@@ -53,6 +53,6 @@ export async function readLabel(folio: string, signal?: AbortSignal): Promise<Do
   if (!res.ok || !Object.hasOwn(DONOR_STATUS, body?.donation?.status) || typeof body.qr_svg !== 'string') throw new Error('Respuesta no válida');
   return {
     folio: body.folio, status: body.donation.status, center: body.donation.target_center_name, province: body.donation.target_province,
-    short_url: body.short_url, qr_svg: body.qr_svg,
+    short_url: body.short_url, qr_svg: body.qr_svg, cached: res.headers.get('X-AyudaEC-Cached') === '1',
   };
 }

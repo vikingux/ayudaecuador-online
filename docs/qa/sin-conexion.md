@@ -164,3 +164,10 @@ Con un teléfono que pierde la señal. Cómo se usan: [README](README.md).
 - **Rol:** visitante
 - **Pasos:** abrir la web con señal y esperar a que la app instalada tome el control. Revisar el manifiesto y los archivos de la app. Cortar la conexión, recargar y abrir «Necesito ayuda».
 - **Resultado esperado:** el manifiesto conserva la portada como inicio y los archivos de la app responden 200. Sin conexión la portada abre, avisa que se ve lo último guardado y la navegación a «Necesito ayuda» funciona.
+
+## SIN-28 · El estado de la donación se actualiza al volver la señal
+
+- **Rol:** donante y equipo del centro
+- **Cubre:** `#mi-donacion`
+- **Pasos:** crear un QR en la app instalada y recargar sin señal. Confirmar la recepción desde el centro. Reconectar el teléfono sin recargar. Volver a la pestaña con el servidor de prueba detenido. Arrancarlo, marcar la entrega y tocar «Volver a intentar».
+- **Resultado esperado:** el QR se conserva. Al reconectar aparece «¡Llegó!». Si el servidor sigue inaccesible se distingue la última copia guardada. Al reintentar aparece «¡Ya se entregó!» y desaparece el aviso de la copia.

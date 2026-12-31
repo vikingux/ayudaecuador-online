@@ -127,6 +127,16 @@ export default defineConfig(() => {
                 networkTimeoutSeconds: 4,
                 expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 7 },
                 cacheableResponse: { statuses: [0, 200] },
+                // NetworkFirst también puede devolver una copia con señal si el servidor tarda o falla.
+                plugins: [{
+                  cachedResponseWillBeUsed: async ({ request, cachedResponse }) => {
+                    if (!cachedResponse || cachedResponse.status !== 200 ||
+                        !/\/api\/v1\/donations\/[^/]+\/qr$/.test(new URL(request.url).pathname)) return cachedResponse;
+                    const headers = new Headers(cachedResponse.headers);
+                    headers.set('X-AyudaEC-Cached', '1');
+                    return new Response(cachedResponse.body, { headers });
+                  },
+                }],
               },
             },
           ],
