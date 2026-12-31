@@ -578,8 +578,11 @@ test.describe('con la app instalada en el teléfono', () => {
     };
     await buscarCerca();
     const conSenal = await filas();
+    // Los confirmados hace poco van primero, así que el primero cambia con los días: se busca cuál es.
+    const { body } = await app.api('GET', '/api/public/reviewed');
+    const primero = body.items.find((i: { category: string; title: string }) => i.category === 'albergue' && i.title.replace(/\s*\([^)]*\)$/, '').toLowerCase().endsWith(conSenal[0].toLowerCase()));
     await albergues.first().getByRole('button').click();
-    await expect(albergues.first().getByRole('link', { name: /^Buscar en Google Maps/ })).toBeVisible();
+    await expect(albergues.first().getByRole('link', { name: /^(Cómo llegar|Buscar en Google Maps)/ })).toBeVisible();
     await expect(aviso).toBeHidden();
 
     // Se corta la señal con la página abierta: se quitan los enlaces que ya no abren.
@@ -593,7 +596,7 @@ test.describe('con la app instalada en el teléfono', () => {
     await buscarCerca();
     expect(await filas()).toEqual(conSenal);
     // Sin detalle que abrir, la dirección completa va en la fila
-    await expect(albergues.first()).toContainText(', Manabí');
+    await expect(albergues.first()).toContainText(`, ${primero.province}`);
     await expect(albergues.first()).toContainText(/ km/);
     await expect(albergues.locator('time')).toHaveCount(conSenal.length);
     await expect(albergues.getByRole('button')).toHaveCount(0);
@@ -621,9 +624,7 @@ test.describe('con la app instalada en el teléfono', () => {
     // Mientras no había señal, el equipo marcó como lleno el primer albergue de la lista.
     await abrir('donde-hay-ayuda');
     await buscarCerca();
-    const { body } = await app.api('GET', '/api/public/reviewed');
-    const lleno = body.items.find((i: { category: string; title: string }) => i.category === 'albergue' && i.title.replace(/\s*\([^)]*\)$/, '').toLowerCase().endsWith(conSenal[0].toLowerCase()));
-    const cambio = await app.api('POST', `/api/v1/intake/${lleno.id}/action`, {
+    const cambio = await app.api('POST', `/api/v1/intake/${primero.id}/action`, {
       rol: 'coordinator', body: { action: 'update_status', operational_status: 'saturado', double_confirmed: true },
     });
     expect(cambio.status, cambio.texto).toBe(200);

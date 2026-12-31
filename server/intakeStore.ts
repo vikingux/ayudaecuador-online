@@ -248,6 +248,14 @@ function sanitizeOperationalContact(raw: string | null | undefined): string | nu
   return cleaned ? cleaned.slice(0, 120) : null;
 }
 
+const EXACT_POINTS = new Map(EL_NINO_2026_RECORDS.filter((r) => r.location_precision === 'lugar').map((r) => [`in_seed_${r.id}`, r]));
+
+/** ¿El punto marca el edificio mismo? Si el equipo movió el punto en el panel, ya no es el que se comprobó. */
+export function hasExactPoint(item: Pick<IntakeItem, 'id' | 'latitude' | 'longitude'>): boolean {
+  const seed = EXACT_POINTS.get(item.id);
+  return !!seed && seed.latitude === item.latitude && seed.longitude === item.longitude;
+}
+
 function seedFromPublicElNino(): IntakeItem[] {
   const out: IntakeItem[] = [];
   for (const rec of EL_NINO_2026_RECORDS) {
