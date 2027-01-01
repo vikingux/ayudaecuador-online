@@ -2,6 +2,32 @@
   "pausa": false,
   "reportes": [
     {
+      "id": "atacames-sua-31-12",
+      "title": "Vía cerrada: Atacames – Súa (E15), por el deslizamiento en La Marimba",
+      "summary": "Reporte del 1 de enero: continúa la limpieza. El paso provisional podría tomar entre dos y tres semanas, una vez retirados los escombros. No intentes pasar por el tramo. Está habilitado el paso alterno Tonsupa – Súa. Confirma antes de salir.",
+      "province": "Esmeraldas",
+      "city": "Atacames",
+      "address_or_ref": "E15, vía Atacames – Súa, sector La Marimba",
+      "source_uri": "https://eluniverso.com/comunidad/ecuador/con-la-recuperacion-de-los-ultimos-cuerpos-concluye-la-busqueda-de-desaparecidos-en-la-via-atacames-sua-nota/",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "source_name": "El Universo",
+      "published_at": "2027-01-01T11:24:09-05:00"
+    },
+    {
+      "id": "cumanda-la-soberana-31-12",
+      "title": "Vía cerrada: Pallatanga – Cumandá, por deslizamientos y avalanchas",
+      "summary": "Reporte del 1 de enero: paso suspendido por completo entre Cruz del Hueso y Chagualyacu por seis deslizamientos y dos avalanchas. Hay maquinaria en la zona. No intentes pasar. Alternas indicadas: Alausí – Zhud – La Troncal o Guaranda – Babahoyo. Confirma su estado antes de salir.",
+      "province": "Chimborazo",
+      "city": "Pallatanga",
+      "address_or_ref": "E487, tramo Pallatanga – Cumandá, entre Cruz del Hueso y Chagualyacu",
+      "source_uri": "https://www.teleamazonas.com/actualidad/noticias/ecuador/pallatanga-cumanda-cerrada-deslizamientos-avalanchas-137466/",
+      "category": "via",
+      "operational_status": "cerrada_total",
+      "source_name": "Teleamazonas",
+      "published_at": "2027-01-01T10:31:24-05:00"
+    },
+    {
       "id": "aloag-santo-domingo-horario-28-dic",
       "title": "Alóag – Santo Domingo: un solo carril en los km 82 y 83, con esperas",
       "summary": "Reporte del 31 de diciembre, corte 12:00: un carril en los km 82 y 83. En Alluriquín, de 12:00 a 18:00 solo livianos y buses; si llueve o hay deslizamientos, se cerrará por completo. Alternas: Santo Domingo – 10 de Agosto – Los Bancos o Santo Domingo – La Concordia – Puerto Quito. Confirma antes de salir.",
@@ -431,69 +457,30 @@
       "published_at": "2026-12-30T16:03:20-05:00"
     },
     {
-      "id": "guayaquil-cerro-santa-ana-evacuar-29-dic",
-      "title": "Guayaquil: piden evacuar a 20 familias del cerro Santa Ana; el 30 de diciembre seguían en sus casas",
-      "summary": "Hasta la mañana del 30 de diciembre, las familias notificadas seguían en sus casas. Según la gestión de riesgos, al menos siete viviendas, con 20 familias, podrían estar en riesgo. Se ofrece albergue temporal o ayuda para ir donde parientes. Si te notificaron, evacúa, sobre todo si llueve. Sal de inmediato si ves grietas, tierra que cae o postes inclinados.",
+      "id": "balzar-los-palitos-01-01",
+      "title": "Balzar: agua acumulada hasta la cintura en la vía Los Palitos",
+      "summary": "El 1 de enero, habitantes reportaron agua hasta la cintura en la vía Los Palitos, tras las lluvias del 31 de diciembre. No cruces zonas inundadas, ni a pie ni en vehículo. Si el agua sube, sal a un lugar seguro.",
       "province": "Guayas",
-      "city": "Guayaquil",
-      "address_or_ref": "Parte alta del cerro Santa Ana, junto a Puerto Santa Ana",
-      "source_uri": "https://www.extra.ec/noticia/guayaquil/cerro-santa-ana-moradores-advertidos-deslave-no-quieren-evacuar-172325.html",
+      "city": "Balzar",
+      "address_or_ref": "Vía Los Palitos",
+      "source_uri": "https://www.teleamazonas.com/actualidad/noticias/ecuador/acumulacion-agua-balzar-palitos-inamhi-137470/",
       "category": "alerta",
       "operational_status": "vigente",
-      "source_name": "Extra",
-      "published_at": "2026-12-30T11:54:09-05:00"
-    },
-    {
-      "id": "loja-cuatro-vias-cerradas",
-      "category": "via",
-      "operational_status": "cerrada_total",
-      "title": "Loja: Sozoranga – Cariamanga y Guásimo – Arenal, cerradas en el último reporte",
-      "summary": "El último reporte de esas dos vías es del 28 de diciembre y las da por cerradas. Celica – El Empalme, en La Zanja, ya tiene paso con restricciones desde la mañana del 30 de diciembre. Confirma antes de salir.",
-      "province": "Loja",
-      "city": "Sozoranga, Calvas y Celica",
-      "address_or_ref": "Sozoranga – Cariamanga, Guásimo – Arenal y Celica – El Empalme",
-      "source_name": "Primicias",
-      "source_uri": "https://www.primicias.ec/sociedad/cierres-vias-ecuador-feriado-lluvias-elnino-30diciembre-pichincha-esmeraldas-loja-140551/",
-      "published_at": "2026-12-30T11:42:58-05:00"
-    },
-    {
-      "id": "loja-el-empalme-macara-29-dic",
-      "title": "El Empalme – Macará, Loja: hay paso con restricciones",
-      "summary": "La vía se habilitó con restricciones la mañana del 30 de diciembre, después de los deslizamientos en Larama, Paccha y Gualanga. Maneja con precaución y confirma antes de salir. Reporte con corte a las 11:00.",
-      "province": "Loja",
-      "city": "Macará",
-      "address_or_ref": "El Empalme – Macará: Larama, Paccha y Gualanga",
-      "category": "via",
-      "operational_status": "paso_parcial",
-      "source_name": "Primicias",
-      "source_uri": "https://www.primicias.ec/sociedad/cierres-vias-ecuador-feriado-lluvias-elnino-30diciembre-pichincha-esmeraldas-loja-140551/",
-      "published_at": "2026-12-30T11:42:58-05:00"
-    },
-    {
-      "id": "cumanda-la-soberana-31-12",
-      "title": "Vía cerrada: Pallatanga – Cumandá, por deslizamientos y avalanchas",
-      "summary": "Reporte del 1 de enero: paso suspendido por completo entre Cruz del Hueso y Chagualyacu por seis deslizamientos y dos avalanchas. Hay maquinaria en la zona. No intentes pasar. Alternas indicadas: Alausí – Zhud – La Troncal o Guaranda – Babahoyo. Confirma su estado antes de salir.",
-      "province": "Chimborazo",
-      "city": "Pallatanga",
-      "address_or_ref": "E487, tramo Pallatanga – Cumandá, entre Cruz del Hueso y Chagualyacu",
-      "source_uri": "https://www.teleamazonas.com/actualidad/noticias/ecuador/pallatanga-cumanda-cerrada-deslizamientos-avalanchas-137466/",
-      "category": "via",
-      "operational_status": "cerrada_total",
       "source_name": "Teleamazonas",
-      "published_at": "2027-01-01T10:31:24-05:00"
+      "published_at": "2027-01-01T13:45:25-05:00"
     },
     {
-      "id": "atacames-sua-31-12",
-      "title": "Vía cerrada: Atacames – Súa (E15), por el deslizamiento en La Marimba",
-      "summary": "Reporte del 1 de enero: continúa la limpieza. El paso provisional podría tomar entre dos y tres semanas, una vez retirados los escombros. No intentes pasar por el tramo. Está habilitado el paso alterno Tonsupa – Súa. Confirma antes de salir.",
-      "province": "Esmeraldas",
-      "city": "Atacames",
-      "address_or_ref": "E15, vía Atacames – Súa, sector La Marimba",
-      "source_uri": "https://eluniverso.com/comunidad/ecuador/con-la-recuperacion-de-los-ultimos-cuerpos-concluye-la-busqueda-de-desaparecidos-en-la-via-atacames-sua-nota/",
-      "category": "via",
-      "operational_status": "cerrada_total",
+      "id": "manta-murcielago-01-01",
+      "title": "Manta: bandera roja en la playa El Murciélago por el estado del mar y la marea alta",
+      "summary": "El 1 de enero, la playa El Murciélago permaneció con bandera roja por las condiciones del mar y la marea alta. Evita entrar al mar, toma precauciones y sigue las indicaciones de los rescatistas.",
+      "province": "Manabí",
+      "city": "Manta",
+      "address_or_ref": "Playa El Murciélago",
+      "source_uri": "https://eluniverso.com/comunidad/ecuador/playas-de-manta-reciben-turistas-en-feriado-de-ano-nuevo-2027-nota/",
+      "category": "alerta",
+      "operational_status": "vigente",
       "source_name": "El Universo",
-      "published_at": "2027-01-01T11:24:09-05:00"
+      "published_at": "2027-01-01T14:09:22-05:00"
     }
   ]
 }
